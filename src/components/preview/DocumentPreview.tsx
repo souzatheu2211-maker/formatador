@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, ZoomIn, ZoomOut, ArrowLeft } from 'lucide-react';
+import { Download, ZoomIn, ZoomOut, ArrowLeft, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AbntProject } from '@/types/abnt';
 import { formatAbntReference } from '@/lib/abnt/formatter';
@@ -27,8 +27,8 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-16">
-      {/* Top action bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4 sticky top-20 z-30">
+      {/* Top action bar (Hidden on print/PDF generation) */}
+      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4 sticky top-20 z-30 no-print">
         <div className="flex items-center space-x-2">
           <Button variant="outline" size="sm" onClick={onBack}>
             <ArrowLeft className="w-4 h-4 mr-1" />
@@ -67,17 +67,17 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             onClick={handleDownloadPdf}
             className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold text-xs px-4"
           >
-            <Download className="w-4 h-4 mr-1.5" />
-            Exportar PDF
+            <Printer className="w-4 h-4 mr-1.5" />
+            Exportar PDF Vetorial
           </Button>
         </div>
       </div>
 
       {/* Realistic Document Container */}
-      <div className="flex justify-center overflow-x-auto py-6 bg-slate-200 rounded-xl">
+      <div className="flex justify-center overflow-x-auto py-6 bg-slate-200 rounded-xl print:bg-white print:p-0">
         <div
           id="document-a4-container"
-          className="space-y-8 flex flex-col items-center transition-all duration-200"
+          className="space-y-8 flex flex-col items-center transition-all duration-200 print:space-y-0"
           style={{ transform: `scale(${zoom})`, transformOrigin: 'top center' }}
         >
           {/* ================= PÁGINA: CAPA (Não conta na paginação) ================= */}
@@ -228,7 +228,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
           {/* ================= PÁGINAS DE CONTEÚDO (Inicia em #3 visível) ================= */}
           {project.sections.map((sec, idx) => {
-            // Capa is not counted. Folha de rosto = 1, Sumário = 2, First section = 3
             const pageNum = idx + 3;
             return (
               <div
