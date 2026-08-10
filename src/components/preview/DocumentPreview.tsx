@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, ZoomIn, ZoomOut, ArrowLeft, ArrowRight, Eye } from 'lucide-react';
+import { Download, ZoomIn, ZoomOut, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AbntProject } from '@/types/abnt';
 import { formatAbntReference } from '@/lib/abnt/formatter';
@@ -35,7 +35,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             Voltar para Edição
           </Button>
           <span className="text-xs text-slate-500 hidden sm:inline-block">
-            Folha A4 | Margens {project.settings.marginTopCm}cm/{project.settings.marginLeftCm}cm
+            Folha A4 | Margens {project.settings.marginTopCm}cm / {project.settings.marginLeftCm}cm
           </span>
         </div>
 
@@ -80,9 +80,9 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           className="space-y-8 flex flex-col items-center transition-all duration-200"
           style={{ transform: `scale(${zoom})`, transformOrigin: 'top center' }}
         >
-          {/* ================= PÁGINA 1: CAPA ================= */}
+          {/* ================= PÁGINA: CAPA (Não conta na paginação) ================= */}
           <div
-            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between"
+            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between box-border"
             style={{
               width: '210mm',
               height: '297mm',
@@ -92,50 +92,51 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               paddingRight: `${project.settings.marginRightCm}cm`,
               fontFamily: project.settings.fontFamily,
               fontSize: '12pt',
+              boxSizing: 'border-box',
             }}
           >
             {/* Header / Logo / Institution */}
-            <div className="text-center space-y-2 uppercase font-bold text-xs">
+            <div className="text-center space-y-1 uppercase font-bold text-[12pt] leading-tight">
               {project.institution.logoUrl && (
                 <img
                   src={project.institution.logoUrl}
                   alt="Logo Instituição"
-                  className="h-16 mx-auto object-contain mb-2"
+                  className="h-16 mx-auto object-contain mb-3"
                 />
               )}
               <p>{project.institution.name}</p>
-              <p>{project.institution.course}</p>
+              {project.institution.course && <p>{project.institution.course}</p>}
             </div>
 
-            {/* Students */}
-            <div className="text-center font-bold text-sm space-y-1 my-8 uppercase">
+            {/* Students: Positioned in upper-middle area */}
+            <div className="text-center font-bold text-[12pt] space-y-1 uppercase my-auto py-6">
               {project.students.map((st) => (
                 <p key={st.id}>{st.name || 'Nome do Aluno'}</p>
               ))}
             </div>
 
             {/* Title & Subtitle */}
-            <div className="text-center my-auto py-8">
-              <h1 className="font-bold text-base uppercase tracking-wide">
+            <div className="text-center my-auto py-6">
+              <h1 className="font-bold text-[12pt] uppercase tracking-wide leading-normal">
                 {project.academic.title || 'TÍTULO DO TRABALHO'}
               </h1>
               {project.academic.subtitle && (
-                <p className="font-normal text-sm mt-2">
+                <p className="font-normal text-[12pt] mt-2 leading-normal">
                   {project.academic.subtitle}
                 </p>
               )}
             </div>
 
             {/* Footer: City & Year */}
-            <div className="text-center uppercase text-xs font-bold space-y-1">
-              <p>{project.institution.city || 'Cidade'} - {project.institution.state || 'UF'}</p>
+            <div className="text-center uppercase text-[12pt] font-bold space-y-1">
+              <p>{project.institution.city || 'Cidade'}{project.institution.state ? ` - ${project.institution.state}` : ''}</p>
               <p>{formattedYear}</p>
             </div>
           </div>
 
-          {/* ================= PÁGINA 2: FOLHA DE ROSTO ================= */}
+          {/* ================= PÁGINA 1 REAIS: FOLHA DE ROSTO (Folha #1, número oculto) ================= */}
           <div
-            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative"
+            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
             style={{
               width: '210mm',
               height: '297mm',
@@ -145,10 +146,11 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               paddingRight: `${project.settings.marginRightCm}cm`,
               fontFamily: project.settings.fontFamily,
               fontSize: '12pt',
+              boxSizing: 'border-box',
             }}
           >
             {/* Students */}
-            <div className="text-center font-bold text-sm uppercase space-y-1">
+            <div className="text-center font-bold text-[12pt] uppercase space-y-1">
               {project.students.map((st) => (
                 <p key={st.id}>{st.name}</p>
               ))}
@@ -156,37 +158,37 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
             {/* Title */}
             <div className="text-center my-8">
-              <h2 className="font-bold text-base uppercase">
+              <h2 className="font-bold text-[12pt] uppercase leading-normal">
                 {project.academic.title}
               </h2>
               {project.academic.subtitle && (
-                <p className="font-normal text-sm mt-1">{project.academic.subtitle}</p>
+                <p className="font-normal text-[12pt] mt-1 leading-normal">{project.academic.subtitle}</p>
               )}
             </div>
 
-            {/* Nature text block (Aligned right 8cm) */}
+            {/* Nature text block (Aligned right, 10pt according to ABNT) */}
             <div className="flex justify-end my-auto">
               <div
-                className="w-1/2 text-justify text-xs leading-snug"
+                className="w-1/2 text-justify space-y-2"
                 style={{ fontSize: '10pt', lineHeight: '1.2' }}
               >
                 <p>{project.settings.natureText}</p>
-                <p className="mt-3 font-semibold">
+                <p className="font-semibold pt-2">
                   Orientador(a): {project.academic.advisor}
                 </p>
               </div>
             </div>
 
             {/* Footer */}
-            <div className="text-center uppercase text-xs font-bold space-y-1">
-              <p>{project.institution.city} - {project.institution.state}</p>
+            <div className="text-center uppercase text-[12pt] font-bold space-y-1">
+              <p>{project.institution.city}{project.institution.state ? ` - ${project.institution.state}` : ''}</p>
               <p>{formattedYear}</p>
             </div>
           </div>
 
-          {/* ================= PÁGINA 3: SUMÁRIO AUTOMÁTICO ================= */}
+          {/* ================= PÁGINA 2 REAIS: SUMÁRIO AUTOMÁTICO (Folha #2, número oculto) ================= */}
           <div
-            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative"
+            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
             style={{
               width: '210mm',
               height: '297mm',
@@ -196,11 +198,12 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               paddingRight: `${project.settings.marginRightCm}cm`,
               fontFamily: project.settings.fontFamily,
               fontSize: '12pt',
+              boxSizing: 'border-box',
             }}
           >
             <div>
-              <h2 className="text-center font-bold text-base mb-8 uppercase">SUMÁRIO</h2>
-              <div className="space-y-3 text-sm">
+              <h2 className="text-center font-bold text-[12pt] mb-8 uppercase tracking-wide">SUMÁRIO</h2>
+              <div className="space-y-3 text-[12pt] leading-normal">
                 {project.sections.map((sec, i) => (
                   <div key={sec.id} className="flex items-baseline justify-between">
                     <span className={sec.level === 1 ? 'font-bold uppercase' : 'ml-4 font-normal'}>
@@ -208,7 +211,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       {sec.title}
                     </span>
                     <span className="flex-1 border-b border-dotted border-slate-400 mx-2" />
-                    <span className="font-mono text-xs">{i + 4}</span>
+                    <span className="font-mono text-[11pt]">{i + 3}</span>
                   </div>
                 ))}
 
@@ -216,20 +219,21 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                   <div className="flex items-baseline justify-between font-bold uppercase pt-2">
                     <span>REFERÊNCIAS</span>
                     <span className="flex-1 border-b border-dotted border-slate-400 mx-2" />
-                    <span className="font-mono text-xs">{project.sections.length + 4}</span>
+                    <span className="font-mono text-[11pt]">{project.sections.length + 3}</span>
                   </div>
                 )}
               </div>
             </div>
           </div>
 
-          {/* ================= PÁGINAS DE CONTEÚDO ================= */}
+          {/* ================= PÁGINAS DE CONTEÚDO (Inicia em #3 visível) ================= */}
           {project.sections.map((sec, idx) => {
-            const pageNum = idx + 4;
+            // Capa is not counted. Folha de rosto = 1, Sumário = 2, First section = 3
+            const pageNum = idx + 3;
             return (
               <div
                 key={sec.id}
-                className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative"
+                className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
                 style={{
                   width: '210mm',
                   height: '297mm',
@@ -240,23 +244,24 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                   fontFamily: project.settings.fontFamily,
                   fontSize: '12pt',
                   lineHeight: project.settings.lineSpacing,
+                  boxSizing: 'border-box',
                 }}
               >
-                {/* Page Number (top right according to ABNT) */}
-                <div className="absolute top-6 right-8 text-xs font-mono text-slate-600">
+                {/* Page Number (top right, visible from page 3 onwards) */}
+                <div className="absolute top-6 right-8 text-[10pt] font-mono text-slate-700">
                   {pageNum}
                 </div>
 
                 <div className="space-y-4">
-                  {/* Section Title */}
-                  <h2 className={`font-bold uppercase tracking-wide text-sm mb-4 ${sec.level === 1 ? 'text-base font-bold' : ''}`}>
+                  {/* Section Title (12pt Bold Uppercase) */}
+                  <h2 className={`font-bold uppercase tracking-wide text-[12pt] mb-4 ${sec.level === 1 ? 'font-bold' : ''}`}>
                     {sec.numbering ? `${sec.numbering} ` : ''}
                     {sec.title}
                   </h2>
 
-                  {/* Body Content formatted with ABNT paragraph indent */}
+                  {/* Body Content formatted with ABNT paragraph indent & 12pt */}
                   <div
-                    className="abnt-body text-justify space-y-3"
+                    className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
                     style={{ textIndent: `${project.settings.firstLineIndentCm}cm` }}
                     dangerouslySetInnerHTML={{ __html: sec.content }}
                   />
@@ -268,7 +273,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           {/* ================= PÁGINA DE REFERÊNCIAS ================= */}
           {project.references.length > 0 && (
             <div
-              className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative"
+              className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
               style={{
                 width: '210mm',
                 height: '297mm',
@@ -278,18 +283,19 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 paddingRight: `${project.settings.marginRightCm}cm`,
                 fontFamily: project.settings.fontFamily,
                 fontSize: '12pt',
+                boxSizing: 'border-box',
               }}
             >
-              <div className="absolute top-6 right-8 text-xs font-mono text-slate-600">
-                {project.sections.length + 4}
+              <div className="absolute top-6 right-8 text-[10pt] font-mono text-slate-700">
+                {project.sections.length + 3}
               </div>
 
               <div>
-                <h2 className="text-center font-bold text-base uppercase mb-8">
+                <h2 className="text-center font-bold text-[12pt] uppercase mb-8 tracking-wide">
                   REFERÊNCIAS
                 </h2>
 
-                <div className="space-y-4 text-justify text-sm">
+                <div className="space-y-4 text-justify text-[12pt] leading-normal">
                   {sortedReferences.map((ref) => (
                     <p
                       key={ref.id}
