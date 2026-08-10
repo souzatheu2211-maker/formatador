@@ -1,19 +1,30 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import React, { useState } from 'react';
+import { Home } from './Home';
+import { EditorPage } from './EditorPage';
+import { AbntProject } from '@/types/abnt';
+import { getActiveProject } from '@/lib/storage/localStorage';
 
-import { MadeWithDyad } from "@/components/made-with-dyad";
+const Index: React.FC = () => {
+  const [activeProject, setActiveProject] = useState<AbntProject | null>(null);
 
-const Index = () => {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-gray-600">
-          Start building your amazing project here!
-        </p>
-      </div>
-      <MadeWithDyad />
-    </div>
-  );
+  const handleOpenProject = (project: AbntProject) => {
+    setActiveProject(project);
+  };
+
+  const handleBackToHome = () => {
+    setActiveProject(null);
+  };
+
+  if (activeProject) {
+    return (
+      <EditorPage
+        initialProject={activeProject}
+        onBackToHome={handleBackToHome}
+      />
+    );
+  }
+
+  return <Home onOpenProject={handleOpenProject} />;
 };
 
 export default Index;
