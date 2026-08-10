@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, ZoomIn, ZoomOut, ArrowLeft, Printer } from 'lucide-react';
+import { ZoomIn, ZoomOut, ArrowLeft, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AbntProject } from '@/types/abnt';
 import { formatAbntReference } from '@/lib/abnt/formatter';
@@ -25,16 +25,20 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     (a.author || '').localeCompare(b.author || '')
   );
 
+  // Separate continuous body sections from conclusion/considerações finais
+  const bodySections = project.sections.filter((s) => s.type !== 'conclusao');
+  const conclusionSections = project.sections.filter((s) => s.type === 'conclusao');
+
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-16">
       {/* Top action bar (Hidden on print/PDF generation) */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4 sticky top-20 z-30 no-print">
+      <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 sticky top-16 sm:top-20 z-30 no-print">
         <div className="flex items-center space-x-2">
-          <Button variant="outline" size="sm" onClick={onBack}>
-            <ArrowLeft className="w-4 h-4 mr-1" />
-            Voltar para Edição
+          <Button variant="outline" size="sm" onClick={onBack} className="text-xs">
+            <ArrowLeft className="w-3.5 h-3.5 mr-1" />
+            Voltar
           </Button>
-          <span className="text-xs text-slate-500 hidden sm:inline-block">
+          <span className="text-xs text-slate-500 hidden md:inline-block">
             Folha A4 | Margens {project.settings.marginTopCm}cm / {project.settings.marginLeftCm}cm
           </span>
         </div>
@@ -46,18 +50,18 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               variant="ghost"
               size="icon"
               className="h-7 w-7 text-slate-600"
-              onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}
+              onClick={() => setZoom(Math.max(0.4, zoom - 0.1))}
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </Button>
-            <span className="text-xs font-mono w-12 text-center text-slate-700">
+            <span className="text-xs font-mono w-10 text-center text-slate-700">
               {Math.round(zoom * 100)}%
             </span>
             <Button
               variant="ghost"
               size="icon"
               className="h-7 w-7 text-slate-600"
-              onClick={() => setZoom(Math.min(1.3, zoom + 0.1))}
+              onClick={() => setZoom(Math.min(1.2, zoom + 0.1))}
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </Button>
@@ -65,10 +69,10 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
           <Button
             onClick={handleDownloadPdf}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold text-xs px-4"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold text-xs px-3 sm:px-4"
           >
             <Printer className="w-4 h-4 mr-1.5" />
-            Exportar PDF Vetorial
+            Exportar PDF
           </Button>
         </div>
       </div>
@@ -101,7 +105,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 <img
                   src={project.institution.logoUrl}
                   alt="Logo Instituição"
-                  className="h-16 mx-auto object-contain mb-3"
+                  className="max-h-28 max-w-[200px] mx-auto object-contain mb-4"
                 />
               )}
               <p>{project.institution.name}</p>
@@ -205,71 +209,109 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               <h2 className="text-center font-bold text-[12pt] mb-8 uppercase tracking-wide">SUMÁRIO</h2>
               <div className="space-y-3 text-[12pt] leading-normal">
                 {project.sections.map((sec, i) => (
-                  <div key={sec.id} className="flex items-baseline justify-between">
-                    <span className={sec.level === 1 ? 'font-bold uppercase' : 'ml-4 font-normal'}>
+                  <div key={sec.id} className="flex items-baseline justify-between overflow-hidden">
+                    <span className={`shrink-0 ${sec.level === 1 ? 'font-bold uppercase' : 'ml-4 font-normal'}`}>
                       {sec.numbering ? `${sec.numbering} ` : ''}
                       {sec.title}
                     </span>
-                    <span className="flex-1 border-b border-dotted border-slate-400 mx-2" />
-                    <span className="font-mono text-[11pt]">{i + 3}</span>
+                    {/* Beautiful spaced dotted leader line */}
+                    <span className="flex-1 overflow-hidden text-slate-400 mx-2 text-[10pt] select-none text-right">
+                      . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+                    </span>
+                    <span className="font-mono text-[11pt] shrink-0">{i + 3}</span>
                   </div>
                 ))}
 
                 {project.references.length > 0 && (
-                  <div className="flex items-baseline justify-between font-bold uppercase pt-2">
-                    <span>REFERÊNCIAS</span>
-                    <span className="flex-1 border-b border-dotted border-slate-400 mx-2" />
-                    <span className="font-mono text-[11pt]">{project.sections.length + 3}</span>
+                  <div className="flex items-baseline justify-between font-bold uppercase pt-2 overflow-hidden">
+                    <span className="shrink-0">REFERÊNCIAS</span>
+                    <span className="flex-1 overflow-hidden text-slate-400 mx-2 text-[10pt] select-none text-right">
+                      . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+                    </span>
+                    <span className="font-mono text-[11pt] shrink-0">{project.sections.length + 3}</span>
                   </div>
                 )}
               </div>
             </div>
           </div>
 
-          {/* ================= PÁGINAS DE CONTEÚDO (Inicia em #3 visível) ================= */}
-          {project.sections.map((sec, idx) => {
-            const pageNum = idx + 3;
-            return (
-              <div
-                key={sec.id}
-                className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
-                style={{
-                  width: '210mm',
-                  height: '297mm',
-                  paddingTop: `${project.settings.marginTopCm}cm`,
-                  paddingBottom: `${project.settings.marginBottomCm}cm`,
-                  paddingLeft: `${project.settings.marginLeftCm}cm`,
-                  paddingRight: `${project.settings.marginRightCm}cm`,
-                  fontFamily: project.settings.fontFamily,
-                  fontSize: '12pt',
-                  lineHeight: project.settings.lineSpacing,
-                  boxSizing: 'border-box',
-                }}
-              >
-                {/* Page Number (top right, visible from page 3 onwards) */}
-                <div className="absolute top-6 right-8 text-[10pt] font-mono text-slate-700">
-                  {pageNum}
-                </div>
+          {/* ================= PÁGINA 3+: CONTEÚDO EM FLUXO CONTÍNUO (Inicia em #3 visível) ================= */}
+          <div
+            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
+            style={{
+              width: '210mm',
+              minHeight: '297mm',
+              paddingTop: `${project.settings.marginTopCm}cm`,
+              paddingBottom: `${project.settings.marginBottomCm}cm`,
+              paddingLeft: `${project.settings.marginLeftCm}cm`,
+              paddingRight: `${project.settings.marginRightCm}cm`,
+              fontFamily: project.settings.fontFamily,
+              fontSize: '12pt',
+              lineHeight: project.settings.lineSpacing,
+              boxSizing: 'border-box',
+            }}
+          >
+            {/* Page Number (top right, visible from page 3 onwards) */}
+            <div className="absolute top-6 right-8 text-[10pt] font-mono text-slate-700">
+              3
+            </div>
 
-                <div className="space-y-4">
-                  {/* Section Title (12pt Bold Uppercase) */}
-                  <h2 className={`font-bold uppercase tracking-wide text-[12pt] mb-4 ${sec.level === 1 ? 'font-bold' : ''}`}>
+            <div className="space-y-6">
+              {bodySections.map((sec) => (
+                <div key={sec.id} className="space-y-3">
+                  <h2 className={`font-bold uppercase tracking-wide text-[12pt] ${sec.level === 1 ? 'font-bold mt-4' : 'mt-2'}`}>
                     {sec.numbering ? `${sec.numbering} ` : ''}
                     {sec.title}
                   </h2>
 
-                  {/* Body Content formatted with ABNT paragraph indent & 12pt */}
                   <div
                     className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
                     style={{ textIndent: `${project.settings.firstLineIndentCm}cm` }}
                     dangerouslySetInnerHTML={{ __html: sec.content }}
                   />
                 </div>
-              </div>
-            );
-          })}
+              ))}
+            </div>
+          </div>
 
-          {/* ================= PÁGINA DE REFERÊNCIAS ================= */}
+          {/* ================= CONSIDERAÇÕES FINAIS / CONCLUSÃO (Página Exclusiva) ================= */}
+          {conclusionSections.map((sec, idx) => (
+            <div
+              key={sec.id}
+              className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
+              style={{
+                width: '210mm',
+                height: '297mm',
+                paddingTop: `${project.settings.marginTopCm}cm`,
+                paddingBottom: `${project.settings.marginBottomCm}cm`,
+                paddingLeft: `${project.settings.marginLeftCm}cm`,
+                paddingRight: `${project.settings.marginRightCm}cm`,
+                fontFamily: project.settings.fontFamily,
+                fontSize: '12pt',
+                lineHeight: project.settings.lineSpacing,
+                boxSizing: 'border-box',
+              }}
+            >
+              <div className="absolute top-6 right-8 text-[10pt] font-mono text-slate-700">
+                {bodySections.length + 3 + idx}
+              </div>
+
+              <div className="space-y-4">
+                <h2 className="font-bold uppercase tracking-wide text-[12pt] mb-4">
+                  {sec.numbering ? `${sec.numbering} ` : ''}
+                  {sec.title}
+                </h2>
+
+                <div
+                  className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
+                  style={{ textIndent: `${project.settings.firstLineIndentCm}cm` }}
+                  dangerouslySetInnerHTML={{ __html: sec.content }}
+                />
+              </div>
+            </div>
+          ))}
+
+          {/* ================= PÁGINA EXCLUSIVA DE REFERÊNCIAS ================= */}
           {project.references.length > 0 && (
             <div
               className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"

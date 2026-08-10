@@ -25,12 +25,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const steps = [
-    { num: 1, label: '1. Configuração' },
-    { num: 2, label: '2. Estrutura' },
-    { num: 3, label: '3. Conteúdo' },
+    { num: 1, label: '1. Config' },
+    { num: 2, label: '2. Sumário' },
+    { num: 3, label: '3. Redação' },
     { num: 4, label: '4. Referências' },
-    { num: 5, label: '5. Config. & Validação' },
-    { num: 6, label: '6. Prévia & PDF' },
+    { num: 5, label: '5. Validação' },
+    { num: 6, label: '6. PDF' },
   ];
 
   const handleExportJson = () => {
@@ -61,45 +61,40 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-16">
           
           {/* Logo & Back button */}
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2 sm:space-x-3">
             <Button
               variant="ghost"
               size="sm"
               onClick={onBackToDashboard}
-              className="text-slate-600 hover:text-slate-900"
+              className="text-slate-600 hover:text-slate-900 px-2 sm:px-3 text-xs"
               title="Voltar aos meus projetos"
             >
-              <ArrowLeft className="w-4 h-4 mr-1" />
-              Início
+              <ArrowLeft className="w-3.5 h-3.5 mr-1" />
+              <span className="hidden sm:inline">Início</span>
             </Button>
 
-            <div className="h-6 w-px bg-slate-200 hidden sm:block" />
+            <div className="h-5 w-px bg-slate-200 hidden sm:block" />
 
-            <div className="flex items-center space-x-2">
-              <div className="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm">
-                <BookOpen className="w-5 h-5" />
+            <div className="flex items-center space-x-1.5 sm:space-x-2">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-xs">
+                <BookOpen className="w-4 h-4" />
               </div>
-              <div>
-                <span className="font-bold text-slate-900 text-lg tracking-tight">ABNT Fácil</span>
-                <span className="hidden md:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
-                  Modelo NBR
-                </span>
-              </div>
+              <span className="font-bold text-slate-900 text-sm sm:text-base tracking-tight">ABNT Fácil</span>
             </div>
           </div>
 
           {/* Project Title & AutoSave Badge */}
-          <div className="hidden lg:flex items-center space-x-3 max-w-md truncate">
-            <FileText className="w-4 h-4 text-slate-400 shrink-0" />
-            <span className="font-medium text-slate-700 truncate" title={project.academic.title || project.title}>
+          <div className="hidden md:flex items-center space-x-2 max-w-xs truncate">
+            <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <span className="font-medium text-xs text-slate-700 truncate" title={project.academic.title || project.title}>
               {project.academic.title || project.title}
             </span>
-            <div className="flex items-center space-x-1 text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
+            <div className="flex items-center space-x-1 text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
               {saveStatus === 'saving' ? (
                 <>
                   <Save className="w-3 h-3 animate-spin text-indigo-600" />
@@ -108,14 +103,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               ) : (
                 <>
                   <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  <span className="text-emerald-700 font-medium">Salvo agora</span>
+                  <span className="text-emerald-700 font-medium">Salvo</span>
                 </>
               )}
             </div>
           </div>
 
           {/* Actions: Backup JSON import/export */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1.5 sm:space-x-2">
             <input
               type="file"
               ref={fileInputRef}
@@ -127,28 +122,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               variant="outline"
               size="sm"
               onClick={handleImportJsonClick}
-              className="hidden sm:inline-flex text-xs text-slate-600"
+              className="hidden sm:inline-flex text-xs text-slate-600 h-8 px-2.5"
               title="Importar backup .json"
             >
               <Upload className="w-3.5 h-3.5 mr-1" />
-              Importar JSON
+              Importar
             </Button>
 
             <Button
               variant="outline"
               size="sm"
               onClick={handleExportJson}
-              className="hidden sm:inline-flex text-xs text-slate-600"
+              className="hidden sm:inline-flex text-xs text-slate-600 h-8 px-2.5"
               title="Baixar backup .json"
             >
               <Download className="w-3.5 h-3.5 mr-1" />
-              Backup (.json)
+              Backup
             </Button>
 
             <Button
               size="sm"
               onClick={() => setStep(6)}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-sm"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs h-8 px-3"
             >
               Prévia / PDF
             </Button>
@@ -156,16 +151,16 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Stepper tabs bar */}
-        <div className="flex space-x-1 overflow-x-auto py-2 border-t border-slate-100 scrollbar-none">
+        <div className="flex space-x-1 overflow-x-auto py-1.5 border-t border-slate-100 scrollbar-none">
           {steps.map((step) => {
             const isActive = currentStep === step.num;
             return (
               <button
                 key={step.num}
                 onClick={() => setStep(step.num)}
-                className={`flex-1 min-w-[120px] text-center px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
+                className={`flex-1 min-w-[80px] sm:min-w-[110px] text-center px-2 py-1 text-[11px] sm:text-xs font-medium rounded-md transition-all shrink-0 ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-xs'
+                    ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-xs font-semibold'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
