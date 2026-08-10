@@ -1,19 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   FileEdit,
   Quote,
   Image as ImageIcon,
   Table as TableIcon,
   Bold,
-  Italic,
-  Underline,
   Upload,
-  AlignJustify
+  Type
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AbntProject } from '@/types/abnt';
 import { showSuccess, showError } from '@/utils/toast';
 
@@ -25,26 +24,31 @@ interface ContentEditorProps {
 }
 
 /**
- * Converts stored HTML into clean plain text for editing inside <textarea>
+ * Converts stored HTML into plain multiline text preserving paragraph breaks & citations
  */
 function htmlToPlainText(html: string): string {
   if (!html) return '';
   let text = html;
-  // Replace long quote blocks with simple markers
+
+  // Convert long quote block back to printable tag
   text = text.replace(/<div class="abnt-long-quote[^"]*">([\s\S]*?)<\/div>/gi, (_, inner) => {
     const cleanQuote = inner.replace(/<[^>]+>/g, '').trim();
     return `\n\n[CITAÇÃO LONGA: ${cleanQuote}]\n\n`;
   });
-  // Replace paragraph ends with newlines
+
+  // Convert paragraph breaks to double newlines
+  text = text.replace(/<\/p>\s*<p>/gi, '\n\n');
   text = text.replace(/<\/p>/gi, '\n\n');
-  // Strip all remaining HTML tags
-  text = text.replace(/<[^>]+>/g, '');
-  // Fix multiple consecutive newlines
+  text = text.replace(/<p>/gi, '');
+
+  // Strip remaining HTML tags except simple <b> tags
+  text = text.replace(/<(?!\/?b\b)[^>]+>/gi, '');
+
   return text.replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /**
- * Converts edited plain text back into clean HTML paragraph markup
+ * Converts multiline text into clean HTML paragraphs
  */
 function plainTextToHtml(text: string): string {
   if (!text) return '';
@@ -78,6 +82,11 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     project.sections[0]?.id || ''
   );
 
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // FontSize selection
+  const [fontSizeClass, setFontSizeClass] = useState<'text-xs sm:text-sm' | 'text-sm sm:text-base' | 'text-xs'>('text-xs sm:text-sm');
+
   // Long Quote Modal state
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const [quoteText, setQuoteText] = useState('');
@@ -85,7 +94,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   const [quoteYear, setQuoteYear] = useState('');
   const [quotePage, setQuotePage] = useState('');
 
-  // Image Modal state (URL or File upload)
+  // Image Modal state
   const [isImgModalOpen, setIsImgModalOpen] = useState(false);
   const [imgUrl, setImgUrl] = useState('');
   const [imgCaption, setImgCaption] = useState('');
@@ -101,6 +110,8 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   const currentSection =
     project.sections.find((s) => s.id === selectedSectionId) || project.sections[0];
 
+  const plainTextContent = currentSection ? htmlToPlainText(currentSection.content || '') : '';
+
   const handleUpdateSectionRawContent = (rawText: string) => {
     if (!currentSection) return;
     const htmlContent = plainTextToHtml(rawText);
@@ -113,7 +124,45 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     });
   };
 
-  // Dedicated Long Quote Insertion via Modal
+  // Helper to insert text directly at cursor position inside the textarea
+  const insertTextAtCursor = (textToInsert: string) => {
+    const textarea = textareaRef.current;
+    if (!textarea) {
+      handleUpdateSectionRawContent(plainTextContent + textToInsert);
+      return;
+    }
+
+    const start = textarea.selectionStart || 0;
+    const end = textarea.selectionEnd || 0;
+    const current = plainTextContent;
+
+    const newText = current.substring(0, start) + textToInsert + current.substring(end);
+    handleUpdateSectionRawContent(newText);
+
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(start + textToInsert.length, start + textToInsert.length);
+    }, 50);
+  };
+
+  // Bold selected text
+  const handleApplyBold = () => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart || 0;
+    const end = textarea.selectionEnd || 0;
+    const selectedText = plainTextContent.substring(start, end);
+
+    if (selectedText) {
+      const bolded = `<b>${selectedText}</b>`;
+      insertTextAtCursor(bolded);
+    } else {
+      insertTextAtCursor('<b>texto em negrito</b>');
+    }
+  };
+
+  // Insert Long Quote directly inside text box at cursor
   const handleInsertLongQuoteFromModal = () => {
     if (!quoteText.trim()) {
       showError('Digite o texto da citação.');
@@ -125,15 +174,14 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
       : '';
 
     const quoteBlock = `\n\n[CITAÇÃO LONGA: "${quoteText.trim()}"${citationRef}]\n\n`;
-    const currentPlain = htmlToPlainText(currentSection.content || '');
-    handleUpdateSectionRawContent(currentPlain + quoteBlock);
+    insertTextAtCursor(quoteBlock);
 
     setIsQuoteModalOpen(false);
     setQuoteText('');
     setQuoteAuthor('');
     setQuoteYear('');
     setQuotePage('');
-    showSuccess('Citação longa inserida com recuo ABNT de 4cm e fonte 10!');
+    showSuccess('Citação longa inserida na caixa de texto!');
   };
 
   // Local File Upload for Images
@@ -157,23 +205,14 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     }
 
     const figNum = Math.floor(Math.random() * 10) + 1;
-    const imgHtml = `
-      <div class="my-6 text-center space-y-2 bg-slate-50 p-4 rounded border border-slate-200">
-        <p class="text-xs font-bold text-slate-700">Figura ${figNum} – ${imgCaption || 'Título da imagem'}</p>
-        <img src="${imgUrl}" alt="${imgCaption}" class="max-h-80 mx-auto object-contain rounded my-2" />
-        <p class="text-xs text-slate-500 italic">Fonte: ${imgSource || 'Elaborado pelo autor'}.</p>
-      </div>
-    `;
+    const imgHtml = `\n\n<div class="my-6 text-center space-y-2 bg-slate-50 p-4 rounded border border-slate-200"><p class="text-xs font-bold text-slate-700">Figura ${figNum} – ${imgCaption || 'Título da imagem'}</p><img src="${imgUrl}" alt="${imgCaption}" class="max-h-80 mx-auto object-contain rounded my-2" /><p class="text-xs text-slate-500 italic">Fonte: ${imgSource || 'Elaborado pelo autor'}.</p></div>\n\n`;
 
-    const updatedSections = project.sections.map((s) =>
-      s.id === currentSection.id ? { ...s, content: (s.content || '') + imgHtml } : s
-    );
-    onChange({ ...project, sections: updatedSections });
+    insertTextAtCursor(imgHtml);
 
     setIsImgModalOpen(false);
     setImgUrl('');
     setImgCaption('');
-    showSuccess('Figura e legenda ABNT inseridas!');
+    showSuccess('Figura inserida na caixa de texto!');
   };
 
   const handleInsertTable = () => {
@@ -187,24 +226,13 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
       tableRowsHtml += `<tr>${colsHtml}</tr>`;
     }
 
-    const tableHtml = `
-      <div class="my-6 text-center space-y-2">
-        <p class="text-xs font-bold text-slate-700 text-left">Tabela ${tabNum} – ${tableTitle || 'Distribuição dos dados'}</p>
-        <table class="w-full border-collapse border border-slate-300 my-2 text-left">
-          <tbody>${tableRowsHtml}</tbody>
-        </table>
-        <p class="text-xs text-slate-500 italic text-left">Fonte: ${tableSource || 'Elaborado pelo autor'}.</p>
-      </div>
-    `;
+    const tableHtml = `\n\n<div class="my-6 text-center space-y-2"><p class="text-xs font-bold text-slate-700 text-left">Tabela ${tabNum} – ${tableTitle || 'Distribuição dos dados'}</p><table class="w-full border-collapse border border-slate-300 my-2 text-left"><tbody>${tableRowsHtml}</tbody></table><p class="text-xs text-slate-500 italic text-left">Fonte: ${tableSource || 'Elaborado pelo autor'}.</p></div>\n\n`;
 
-    const updatedSections = project.sections.map((s) =>
-      s.id === currentSection.id ? { ...s, content: (s.content || '') + tableHtml } : s
-    );
-    onChange({ ...project, sections: updatedSections });
+    insertTextAtCursor(tableHtml);
 
     setIsTableModalOpen(false);
     setTableTitle('');
-    showSuccess('Tabela ABNT inserida!');
+    showSuccess('Tabela inserida na caixa de texto!');
   };
 
   if (!currentSection) {
@@ -215,8 +243,6 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     );
   }
 
-  const plainTextContent = htmlToPlainText(currentSection.content || '');
-
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-12">
       {/* Header */}
@@ -226,7 +252,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
           3. Redação e Conteúdo dos Capítulos
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 mt-1">
-          Digite ou edite o texto limpo de cada capítulo. A formatação ABNT (recuo de parágrafos de 1,25cm, fontes e espaçamentos) é aplicada automaticamente no documento.
+          Digite ou cole o texto do capítulo. Pressione <strong>Enter 2 vezes</strong> para pular parágrafos. A formatação ABNT será aplicada automaticamente.
         </p>
       </div>
 
@@ -262,7 +288,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
         </div>
 
         {/* Right Panel: Section Content Editor */}
-        <div className="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[450px]">
+        <div className="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[480px]">
           
           {/* Section title banner */}
           <div className="p-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
@@ -277,14 +303,25 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
             <span className="text-[11px] text-slate-500 hidden sm:inline-block">Formatação ABNT Ativa</span>
           </div>
 
-          {/* Quick ABNT Formatting Toolbar */}
-          <div className="p-2 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center gap-1.5">
+          {/* Editor Formatting Toolbar */}
+          <div className="p-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleApplyBold}
+              className="text-xs bg-white text-slate-800 border-slate-300 hover:bg-slate-50 font-bold"
+              title="Negrito no texto selecionado"
+            >
+              <Bold className="w-3.5 h-3.5 mr-1" />
+              Negrito
+            </Button>
+
             <Button
               variant="outline"
               size="sm"
               onClick={() => setIsQuoteModalOpen(true)}
               className="text-xs bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50 font-semibold"
-              title="Abrir modal para inserir citação longa (+3 linhas) com recuo ABNT de 4cm"
+              title="Inserir citação direta longa (+3 linhas) no cursor"
             >
               <Quote className="w-3.5 h-3.5 mr-1 text-indigo-600" />
               + Citação Longa (4cm)
@@ -297,7 +334,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               className="text-xs bg-white text-slate-700 hover:bg-slate-50"
             >
               <ImageIcon className="w-3.5 h-3.5 mr-1" />
-              + Inserir Figura / Imagem
+              + Figura
             </Button>
 
             <Button
@@ -307,26 +344,45 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               className="text-xs bg-white text-slate-700 hover:bg-slate-50"
             >
               <TableIcon className="w-3.5 h-3.5 mr-1" />
-              + Inserir Tabela
+              + Tabela
             </Button>
+
+            {/* Font Size Selector */}
+            <div className="ml-auto flex items-center space-x-1">
+              <Type className="w-3.5 h-3.5 text-slate-500" />
+              <Select
+                value={fontSizeClass}
+                onValueChange={(val: any) => setFontSizeClass(val)}
+              >
+                <SelectTrigger className="h-8 text-xs w-28 bg-white">
+                  <SelectValue placeholder="Tamanho" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="text-xs">Fonte 10pt (Citação)</SelectItem>
+                  <SelectItem value="text-xs sm:text-sm">Fonte 12pt (Padrão)</SelectItem>
+                  <SelectItem value="text-sm sm:text-base">Fonte 14pt (Grande)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          {/* Clean plain text editor without raw HTML tags */}
+          {/* Text Area */}
           <div className="p-4 flex-1 flex flex-col">
             <textarea
-              className="w-full flex-1 min-h-[300px] p-4 font-serif text-xs sm:text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
+              ref={textareaRef}
+              className={`w-full flex-1 min-h-[320px] p-4 font-serif ${fontSizeClass} border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed whitespace-pre-wrap`}
               value={plainTextContent}
               onChange={(e) => handleUpdateSectionRawContent(e.target.value)}
-              placeholder="Digite ou cole aqui o texto limpo do capítulo..."
+              placeholder="Digite seu texto aqui...\n\nPressione Enter duas vezes para começar um novo parágrafo."
             />
             <p className="text-[11px] text-slate-400 mt-2">
-              Os parágrafos separados por linha em branco receberão automaticamente recuo ABNT de 1,25 cm e espaçamento de 1,5 linhas na prévia e no PDF.
+              Pressione <strong>Enter duas vezes</strong> para criar parágrafos separados. A citação longa inserida irá automaticamente para a posição do cursor.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Modal for Dedicated Citação Longa (ABNT Recuo 4cm, tamanho 10pt) */}
+      {/* Modal for Long Quote */}
       <Dialog open={isQuoteModalOpen} onOpenChange={setIsQuoteModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -335,7 +391,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               Inserir Citação Direta Longa (+3 Linhas)
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
-              A ABNT exige que citações com mais de 3 linhas fiquem em bloco separado com recuo de 4 cm à esquerda, tamanho de fonte 10pt e espaçamento simples.
+              A citação será inserida na caixa de texto na posição do seu cursor.
             </DialogDescription>
           </DialogHeader>
 
@@ -389,13 +445,13 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               Cancelar
             </Button>
             <Button size="sm" onClick={handleInsertLongQuoteFromModal} className="bg-indigo-600 text-white text-xs">
-              Inserir Citação ABNT
+              Inserir na Caixa de Texto
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Image / Figure Modal with Local File Upload */}
+      {/* Image / Figure Modal */}
       <Dialog open={isImgModalOpen} onOpenChange={setIsImgModalOpen}>
         <DialogContent>
           <DialogHeader>
@@ -404,7 +460,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
 
           <div className="space-y-4 py-2">
             <div>
-              <Label className="text-xs font-semibold">Escolher do Dispositivo (Celular / Computador)</Label>
+              <Label className="text-xs font-semibold">Escolher do Dispositivo</Label>
               <div className="mt-1 flex items-center gap-2">
                 <label className="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-medium border border-slate-300 flex items-center gap-1.5">
                   <Upload className="w-3.5 h-3.5 text-indigo-600" />
@@ -464,7 +520,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               Cancelar
             </Button>
             <Button size="sm" onClick={handleInsertImage} className="bg-indigo-600 text-white text-xs">
-              Inserir Figura
+              Inserir Figura na Caixa
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -529,7 +585,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               Cancelar
             </Button>
             <Button size="sm" onClick={handleInsertTable} className="bg-indigo-600 text-white text-xs">
-              Inserir Tabela
+              Inserir Tabela na Caixa
             </Button>
           </DialogFooter>
         </DialogContent>

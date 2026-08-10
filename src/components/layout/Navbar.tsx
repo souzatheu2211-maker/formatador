@@ -61,11 +61,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="bg-[#081226] border-b border-slate-800 text-white sticky top-0 z-40 shadow-xl">
+    <header className="bg-[#070e1c] border-b border-slate-800/80 text-white sticky top-0 z-40 shadow-xl backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16">
           
-          {/* Logo & Back button */}
+          {/* Back button and clean app icon without 'ABNT' text */}
           <div className="flex items-center space-x-2 sm:space-x-3">
             <Button
               variant="ghost"
@@ -74,31 +74,33 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="text-slate-300 hover:text-white hover:bg-white/10 px-2 sm:px-3 text-xs rounded-xl"
               title="Voltar aos meus projetos"
             >
-              <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-              <span className="hidden sm:inline">Início</span>
+              <ArrowLeft className="w-4 h-4 mr-1" />
+              <span>Início</span>
             </Button>
 
             <div className="h-5 w-px bg-slate-800 hidden sm:block" />
 
-            <div className="flex items-center space-x-1.5 sm:space-x-2">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-cyan-600 flex items-center justify-center text-white shadow-md">
+            <div className="flex items-center space-x-2">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md">
                 <BookOpen className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white text-sm sm:text-base tracking-tight">ABNT Fácil</span>
+              <span className="font-extrabold text-white text-xs sm:text-sm tracking-tight hidden sm:inline-block">
+                Editor
+              </span>
             </div>
           </div>
 
           {/* Project Title & AutoSave Badge */}
-          <div className="hidden md:flex items-center space-x-2 max-w-xs truncate">
-            <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="font-medium text-xs text-slate-200 truncate" title={project.academic.title || project.title}>
+          <div className="flex items-center space-x-2 max-w-xs truncate">
+            <FileText className="w-3.5 h-3.5 text-cyan-400 shrink-0 hidden sm:inline-block" />
+            <span className="font-semibold text-xs text-slate-200 truncate" title={project.academic.title || project.title}>
               {project.academic.title || project.title}
             </span>
-            <div className="flex items-center space-x-1 text-[11px] text-slate-300 bg-slate-800/80 px-2.5 py-0.5 rounded-full shrink-0">
+            <div className="flex items-center space-x-1 text-[10px] text-slate-300 bg-slate-800/90 px-2 py-0.5 rounded-full shrink-0">
               {saveStatus === 'saving' ? (
                 <>
                   <Save className="w-3 h-3 animate-spin text-cyan-400" />
-                  <span>Salvando...</span>
+                  <span>Salvando</span>
                 </>
               ) : (
                 <>
@@ -122,7 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               variant="outline"
               size="sm"
               onClick={handleImportJsonClick}
-              className="hidden sm:inline-flex text-xs bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800 h-8 px-2.5 rounded-lg"
+              className="hidden md:inline-flex text-xs bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800 h-8 px-2.5 rounded-lg"
               title="Importar backup .json"
             >
               <Upload className="w-3.5 h-3.5 mr-1" />
@@ -133,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               variant="outline"
               size="sm"
               onClick={handleExportJson}
-              className="hidden sm:inline-flex text-xs bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800 h-8 px-2.5 rounded-lg"
+              className="hidden md:inline-flex text-xs bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800 h-8 px-2.5 rounded-lg"
               title="Baixar backup .json"
             >
               <Download className="w-3.5 h-3.5 mr-1" />
@@ -143,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <Button
               size="sm"
               onClick={() => setStep(6)}
-              className="bg-cyan-600 hover:bg-cyan-500 text-white font-medium text-xs h-8 px-3 rounded-lg shadow-sm"
+              className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs h-8 px-3 rounded-xl shadow-md"
             >
               Prévia / PDF
             </Button>
@@ -151,17 +153,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Stepper tabs bar */}
-        <div className="flex space-x-1 overflow-x-auto py-1.5 border-t border-slate-800 scrollbar-none">
+        <div className="flex space-x-1 overflow-x-auto py-1.5 border-t border-slate-800/80 scrollbar-none">
           {steps.map((step) => {
             const isActive = currentStep === step.num;
             return (
               <button
                 key={step.num}
                 onClick={() => setStep(step.num)}
-                className={`flex-1 min-w-[80px] sm:min-w-[110px] text-center px-2 py-1 text-[11px] sm:text-xs font-medium rounded-lg transition-all shrink-0 ${
+                className={`flex-1 min-w-[75px] sm:min-w-[100px] text-center px-2 py-1 text-[11px] sm:text-xs font-semibold rounded-lg transition-all shrink-0 ${
                   isActive
-                    ? 'bg-cyan-950 text-cyan-300 border border-cyan-700 shadow-sm font-semibold'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                    ? 'bg-cyan-950 text-cyan-300 border border-cyan-600/60 shadow-sm'
+                    : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
                 }`}
               >
                 {step.label}

@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { ListTree, Plus, ArrowUp, ArrowDown, Indent, Outdent, Trash2, Edit2, Check, Sparkles } from 'lucide-react';
+import { ListTree, Plus, ArrowUp, ArrowDown, Indent, Outdent, Trash2, Edit2, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AbntProject, Section, SectionType } from '@/types/abnt';
 import { calculateSectionNumbers } from '@/lib/abnt/formatter';
-import { AiImporterModal } from './AiImporterModal';
 import { showSuccess } from '@/utils/toast';
 
 interface StructureEditorProps {
@@ -25,7 +24,6 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
   const [editTitle, setEditTitle] = useState('');
   const [newSectionTitle, setNewSectionTitle] = useState('');
   const [newSectionType, setNewSectionType] = useState<SectionType>('secao');
-  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
   const updateSections = (rawSections: Section[]) => {
     const calculated = calculateSectionNumbers(rawSections);
@@ -111,17 +109,9 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
             2. Estrutura e Sumário Automático
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Monte o esqueleto do seu trabalho ou use o assistente IA para colar o texto completo.
+            Crie, reordene e organize os capítulos e tópicos do seu trabalho.
           </p>
         </div>
-
-        <Button
-          onClick={() => setIsAiModalOpen(true)}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm shrink-0"
-        >
-          <Sparkles className="w-4 h-4 mr-1.5" />
-          Importar Texto via IA
-        </Button>
       </div>
 
       {/* Add New Section Controls */}
@@ -294,13 +284,6 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
           })}
         </div>
       </div>
-
-      {/* AI Importer Modal */}
-      <AiImporterModal
-        isOpen={isAiModalOpen}
-        onClose={() => setIsAiModalOpen(false)}
-        onImport={(parsed) => onChange({ ...project, sections: parsed })}
-      />
 
       {/* Navigation Buttons */}
       <div className="flex justify-between pt-4 gap-2">
