@@ -1,7 +1,6 @@
 import React from 'react';
 import { BookOpen, ArrowRight, Sparkles, GraduationCap, FileText, Zap, Award, Flame, Instagram, Code2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Footer } from '@/components/layout/Footer';
 
 interface HomeProps {
   onGoToAuth: () => void;
@@ -45,11 +44,11 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
         </div>
       </header>
 
-      {/* Hero Center Content (No scrolling) */}
-      <main className="flex-1 flex flex-col items-center justify-center p-4 z-10 my-auto">
+      {/* Hero Center Content */}
+      <main className="flex-1 flex flex-col items-center justify-center p-4 z-10 my-auto space-y-3">
         
         {/* Main Hero Card */}
-        <div className="max-w-xl w-full bg-white/10 backdrop-blur-xl border border-white/20 p-6 sm:p-8 rounded-3xl shadow-2xl text-center space-y-5 relative">
+        <div className="max-w-xl w-full bg-white/10 backdrop-blur-xl border border-white/20 p-5 sm:p-7 rounded-3xl shadow-2xl text-center space-y-4 relative">
           
           {/* Glowing Top Badge */}
           <div className="flex justify-center items-center">
@@ -69,33 +68,6 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
             <p className="text-cyan-300 text-xs sm:text-sm font-black tracking-wide uppercase drop-shadow">
               "CRIADO PARA VC QUE COMO EU TB TEM PREGUIÇA DE DIGITAR."
             </p>
-          </div>
-
-          {/* Developer Credits Box directly below phrase box */}
-          <div className="bg-white/10 backdrop-blur-md border border-white/20 p-3 rounded-2xl shadow-lg flex items-center justify-between gap-3">
-            <div className="flex items-center space-x-2.5 text-left">
-              <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white shrink-0">
-                <Code2 className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-[11px] font-black text-indigo-300 uppercase tracking-wider">
-                  CRIADO POR MATHEUS SOUZA
-                </p>
-                <p className="text-[10px] text-slate-300 font-medium">
-                  DESENVOLVEDOR DE SISTEMAS
-                </p>
-              </div>
-            </div>
-
-            <a
-              href="https://instagram.com/theu_souz2"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center space-x-1.5 bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:from-purple-500 hover:to-orange-400 text-white font-extrabold text-[10px] px-3 py-1.5 rounded-xl shadow-md transition-transform hover:scale-105 active:scale-95 shrink-0"
-            >
-              <Instagram className="w-3.5 h-3.5" />
-              <span>@theu_souz2</span>
-            </a>
           </div>
 
           {/* Student Feature Icons */}
@@ -131,9 +103,35 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
           </div>
 
         </div>
-      </main>
 
-      <Footer />
+        {/* Developer Credits Box OUTSIDE and BELOW the main hero card */}
+        <div className="max-w-xl w-full bg-[#040810]/85 backdrop-blur-xl border border-white/20 p-3 sm:p-3.5 rounded-2xl shadow-xl flex items-center justify-between gap-3">
+          <div className="flex items-center space-x-2.5 text-left">
+            <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white shrink-0">
+              <Code2 className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-[11px] font-black text-indigo-300 uppercase tracking-wider">
+                CRIADO POR MATHEUS SOUZA
+              </p>
+              <p className="text-[10px] text-slate-300 font-medium">
+                DESENVOLVEDOR DE SISTEMAS
+              </p>
+            </div>
+          </div>
+
+          <a
+            href="https://instagram.com/theu_souz2"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center space-x-1.5 bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:from-purple-500 hover:to-orange-400 text-white font-extrabold text-[10px] px-3 py-1.5 rounded-xl shadow-md transition-transform hover:scale-105 active:scale-95 shrink-0"
+          >
+            <Instagram className="w-3.5 h-3.5" />
+            <span>@theu_souz2</span>
+          </a>
+        </div>
+
+      </main>
     </div>
   );
 };
