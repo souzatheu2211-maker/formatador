@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, UserPlus, Trash2, Upload, Image as ImageIcon, Calendar } from 'lucide-react';
+import { Building2, UserPlus, Trash2, Upload, Image as ImageIcon, Calendar, FileText } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,16 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
     });
   };
 
+  const handleSettingChange = (field: string, value: any) => {
+    onChange({
+      ...project,
+      settings: {
+        ...project.settings,
+        [field]: value,
+      },
+    });
+  };
+
   const handleAddStudent = () => {
     const newStudent = { id: 'st-' + Date.now(), name: '' };
     onChange({
@@ -69,7 +79,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
       reader.onload = (event) => {
         const url = event.target?.result as string;
         handleInstitutionChange('logoUrl', url);
-        showSuccess('Logo da instituição enviada com sucesso!');
+        showSuccess('Logo enviada com sucesso!');
       };
       reader.readAsDataURL(file);
     }
@@ -84,30 +94,30 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
       {/* Header text */}
       <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm">
-        <h2 className="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+        <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
           <Building2 className="w-5 h-5 text-indigo-600" />
           1. Configuração Geral do Trabalho
         </h2>
-        <p className="text-xs sm:text-sm text-slate-600 mt-1">
-          Informe os dados institucionais, autores e informações acadêmicas do documento.
+        <p className="text-xs text-slate-600 mt-1">
+          Informe a instituição, autores, natureza do trabalho e orientador.
         </p>
       </div>
 
       {/* Instituição & Logo */}
-      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 sm:space-y-6">
-        <h3 className="text-sm sm:text-md font-semibold text-slate-800 border-b border-slate-100 pb-2">
+      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+        <h3 className="text-sm font-semibold text-slate-800 border-b border-slate-100 pb-2">
           Dados da Instituição
         </h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="inst-name" className="text-xs">Nome da Instituição</Label>
             <Input
               id="inst-name"
-              placeholder="Ex: Universidade Federal de São Paulo (UNIFESP)"
+              placeholder="Ex: FACULDADE SANTÍSSIMO SACRAMENTO"
               value={project.institution.name}
               onChange={(e) => handleInstitutionChange('name', e.target.value)}
-              className="text-xs sm:text-sm"
+              className="text-xs"
             />
           </div>
 
@@ -115,10 +125,10 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             <Label htmlFor="inst-course" className="text-xs">Nome do Curso</Label>
             <Input
               id="inst-course"
-              placeholder="Ex: Faculdade de Direito / Curso de Engenharia"
+              placeholder="Ex: CURSO DE BACHARELADO EM ENFERMAGEM"
               value={project.institution.course}
               onChange={(e) => handleInstitutionChange('course', e.target.value)}
-              className="text-xs sm:text-sm"
+              className="text-xs"
             />
           </div>
 
@@ -126,10 +136,10 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             <Label htmlFor="inst-city" className="text-xs">Cidade</Label>
             <Input
               id="inst-city"
-              placeholder="Ex: São Paulo"
+              placeholder="Ex: ALAGOINHAS"
               value={project.institution.city}
               onChange={(e) => handleInstitutionChange('city', e.target.value)}
-              className="text-xs sm:text-sm"
+              className="text-xs"
             />
           </div>
 
@@ -137,10 +147,10 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             <Label htmlFor="inst-state" className="text-xs">Estado (UF)</Label>
             <Input
               id="inst-state"
-              placeholder="Ex: SP"
+              placeholder="Ex: BA"
               value={project.institution.state}
               onChange={(e) => handleInstitutionChange('state', e.target.value)}
-              className="text-xs sm:text-sm"
+              className="text-xs"
             />
           </div>
         </div>
@@ -153,7 +163,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
               <img
                 src={project.institution.logoUrl}
                 alt="Logo da Instituição"
-                className="h-14 sm:h-16 w-auto object-contain bg-white p-1 rounded border border-slate-200"
+                className="h-12 w-auto object-contain bg-white p-1 rounded border border-slate-200"
               />
               <div className="space-y-1">
                 <p className="text-xs text-slate-600 font-medium">Logo adicionada</p>
@@ -161,21 +171,18 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
                   variant="destructive"
                   size="sm"
                   onClick={handleRemoveLogo}
-                  className="h-7 text-xs px-2"
+                  className="h-7 text-[11px] px-2 rounded-lg"
                 >
-                  <Trash2 className="w-3.5 h-3.5 mr-1" />
-                  Remover logo
+                  <Trash2 className="w-3 h-3 mr-1" />
+                  Remover
                 </Button>
               </div>
             </div>
           ) : (
-            <div className="border-2 border-dashed border-slate-200 rounded-lg p-4 sm:p-6 text-center hover:border-indigo-400 transition-colors bg-slate-50">
-              <ImageIcon className="w-6 h-6 sm:w-8 sm:h-8 text-slate-400 mx-auto mb-2" />
-              <p className="text-[11px] text-slate-600 mb-2">
-                PNG, JPG, JPEG, SVG
-              </p>
+            <div className="border-2 border-dashed border-slate-200 rounded-lg p-4 text-center hover:border-indigo-400 transition-colors bg-slate-50">
+              <ImageIcon className="w-6 h-6 text-slate-400 mx-auto mb-1" />
               <label htmlFor="logo-upload" className="cursor-pointer">
-                <Button variant="outline" size="sm" className="pointer-events-none text-xs" asChild>
+                <Button variant="outline" size="sm" className="pointer-events-none text-xs h-8 px-3 rounded-lg" asChild>
                   <span>
                     <Upload className="w-3.5 h-3.5 mr-1" />
                     Enviar logo
@@ -197,31 +204,31 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
       {/* Autores / Alunos */}
       <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-          <h3 className="text-sm sm:text-md font-semibold text-slate-800">
-            Dados do(s) Aluno(s) / Autor(es)
+          <h3 className="text-sm font-semibold text-slate-800">
+            Alunos / Autores
           </h3>
           <Button
             variant="outline"
             size="sm"
             onClick={handleAddStudent}
-            className="text-xs text-indigo-600 border-indigo-200 hover:bg-indigo-50"
+            className="text-xs text-indigo-600 border-indigo-200 hover:bg-indigo-50 h-7 px-2.5 rounded-lg"
           >
             <UserPlus className="w-3.5 h-3.5 mr-1" />
-            Adicionar aluno
+            + Aluno
           </Button>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           {project.students.map((student, idx) => (
             <div key={student.id} className="flex items-center space-x-2">
-              <span className="text-xs font-semibold text-slate-400 w-5 text-right">
+              <span className="text-xs font-semibold text-slate-400 w-4">
                 {idx + 1}.
               </span>
               <Input
                 placeholder="Nome completo do aluno"
                 value={student.name}
                 onChange={(e) => handleStudentNameChange(student.id, e.target.value)}
-                className="flex-1 text-xs sm:text-sm"
+                className="flex-1 text-xs h-9"
               />
               {project.students.length > 1 && (
                 <Button
@@ -229,9 +236,8 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
                   size="icon"
                   onClick={() => handleRemoveStudent(student.id)}
                   className="text-slate-400 hover:text-red-600 h-8 w-8"
-                  title="Remover este aluno"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-3.5 h-3.5" />
                 </Button>
               )}
             </div>
@@ -239,21 +245,21 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
         </div>
       </div>
 
-      {/* Dados Acadêmicos */}
-      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 sm:space-y-6">
-        <h3 className="text-sm sm:text-md font-semibold text-slate-800 border-b border-slate-100 pb-2">
-          Dados do Trabalho
+      {/* Dados Acadêmicos & Natureza do Trabalho */}
+      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+        <h3 className="text-sm font-semibold text-slate-800 border-b border-slate-100 pb-2">
+          Dados do Trabalho e Natureza
         </h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="work-title" className="text-xs">Título do Trabalho</Label>
             <Input
               id="work-title"
-              placeholder="Ex: O IMPACTO DA INTELIGÊNCIA ARTIFICIAL NA SOCIEDADE"
+              placeholder="Ex: TÍTULO DO TRABALHO ACADÊMICO"
               value={project.academic.title}
               onChange={(e) => handleAcademicChange('title', e.target.value)}
-              className="font-medium uppercase text-xs sm:text-sm"
+              className="font-medium uppercase text-xs h-9"
             />
           </div>
 
@@ -261,10 +267,10 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             <Label htmlFor="work-subtitle" className="text-xs">Subtítulo (se houver)</Label>
             <Input
               id="work-subtitle"
-              placeholder="Ex: Uma análise ética sobre a automação no trabalho"
+              placeholder="Ex: Subtítulo explicativo"
               value={project.academic.subtitle || ''}
               onChange={(e) => handleAcademicChange('subtitle', e.target.value)}
-              className="text-xs sm:text-sm"
+              className="text-xs h-9"
             />
           </div>
 
@@ -274,8 +280,8 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
               value={project.academic.workType}
               onValueChange={(val) => handleAcademicChange('workType', val)}
             >
-              <SelectTrigger id="work-type" className="text-xs sm:text-sm">
-                <SelectValue placeholder="Selecione o tipo" />
+              <SelectTrigger id="work-type" className="text-xs h-9">
+                <SelectValue placeholder="Selecione" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="Trabalho acadêmico">Trabalho acadêmico</SelectItem>
@@ -285,98 +291,53 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
                 <SelectItem value="Artigo">Artigo Científico</SelectItem>
                 <SelectItem value="Pesquisa">Pesquisa Acadêmica</SelectItem>
                 <SelectItem value="TCC">Trabalho de Conclusão de Curso (TCC)</SelectItem>
-                <SelectItem value="Outro">Outro</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="work-discipline" className="text-xs">Disciplina</Label>
-            <Input
-              id="work-discipline"
-              placeholder="Ex: Metodologia da Pesquisa"
-              value={project.academic.discipline}
-              onChange={(e) => handleAcademicChange('discipline', e.target.value)}
-              className="text-xs sm:text-sm"
-            />
-          </div>
-
-          <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="work-advisor" className="text-xs">Professor / Orientador</Label>
             <Input
               id="work-advisor"
-              placeholder="Ex: Prof. Dr. Carlos Eduardo Silva"
+              placeholder="Ex: Prof. Dr. Orientador"
               value={project.academic.advisor}
               onChange={(e) => handleAcademicChange('advisor', e.target.value)}
-              className="text-xs sm:text-sm"
+              className="text-xs h-9"
+            />
+          </div>
+
+          {/* Nature Text for Folha de Rosto directly here */}
+          <div className="space-y-1.5 sm:col-span-2 pt-2">
+            <Label htmlFor="nature-text" className="text-xs font-semibold text-slate-700 flex items-center gap-1">
+              <FileText className="w-3.5 h-3.5 text-indigo-600" />
+              Texto de Natureza do Trabalho (Folha de Rosto)
+            </Label>
+            <textarea
+              id="nature-text"
+              rows={3}
+              value={project.settings.natureText}
+              onChange={(e) => handleSettingChange('natureText', e.target.value)}
+              placeholder="Ex: Trabalho acadêmico apresentado como requisito parcial para obtenção de nota na disciplina X..."
+              className="w-full p-2.5 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
             />
           </div>
         </div>
 
         {/* Data */}
-        <div className="pt-4 border-t border-slate-100 space-y-4">
-          <div className="flex items-center justify-between">
-            <Label className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-800">
-              <Calendar className="w-4 h-4 text-indigo-600" />
-              Data
-            </Label>
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="only-year"
-                checked={project.academic.useOnlyYear}
-                onCheckedChange={(checked) => handleAcademicChange('useOnlyYear', checked)}
-              />
-              <Label htmlFor="only-year" className="text-xs text-slate-600 font-normal">
-                Usar somente ano
-              </Label>
-            </div>
+        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+          <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+            <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+            Ano de Apresentação
+          </Label>
+          <div className="w-28">
+            <Input
+              id="year-only"
+              value={project.academic.year}
+              onChange={(e) => handleAcademicChange('year', e.target.value)}
+              placeholder="2026"
+              className="text-xs h-8"
+            />
           </div>
-
-          {project.academic.useOnlyYear ? (
-            <div className="w-36">
-              <Label htmlFor="year-only" className="text-xs text-slate-500">Ano</Label>
-              <Input
-                id="year-only"
-                value={project.academic.year}
-                onChange={(e) => handleAcademicChange('year', e.target.value)}
-                placeholder="2025"
-                className="text-xs"
-              />
-            </div>
-          ) : (
-            <div className="grid grid-cols-3 gap-2 max-w-xs">
-              <div>
-                <Label htmlFor="day" className="text-xs text-slate-500">Dia</Label>
-                <Input
-                  id="day"
-                  value={project.academic.day || ''}
-                  onChange={(e) => handleAcademicChange('day', e.target.value)}
-                  placeholder="15"
-                  className="text-xs"
-                />
-              </div>
-              <div>
-                <Label htmlFor="month" className="text-xs text-slate-500">Mês</Label>
-                <Input
-                  id="month"
-                  value={project.academic.month || ''}
-                  onChange={(e) => handleAcademicChange('month', e.target.value)}
-                  placeholder="Maio"
-                  className="text-xs"
-                />
-              </div>
-              <div>
-                <Label htmlFor="year" className="text-xs text-slate-500">Ano</Label>
-                <Input
-                  id="year"
-                  value={project.academic.year}
-                  onChange={(e) => handleAcademicChange('year', e.target.value)}
-                  placeholder="2025"
-                  className="text-xs"
-                />
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
@@ -384,7 +345,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
       <div className="flex justify-end pt-2">
         <Button
           onClick={onNext}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 text-xs sm:text-sm font-semibold"
+          className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 h-9 text-xs font-semibold rounded-lg"
         >
           Estrutura & Sumário →
         </Button>

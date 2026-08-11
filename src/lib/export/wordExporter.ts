@@ -9,18 +9,18 @@ export function exportDocumentToWord(project: AbntProject): void {
   );
 
   const studentsHtml = project.students
-    .map((s) => `<p style="text-align: center; font-weight: bold; text-transform: uppercase; margin: 2px 0;">${s.name}</p>`)
+    .map((s) => `<p style="text-align: center; font-weight: bold; text-transform: uppercase; margin: 4pt 0;">${s.name || 'NOME DO ALUNO'}</p>`)
     .join('');
 
   const sectionsHtml = project.sections
     .map((sec) => {
       return `
-        <div style="page-break-before: ${sec.level === 1 ? 'always' : 'auto'}; margin-top: 24pt;">
-          <h${sec.level + 1} style="font-family: 'Times New Roman', serif; font-size: 12pt; text-transform: uppercase; font-weight: bold; margin-bottom: 12pt;">
+        <div style="page-break-before: ${sec.level === 1 ? 'always' : 'auto'}; margin-top: 18pt;">
+          <p style="font-family: 'Times New Roman', serif; font-size: 12pt; text-transform: uppercase; font-weight: bold; margin-bottom: 12pt; margin-top: 12pt;">
             ${sec.numbering ? `${sec.numbering} ` : ''}${sec.title}
-          </h${sec.level + 1}>
+          </p>
           <div style="font-family: 'Times New Roman', serif; font-size: 12pt; text-align: justify; line-height: 1.5; text-indent: 1.25cm;">
-            ${sec.content}
+            ${sec.content || '<p>Conteúdo da seção...</p>'}
           </div>
         </div>
       `;
@@ -30,7 +30,7 @@ export function exportDocumentToWord(project: AbntProject): void {
   const referencesHtml = sortedReferences.length > 0
     ? `
       <div style="page-break-before: always; margin-top: 24pt;">
-        <h2 style="text-align: center; font-family: 'Times New Roman', serif; font-size: 12pt; text-transform: uppercase; font-weight: bold; margin-bottom: 24pt;">REFERÊNCIAS</h2>
+        <p style="text-align: center; font-family: 'Times New Roman', serif; font-size: 12pt; text-transform: uppercase; font-weight: bold; margin-bottom: 24pt;">REFERÊNCIAS</p>
         ${sortedReferences
           .map(
             (ref) =>
@@ -47,44 +47,80 @@ export function exportDocumentToWord(project: AbntProject): void {
       <meta charset='utf-8'>
       <title>${project.academic.title || 'Trabalho Acadêmico'}</title>
       <style>
-        @page {
-          size: A4 portrait;
-          margin: 3cm 2cm 2cm 3cm;
+        @page WordSection1 {
+          size: 210mm 297mm;
+          margin: 3.0cm 2.0cm 2.0cm 3.0cm;
+          mso-header-margin: 35.4pt;
+          mso-footer-margin: 35.4pt;
+          mso-paper-source: 0;
         }
+        div.WordSection1 { page: WordSection1; }
         body {
           font-family: 'Times New Roman', serif;
           font-size: 12pt;
           color: #000000;
           line-height: 1.5;
         }
-        p { margin: 0; padding: 0; }
+        p { margin: 0 0 6pt 0; padding: 0; text-align: justify; }
+        .abnt-long-quote {
+          margin-left: 4.0cm;
+          font-size: 10pt;
+          line-height: 1.0;
+          font-style: italic;
+          margin-top: 12pt;
+          margin-bottom: 12pt;
+        }
       </style>
     </head>
     <body>
-      <!-- CAPA -->
-      <div style="height: 100%; display: flex; flex-direction: column; justify-content: space-between; text-align: center; font-family: 'Times New Roman', serif;">
-        <p style="font-weight: bold; text-transform: uppercase; font-size: 12pt; margin-bottom: 40pt;">${project.institution.name}<br/>${project.institution.course}</p>
-        <div style="margin-bottom: 100pt;">${studentsHtml}</div>
-        <p style="font-weight: bold; text-transform: uppercase; font-size: 14pt; margin-bottom: 120pt;">${project.academic.title}<br/><span style="font-weight: normal; font-size: 12pt;">${project.academic.subtitle || ''}</span></p>
-        <p style="font-weight: bold; text-transform: uppercase; font-size: 12pt; margin-top: auto;">${project.institution.city} - ${project.institution.state}<br/>${formattedYear}</p>
-      </div>
+      <div class="WordSection1">
+        <!-- CAPA -->
+        <div style="text-align: center; font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.3;">
+          <p style="text-align: center; font-weight: bold; text-transform: uppercase;">${project.institution.name || 'INSTITUIÇÃO'}</p>
+          <p style="text-align: center; font-weight: bold; text-transform: uppercase;">${project.institution.course || 'CURSO'}</p>
+          
+          <div style="margin-top: 100pt; margin-bottom: 120pt;">
+            ${studentsHtml}
+          </div>
 
-      <!-- FOLHA DE ROSTO -->
-      <div style="page-break-before: always; text-align: center; font-family: 'Times New Roman', serif;">
-        <div style="margin-bottom: 80pt;">${studentsHtml}</div>
-        <p style="font-weight: bold; text-transform: uppercase; font-size: 12pt; margin-bottom: 80pt;">${project.academic.title}</p>
-        <div style="margin-left: 8cm; text-align: justify; font-size: 10pt; line-height: 1.2; margin-bottom: 100pt;">
-          ${project.settings.natureText}
-          <br/><br/><b>Orientador(a):</b> ${project.academic.advisor}
+          <p style="text-align: center; font-weight: bold; text-transform: uppercase; font-size: 14pt; margin-bottom: 140pt;">
+            ${project.academic.title || 'TÍTULO DO TRABALHO'}<br/>
+            <span style="font-weight: normal; font-size: 12pt;">${project.academic.subtitle || ''}</span>
+          </p>
+
+          <p style="text-align: center; font-weight: bold; text-transform: uppercase; margin-top: 80pt;">
+            ${project.institution.city || 'CIDADE'} - ${project.institution.state || 'UF'}<br/>
+            ${formattedYear}
+          </p>
         </div>
-        <p style="font-weight: bold; text-transform: uppercase; font-size: 12pt; margin-top: auto;">${project.institution.city} - ${project.institution.state}<br/>${formattedYear}</p>
+
+        <!-- FOLHA DE ROSTO -->
+        <div style="page-break-before: always; font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.3;">
+          <div style="margin-top: 20pt; margin-bottom: 80pt;">
+            ${studentsHtml}
+          </div>
+
+          <p style="text-align: center; font-weight: bold; text-transform: uppercase; font-size: 12pt; margin-bottom: 80pt;">
+            ${project.academic.title || 'TÍTULO DO TRABALHO'}
+          </p>
+
+          <div style="margin-left: 8.0cm; text-align: justify; font-size: 10pt; line-height: 1.2; margin-bottom: 100pt;">
+            ${project.settings.natureText || ''}
+            <br/><br/><b>Orientador(a):</b> ${project.academic.advisor || 'Prof. Orientador'}
+          </div>
+
+          <p style="text-align: center; font-weight: bold; text-transform: uppercase; margin-top: 80pt;">
+            ${project.institution.city || 'CIDADE'} - ${project.institution.state || 'UF'}<br/>
+            ${formattedYear}
+          </p>
+        </div>
+
+        <!-- SEÇÕES DO CORPO -->
+        ${sectionsHtml}
+
+        <!-- REFERÊNCIAS -->
+        ${referencesHtml}
       </div>
-
-      <!-- SEÇÕES DO CORPO -->
-      ${sectionsHtml}
-
-      <!-- REFERÊNCIAS -->
-      ${referencesHtml}
     </body>
     </html>
   `;
