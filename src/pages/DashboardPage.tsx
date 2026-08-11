@@ -21,12 +21,15 @@ import {
   Building,
   ShieldAlert,
   Upload,
-  Check
+  Check,
+  MessageSquarePlus,
+  Send,
+  MessageCircle,
+  UserCheck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AbntProject } from '@/types/abnt';
 import { getSavedProjects, createNewProject, deleteProject, saveActiveProject } from '@/lib/storage/localStorage';
 import { FSSS_TEMPLATES, FsssCourseTemplate } from '@/lib/abnt/fsssTemplates';
@@ -51,6 +54,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [projects, setProjects] = useState<AbntProject[]>([]);
   const [dbCustomTemplates, setDbCustomTemplates] = useState<any[]>([]);
+
+  // Sugestões enviadas pelos estudantes (para visualização do ADM)
+  const [suggestionsList, setSuggestionsList] = useState<any[]>([]);
+  const [userSuggestionText, setUserSuggestionText] = useState('');
+  const [isSendingSuggestion, setIsSendingSuggestion] = useState(false);
 
   // Profile Edit State
   const [nickname, setNickname] = useState(
@@ -80,6 +88,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     setProjects(getSavedProjects());
     fetchDbCustomTemplates();
     loadUserProfile();
+    fetchSuggestions();
   }, [currentUser]);
 
   const loadUserProfile = async () => {
@@ -133,6 +142,64 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       }
     } catch (err) {
       console.error('Failed to load custom templates from Supabase', err);
+    }
+  };
+
+  const fetchSuggestions = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('suggestions')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!error && data) {
+        setSuggestionsList(data);
+      }
+    } catch (err) {
+      console.error('Failed to load suggestions from Supabase', err);
+    }
+  };
+
+  const handleSendSuggestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userSuggestionText.trim()) {
+      showError('Escreva a sua sugestão antes de enviar.');
+      return;
+    }
+
+    setIsSendingSuggestion(true);
+
+    try {
+      const { error } = await supabase.from('suggestions').insert([
+        {
+          user_id: currentUser?.id || null,
+          user_name: nickname || 'Estudante Anônimo',
+          user_email: currentUser?.email || 'Sem e-mail',
+          content: userSuggestionText.trim(),
+        },
+      ]);
+
+      if (error) throw error;
+
+      showSuccess('Obrigado! Sua sugestão foi enviada diretamente para o Matheus Souza.');
+      setUserSuggestionText('');
+      fetchSuggestions();
+    } catch (err: any) {
+      console.error(err);
+      showError('Erro ao enviar sugestão. Tente novamente.');
+    } finally {
+      setIsSendingSuggestion(false);
+    }
+  };
+
+  const handleDeleteSuggestion = async (id: string) => {
+    try {
+      const { error } = await supabase.from('suggestions').delete().eq('id', id);
+      if (error) throw error;
+      showSuccess('Sugestão apagada.');
+      fetchSuggestions();
+    } catch (err) {
+      showError('Erro ao deletar mensagem.');
     }
   };
 
@@ -367,7 +434,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     >
       <div className="absolute inset-0 bg-[#050b14]/75 backdrop-blur-[2px] pointer-events-none" />
 
-      {/* Sliding Sidebar Overlay Drawer */}
+      {/* Drawer do Menu Lateral */}
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -378,7 +445,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         avatarUrl={avatarUrl}
       />
 
-      {/* Top Header Bar */}
+      {/* Bar Superior Header */}
       <header className="bg-[#081224]/85 backdrop-blur-2xl border-b border-white/10 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center space-x-3">
           <Button
@@ -392,7 +459,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </Button>
 
           <span className="font-extrabold text-xs sm:text-sm text-white tracking-tight uppercase">
-            Formatador de Trabalhos
+            THEU FORMATA PRA VC
           </span>
         </div>
 
@@ -406,18 +473,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </Button>
       </header>
 
-      {/* Main Tab Contents */}
+      {/* Conteúdo das Abas */}
       <main className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-6 space-y-5 z-10">
         
         {/* TAB 1: DASHBOARD */}
         {activeTab === 'dashboard' && (
           <div className="space-y-4 animate-fadeIn">
             
-            {/* Dashboard Welcome Box with Profile Photo INSIDE */}
+            {/* Dashboard Boas-Vindas */}
             <div className="bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 
-                {/* User Photo & Greeting (EAE) */}
+                {/* Usuário Foto & Saudação */}
                 <div className="flex items-center space-x-3.5">
                   <div className="relative">
                     {avatarUrl ? (
@@ -473,7 +540,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
               </div>
 
-              {/* CLT Quote Box */}
+              {/* Frase Fatos */}
               <div className="p-3.5 bg-black/40 border border-white/15 rounded-2xl">
                 <p className="text-cyan-300 text-xs sm:text-sm font-black tracking-wide uppercase leading-relaxed">
                   "ESSE APP É PRA VC CLT QUE ESTUDA E NAO TEM TEMPO PRA ESSAS CHATICES DE ABNT."
@@ -481,7 +548,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </div>
             </div>
 
-            {/* Quick Stats Grid */}
+            {/* Grid Estatísticas Rápidas */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl shadow-xl flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold text-base">
@@ -513,6 +580,48 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
               </div>
             </div>
+
+            {/* CAIXINHA DE SUGESTÃO PARA O CRIADOR DO APP */}
+            <div className="bg-[#0b162b]/85 backdrop-blur-md border border-cyan-500/30 p-5 rounded-3xl shadow-2xl space-y-3">
+              <div className="flex items-center space-x-2">
+                <MessageSquarePlus className="w-5 h-5 text-cyan-400" />
+                <h3 className="font-extrabold text-white text-sm sm:text-base">
+                  Mande uma Sugestão ou Ideia para o Criador (Matheus Souza)
+                </h3>
+              </div>
+              <p className="text-xs text-slate-300">
+                Tem alguma ideia de recurso, modelo ou melhoria para o app? Digite abaixo e o criador receberá sua mensagem diretamente no painel de controle!
+              </p>
+
+              <form onSubmit={handleSendSuggestion} className="space-y-3 pt-1">
+                <textarea
+                  value={userSuggestionText}
+                  onChange={(e) => setUserSuggestionText(e.target.value)}
+                  placeholder="Ex: Matheus, podia colocar um modelo para o curso X ou um botão para..."
+                  rows={3}
+                  className="w-full p-3 bg-black/60 border border-white/20 text-white rounded-2xl text-xs focus:ring-2 focus:ring-cyan-400 focus:outline-none placeholder-slate-400"
+                />
+
+                <div className="flex justify-end">
+                  <Button
+                    type="submit"
+                    disabled={isSendingSuggestion}
+                    size="sm"
+                    className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs h-9 px-4 rounded-xl shadow-lg shadow-cyan-500/20"
+                  >
+                    {isSendingSuggestion ? (
+                      'Enviando...'
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5 mr-1.5" />
+                        Enviar Sugestão
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </div>
+
           </div>
         )}
 
@@ -642,7 +751,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
 
-        {/* TAB 3: MODELOS PRONTOS FSSS WITH CUSTOM MESSAGE */}
+        {/* TAB 3: MODELOS PRONTOS FSSS */}
         {activeTab === 'modelos' && (
           <div className="space-y-4">
             
@@ -664,7 +773,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
               </div>
 
-              {/* Exact FSSS Student Joke Quote */}
+              {/* Quote FSSS */}
               <div className="p-3 bg-black/40 border border-white/15 rounded-xl">
                 <p className="text-cyan-300 text-xs sm:text-sm font-black tracking-wide uppercase">
                   "SE VC ESTUDA NA SANTISSIMO IGUAL EU, MELHOR AINDA, POIS JA TEM MODELOS PRONTOS KKKKKKK"
@@ -672,7 +781,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </div>
             </div>
 
-            {/* Model Cards Grid with Glass Effect */}
+            {/* Model Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {FSSS_TEMPLATES.map((tpl) => (
                 <div
@@ -831,6 +940,73 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         {/* TAB 5: PAINEL EXCLUSIVO DO ADMIN (theu@app.com) */}
         {activeTab === 'adm' && isAdmin && (
           <div className="space-y-6 max-w-4xl mx-auto">
+            
+            {/* CAIXINHA DE SUGESTÕES RECEBIDAS DOS ALUNOS */}
+            <div className="bg-[#0b162b]/90 backdrop-blur-md border border-cyan-400/40 p-5 rounded-3xl shadow-2xl space-y-4">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <div className="flex items-center space-x-2">
+                  <MessageCircle className="w-5 h-5 text-cyan-400" />
+                  <div>
+                    <h3 className="text-base font-black text-white">
+                      Sugestões e Mensagens Recebidas ({suggestionsList.length})
+                    </h3>
+                    <p className="text-xs text-slate-300">
+                      Mensagens enviadas pelos alunos com ideias de melhoria para o app
+                    </p>
+                  </div>
+                </div>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={fetchSuggestions}
+                  className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 h-8 rounded-xl"
+                >
+                  Atualizar Lista
+                </Button>
+              </div>
+
+              {suggestionsList.length === 0 ? (
+                <p className="text-xs text-slate-400 italic py-2 text-center">
+                  Nenhuma sugestão enviada por alunos até o momento.
+                </p>
+              ) : (
+                <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
+                  {suggestionsList.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className="p-3.5 bg-black/50 border border-white/15 rounded-2xl flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs"
+                    >
+                      <div className="space-y-1.5 flex-1">
+                        <div className="flex items-center space-x-2">
+                          <UserCheck className="w-4 h-4 text-cyan-400 shrink-0" />
+                          <span className="font-extrabold text-white text-xs">{msg.user_name}</span>
+                          <span className="text-[11px] text-cyan-300 font-mono">({msg.user_email})</span>
+                          <span className="text-[10px] text-slate-400 ml-auto">
+                            {new Date(msg.created_at).toLocaleDateString('pt-BR')} às {new Date(msg.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                        <p className="text-slate-200 text-xs bg-white/5 p-2.5 rounded-xl border border-white/10 leading-relaxed font-sans">
+                          "{msg.content}"
+                        </p>
+                      </div>
+
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteSuggestion(msg.id)}
+                        className="text-red-400 hover:bg-red-500/20 h-8 w-8 p-0 rounded-xl shrink-0 self-end sm:self-start"
+                        title="Apagar mensagem"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* PAINEL DE CRIAÇÃO DE MODELOS DO ADM */}
             <div className="bg-white/10 backdrop-blur-md border border-amber-400/40 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-5">
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div className="flex items-center space-x-2">
@@ -898,7 +1074,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       onChange={(e) => setAdminCourseName(e.target.value)}
                       className="bg-black/60 border-amber-400/50 text-white text-xs rounded-xl h-10 focus:ring-2 focus:ring-amber-400"
                       required
-                      autoFocus
                     />
                   </div>
 
