@@ -40,7 +40,12 @@ export const EditorPage: React.FC<EditorPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col font-sans">
+    <div
+      className="min-h-screen text-slate-100 flex flex-col font-sans relative bg-cover bg-center bg-fixed"
+      style={{ backgroundImage: "url('/bg_hero.png')" }}
+    >
+      <div className="absolute inset-0 bg-[#050b14]/75 backdrop-blur-[2px] pointer-events-none" />
+
       <Navbar
         project={project}
         saveStatus={saveStatus}
@@ -50,7 +55,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         setStep={setCurrentStep}
       />
 
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+      <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full z-10">
         {currentStep === 1 && (
           <ConfigurationForm
             project={project}
@@ -87,7 +92,7 @@ export const EditorPage: React.FC<EditorPageProps> = ({
         )}
 
         {currentStep === 5 && (
-          <div className="max-w-4xl mx-auto space-y-8 pb-12">
+          <div className="max-w-4xl mx-auto space-y-6 pb-12">
             <DocumentSettingsPanel
               project={project}
               onChange={handleUpdateProject}
@@ -96,13 +101,13 @@ export const EditorPage: React.FC<EditorPageProps> = ({
               project={project}
               onChange={handleUpdateProject}
             />
-            <div className="flex justify-between pt-4">
-              <Button variant="outline" onClick={() => setCurrentStep(4)}>
-                ← Voltar para Referências
+            <div className="flex justify-between pt-4 gap-2">
+              <Button variant="outline" size="sm" onClick={() => setCurrentStep(4)} className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 rounded-xl">
+                ← Referências
               </Button>
               <Button
                 onClick={() => setCurrentStep(6)}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-8"
+                className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs px-6 rounded-xl shadow-lg shadow-cyan-500/20"
               >
                 Gerar Prévia Final e PDF →
               </Button>

@@ -61,24 +61,24 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="bg-[#070e1c] border-b border-slate-800/80 text-white sticky top-0 z-40 shadow-xl backdrop-blur-md">
+    <header className="bg-[#070e1c]/90 border-b border-white/15 text-white sticky top-0 z-40 shadow-2xl backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16">
           
-          {/* Back button and clean app icon without 'ABNT' text */}
+          {/* Back button and clean app icon */}
           <div className="flex items-center space-x-2 sm:space-x-3">
             <Button
               variant="ghost"
               size="sm"
               onClick={onBackToDashboard}
-              className="text-slate-300 hover:text-white hover:bg-white/10 px-2 sm:px-3 text-xs rounded-xl"
+              className="text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 text-xs rounded-xl"
               title="Voltar aos meus projetos"
             >
               <ArrowLeft className="w-4 h-4 mr-1" />
               <span>Início</span>
             </Button>
 
-            <div className="h-5 w-px bg-slate-800 hidden sm:block" />
+            <div className="h-5 w-px bg-white/15 hidden sm:block" />
 
             <div className="flex items-center space-x-2">
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md">
@@ -93,10 +93,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Project Title & AutoSave Badge */}
           <div className="flex items-center space-x-2 max-w-xs truncate">
             <FileText className="w-3.5 h-3.5 text-cyan-400 shrink-0 hidden sm:inline-block" />
-            <span className="font-semibold text-xs text-slate-200 truncate" title={project.academic.title || project.title}>
+            <span className="font-semibold text-xs text-slate-100 truncate" title={project.academic.title || project.title}>
               {project.academic.title || project.title}
             </span>
-            <div className="flex items-center space-x-1 text-[10px] text-slate-300 bg-slate-800/90 px-2 py-0.5 rounded-full shrink-0">
+            <div className="flex items-center space-x-1 text-[10px] text-slate-300 bg-black/60 px-2 py-0.5 rounded-full shrink-0 border border-white/10">
               {saveStatus === 'saving' ? (
                 <>
                   <Save className="w-3 h-3 animate-spin text-cyan-400" />
@@ -124,7 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               variant="outline"
               size="sm"
               onClick={handleImportJsonClick}
-              className="hidden md:inline-flex text-xs bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800 h-8 px-2.5 rounded-lg"
+              className="hidden md:inline-flex text-xs bg-white/10 border-white/20 text-slate-100 hover:bg-white/20 h-8 px-2.5 rounded-xl"
               title="Importar backup .json"
             >
               <Upload className="w-3.5 h-3.5 mr-1" />
@@ -135,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               variant="outline"
               size="sm"
               onClick={handleExportJson}
-              className="hidden md:inline-flex text-xs bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800 h-8 px-2.5 rounded-lg"
+              className="hidden md:inline-flex text-xs bg-white/10 border-white/20 text-slate-100 hover:bg-white/20 h-8 px-2.5 rounded-xl"
               title="Baixar backup .json"
             >
               <Download className="w-3.5 h-3.5 mr-1" />
@@ -153,17 +153,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Stepper tabs bar */}
-        <div className="flex space-x-1 overflow-x-auto py-1.5 border-t border-slate-800/80 scrollbar-none">
+        <div className="flex space-x-1 overflow-x-auto py-2 border-t border-white/10 scrollbar-none">
           {steps.map((step) => {
             const isActive = currentStep === step.num;
             return (
               <button
                 key={step.num}
                 onClick={() => setStep(step.num)}
-                className={`flex-1 min-w-[75px] sm:min-w-[100px] text-center px-2 py-1 text-[11px] sm:text-xs font-semibold rounded-lg transition-all shrink-0 ${
+                className={`flex-1 min-w-[80px] sm:min-w-[105px] text-center px-2 py-1.5 text-xs font-bold rounded-xl transition-all shrink-0 ${
                   isActive
-                    ? 'bg-cyan-950 text-cyan-300 border border-cyan-600/60 shadow-sm'
-                    : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'
+                    ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-400/50 shadow-md scale-[1.02]'
+                    : 'text-slate-300 hover:bg-white/10 hover:text-white bg-white/5 border border-white/10'
                 }`}
               >
                 {step.label}
