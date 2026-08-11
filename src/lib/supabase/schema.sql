@@ -1,6 +1,40 @@
 -- Executar no Editor SQL do seu painel Supabase
 
--- 1. Tabela de Trabalhos Acadêmicos (Projects)
+-- 1. Tabela de Perfis de Usuários (Profiles)
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
+  nickname TEXT NOT NULL DEFAULT 'Estudante',
+  email TEXT NOT NULL,
+  avatar_url TEXT DEFAULT '',
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Usuários leem e editam seu próprio perfil"
+  ON public.profiles FOR ALL
+  USING (auth.uid() = id);
+
+-- Trigger automático para criar o registro em public.profiles ao se cadastrar
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.profiles (id, email, nickname)
+  VALUES (
+    new.id,
+    new.email,
+    COALESCE(new.raw_user_meta_data->>'nickname', split_part(new.email, '@', 1))
+  );
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- 2. Tabela de Trabalhos Acadêmicos (Projects)
 CREATE TABLE IF NOT EXISTS public.abnt_projects (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -23,55 +57,7 @@ CREATE TABLE IF NOT EXISTS public.abnt_projects (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 2. Tabela de Seções / Tópicos dos Trabalhos
-CREATE TABLE IF NOT EXISTS public.abnt_sections (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  project_id UUID REFERENCES public.abnt_projects(id) ON DELETE CASCADE,
-  title TEXT NOT NULL,
-  level INT NOT NULL DEFAULT 1,
-  type TEXT NOT NULL DEFAULT 'secao',
-  section_order INT NOT NULL DEFAULT 1,
-  content TEXT DEFAULT '',
-  numbering TEXT DEFAULT '',
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- 3. Tabela de Referências Bibliográficas
-CREATE TABLE IF NOT EXISTS public.abnt_references (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  project_id UUID REFERENCES public.abnt_projects(id) ON DELETE CASCADE,
-  reference_type TEXT NOT NULL DEFAULT 'livro',
-  author TEXT NOT NULL,
-  title TEXT NOT NULL,
-  subtitle TEXT DEFAULT '',
-  edition TEXT DEFAULT '',
-  city TEXT DEFAULT '',
-  publisher TEXT DEFAULT '',
-  reference_year TEXT DEFAULT '',
-  url TEXT DEFAULT '',
-  access_date TEXT DEFAULT '',
-  journal TEXT DEFAULT '',
-  volume TEXT DEFAULT '',
-  number_issue TEXT DEFAULT '',
-  pages TEXT DEFAULT '',
-  manual_reference TEXT DEFAULT '',
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Habilitar RLS (Row Level Security)
-ALTER TABLE public.abnt_projects ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.abnt_sections ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.abnt_references ENABLE ROW LEVEL SECURITY;
-
--- Políticas para que cada aluno veja apenas seus próprios trabalhos
-CREATE POLICY "Alunos gerenciam seus próprios trabalhos"
-  ON public.abnt_projects FOR ALL
-  USING (auth.uid() = user_id);
-
-CREATE POLICY "Alunos gerenciam seções dos seus trabalhos"
-  ON public.abnt_sections FOR ALL
-  USING (EXISTS (SELECT 1 FROM public.abnt_projects WHERE id = abnt_sections.project_id AND user_id = auth.uid()));
-
-CREATE POLICY "Alunos gerenciam referências dos seus trabalhos"
-  ON public.abnt_references FOR ALL
-  USING (EXISTS (SELECT 1 FROM public.abnt_projects WHERE id = abnt_references.project_id AND user_id = auth.uid()));
+-- 3. Buckets do Supabase Storage
+-- No painel Supabase > Storage, crie 2 buckets públicos:
+-- 1. "avatars" (para fotos de perfil)
+-- 2. "logos" (para logos de faculdade enviadas)
