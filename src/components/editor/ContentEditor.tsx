@@ -163,7 +163,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     setQuoteAuthor('');
     setQuoteYear('');
     setQuotePage('');
-    showSuccess('Citação longa inserida na caixa de texto!');
+    showSuccess('Citação longa inserida com recuo ABNT de 4cm!');
   };
 
   const handleLocalImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -231,7 +231,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
           3. Redação e Conteúdo dos Capítulos
         </h2>
         <p className="text-xs sm:text-sm text-slate-200 mt-1">
-          Digite ou cole o texto do capítulo. A formatação ABNT será aplicada automaticamente.
+          Escreva livremente o texto do seu trabalho. Use o botão de Citação Longa para recuos automáticos de 4cm.
         </p>
       </div>
 
@@ -340,14 +340,14 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
             </div>
           </div>
 
-          {/* Text Area */}
+          {/* Text Area Livre */}
           <div className="p-4 flex-1 flex flex-col">
             <textarea
               ref={textareaRef}
               className={`w-full flex-1 min-h-[320px] p-4 font-serif ${fontSizeClass} bg-black/50 border border-white/20 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400`}
               value={plainTextContent}
               onChange={(e) => handleUpdateSectionRawContent(e.target.value)}
-              placeholder="Digite seu texto aqui...\n\nPressione Enter duas vezes para começar um novo parágrafo."
+              placeholder="Digite seu texto aqui...\n\nPressione Enter para mudar de linha ou duas vezes para iniciar um novo parágrafo."
             />
           </div>
         </div>
@@ -367,6 +367,197 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
           Referências →
         </Button>
       </div>
+
+      {/* MODAL 1: CITAÇÃO LONGA (4cm) */}
+      <Dialog open={isQuoteModalOpen} onOpenChange={setIsQuoteModalOpen}>
+        <DialogContent className="bg-[#0f1d36] border-white/20 text-white rounded-2xl max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-cyan-300">
+              <Quote className="w-5 h-5 text-cyan-400" />
+              Inserir Citação Longa (ABNT 4cm)
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-300">
+              Citações diretas com mais de 3 linhas devem ter recuo de 4cm da margem esquerda, fonte tamanho 10pt e espaçamento simples.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2">
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-200">Texto Citado</Label>
+              <textarea
+                value={quoteText}
+                onChange={(e) => setQuoteText(e.target.value)}
+                rows={4}
+                placeholder="Digite ou cole aqui o trecho exato do livro ou artigo..."
+                className="w-full p-2.5 text-xs bg-black/50 border border-white/20 text-white rounded-xl focus:ring-2 focus:ring-cyan-400 focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div className="space-y-1">
+                <Label className="text-[11px] text-slate-200">Autor</Label>
+                <Input
+                  value={quoteAuthor}
+                  onChange={(e) => setQuoteAuthor(e.target.value)}
+                  placeholder="SILVA"
+                  className="text-xs h-8 bg-black/50 border-white/20 text-white uppercase"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-[11px] text-slate-200">Ano</Label>
+                <Input
+                  value={quoteYear}
+                  onChange={(e) => setQuoteYear(e.target.value)}
+                  placeholder="2024"
+                  className="text-xs h-8 bg-black/50 border-white/20 text-white"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-[11px] text-slate-200">Página</Label>
+                <Input
+                  value={quotePage}
+                  onChange={(e) => setQuotePage(e.target.value)}
+                  placeholder="45"
+                  className="text-xs h-8 bg-black/50 border-white/20 text-white"
+                />
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" size="sm" onClick={() => setIsQuoteModalOpen(false)} className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 rounded-xl">
+              Cancelar
+            </Button>
+            <Button onClick={handleInsertLongQuoteFromModal} size="sm" className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl">
+              Inserir Citação
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL 2: INSERIR FIGURA */}
+      <Dialog open={isImgModalOpen} onOpenChange={setIsImgModalOpen}>
+        <DialogContent className="bg-[#0f1d36] border-white/20 text-white rounded-2xl max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-cyan-300">
+              <ImageIcon className="w-5 h-5 text-cyan-400" />
+              Inserir Figura / Imagem
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2">
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-200">Arquivo de Imagem</Label>
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={handleLocalImageUpload}
+                className="text-xs bg-black/50 border-white/20 text-white"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-200">Título / Legenda da Figura</Label>
+              <Input
+                value={imgCaption}
+                onChange={(e) => setImgCaption(e.target.value)}
+                placeholder="Ex: Gráfico de produtividade acadêmica"
+                className="text-xs h-8 bg-black/50 border-white/20 text-white"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-200">Fonte</Label>
+              <Input
+                value={imgSource}
+                onChange={(e) => setImgSource(e.target.value)}
+                placeholder="Ex: Elaborado pelo autor (2026)"
+                className="text-xs h-8 bg-black/50 border-white/20 text-white"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" size="sm" onClick={() => setIsImgModalOpen(false)} className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 rounded-xl">
+              Cancelar
+            </Button>
+            <Button onClick={handleInsertImage} size="sm" className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl">
+              Inserir Imagem
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* MODAL 3: INSERIR TABELA */}
+      <Dialog open={isTableModalOpen} onOpenChange={setIsTableModalOpen}>
+        <DialogContent className="bg-[#0f1d36] border-white/20 text-white rounded-2xl max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-cyan-300">
+              <TableIcon className="w-5 h-5 text-cyan-400" />
+              Inserir Tabela
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-3 py-2">
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-200">Título da Tabela</Label>
+              <Input
+                value={tableTitle}
+                onChange={(e) => setTableTitle(e.target.value)}
+                placeholder="Ex: Dados estatísticos da amostra"
+                className="text-xs h-8 bg-black/50 border-white/20 text-white"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <Label className="text-xs text-slate-200">Linhas</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={tableRows}
+                  onChange={(e) => setTableRows(parseInt(e.target.value) || 2)}
+                  className="text-xs h-8 bg-black/50 border-white/20 text-white"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs text-slate-200">Colunas</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={6}
+                  value={tableCols}
+                  onChange={(e) => setTableCols(parseInt(e.target.value) || 2)}
+                  className="text-xs h-8 bg-black/50 border-white/20 text-white"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs text-slate-200">Fonte</Label>
+              <Input
+                value={tableSource}
+                onChange={(e) => setTableSource(e.target.value)}
+                placeholder="Ex: Elaborado pelo autor"
+                className="text-xs h-8 bg-black/50 border-white/20 text-white"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" size="sm" onClick={() => setIsTableModalOpen(false)} className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 rounded-xl">
+              Cancelar
+            </Button>
+            <Button onClick={handleInsertTable} size="sm" className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl">
+              Inserir Tabela
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

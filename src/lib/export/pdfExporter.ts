@@ -362,6 +362,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       paragraphs.forEach((pText) => {
         if (!pText.trim()) return;
 
+        // CITAÇÃO LONGA (Recuo 4cm, tamanho 10pt, espaçamento simples, justificada)
         if (pText.startsWith('[CITAÇÃO_LONGA:')) {
           const quoteStr = pText.replace('[CITAÇÃO_LONGA:', '').replace(/\]$/, '').trim();
           doc.setFont(fontName, 'italic');
@@ -379,14 +380,16 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
               printHeaderPageNum();
               y = topMargin;
             }
-            doc.text(qLine, quoteX, y);
+            doc.text(qLine, quoteX, y, { align: 'justify', maxWidth: quoteWidth });
             y += quoteLineHeight;
           });
           y += 4;
         } else {
+          // PARÁGRAFO PADRÃO DO CORPO DO TRABALHO (Justificado com recuo ABNT de 1.25cm na 1ª linha)
           doc.setFont(fontName, 'normal');
           doc.setFontSize(12);
 
+          const indentMm = (project.settings.firstLineIndentCm || 1.25) * 10; // 12.5mm
           const lines = doc.splitTextToSize(pText.trim(), printableWidth);
 
           lines.forEach((line: string, lineIdx: number) => {
@@ -397,8 +400,12 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
               y = topMargin;
             }
 
-            const xOffset = lineIdx === 0 ? leftMargin + (project.settings.firstLineIndentCm || 1.25) * 10 : leftMargin;
-            doc.text(line, xOffset, y);
+            const isFirstLine = lineIdx === 0;
+            const xOffset = isFirstLine ? leftMargin + indentMm : leftMargin;
+            const maxLineWidth = isFirstLine ? printableWidth - indentMm : printableWidth;
+
+            // Aplica alinhamento justificado ABNT rigoroso
+            doc.text(line, xOffset, y, { align: 'justify', maxWidth: maxLineWidth });
             y += standardLineHeight;
           });
           y += 3;
@@ -430,7 +437,9 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
         doc.setFont(fontName, 'normal');
         doc.setFontSize(12);
 
+        const indentMm = (project.settings.firstLineIndentCm || 1.25) * 10;
         const lines = doc.splitTextToSize(pText.trim(), printableWidth);
+
         lines.forEach((line: string, lineIdx: number) => {
           if (y + standardLineHeight > maxY) {
             doc.addPage();
@@ -439,8 +448,11 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
             y = topMargin;
           }
 
-          const xOffset = lineIdx === 0 ? leftMargin + (project.settings.firstLineIndentCm || 1.25) * 10 : leftMargin;
-          doc.text(line, xOffset, y);
+          const isFirstLine = lineIdx === 0;
+          const xOffset = isFirstLine ? leftMargin + indentMm : leftMargin;
+          const maxLineWidth = isFirstLine ? printableWidth - indentMm : printableWidth;
+
+          doc.text(line, xOffset, y, { align: 'justify', maxWidth: maxLineWidth });
           y += standardLineHeight;
         });
         y += 3;
@@ -478,7 +490,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
           y = topMargin;
         }
 
-        doc.text(refLines, leftMargin, y);
+        doc.text(refLines, leftMargin, y, { align: 'justify', maxWidth: printableWidth });
         y += refHeight + 6;
       });
     }
@@ -487,7 +499,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
     const safeFilename = (filename || 'Trabalho_ABNT').replace(/[^a-zA-Z0-9_-]/g, '_');
     doc.save(`${safeFilename}.pdf`);
 
-    showSuccess('Arquivo PDF gerado e baixado com sucesso!');
+    showSuccess('Arquivo PDF ABNT Justificado gerado e baixado com sucesso!');
   } catch (error: any) {
     console.error('Erro na geração direta do PDF com jsPDF:', error);
     showError('Falha ao gerar o arquivo PDF.');
