@@ -2,8 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   FileEdit,
   Quote,
-  Image as ImageIcon,
-  Table as TableIcon,
   Bold,
   Type,
   Maximize2,
@@ -145,23 +143,12 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     showSuccess('Texto do capítulo atualizado!');
   };
 
-  // Modals state
+  // Citação Modal State
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const [quoteText, setQuoteText] = useState('');
   const [quoteAuthor, setQuoteAuthor] = useState('');
   const [quoteYear, setQuoteYear] = useState('');
   const [quotePage, setQuotePage] = useState('');
-
-  const [isImgModalOpen, setIsImgModalOpen] = useState(false);
-  const [imgUrl, setImgUrl] = useState('');
-  const [imgCaption, setImgCaption] = useState('');
-  const [imgSource, setImgSource] = useState('Elaborado pelo autor');
-
-  const [isTableModalOpen, setIsTableModalOpen] = useState(false);
-  const [tableTitle, setTableTitle] = useState('');
-  const [tableSource, setTableSource] = useState('Elaborado pelo autor');
-  const [tableRows, setTableRows] = useState(3);
-  const [tableCols, setTableCols] = useState(3);
 
   const insertTextAtCursor = (textToInsert: string, targetTextarea: 'main' | 'popup' = 'main') => {
     if (targetTextarea === 'popup') {
@@ -236,64 +223,6 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     setQuoteYear('');
     setQuotePage('');
     showSuccess('Citação longa inserida com recuo ABNT de 4cm!');
-  };
-
-  const handleLocalImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const dataUrl = event.target?.result as string;
-        setImgUrl(dataUrl);
-        showSuccess('Imagem carregada!');
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleInsertImage = () => {
-    if (!imgUrl) {
-      showError('Selecione um arquivo de imagem.');
-      return;
-    }
-
-    const figNum = Math.floor(Math.random() * 10) + 1;
-    const imgHtml = `\n\n<div class="my-6 text-center space-y-2 bg-slate-50 p-4 rounded border border-slate-200"><p class="text-xs font-bold text-slate-700">Figura ${figNum} – ${imgCaption || 'Título da imagem'}</p><img src="${imgUrl}" alt="${imgCaption}" class="max-h-80 mx-auto object-contain rounded my-2" /><p class="text-xs text-slate-500 italic">Fonte: ${imgSource || 'Elaborado pelo autor'}.</p></div>\n\n`;
-
-    if (isExpandedModalOpen) {
-      insertTextAtCursor(imgHtml, 'popup');
-    } else {
-      insertTextAtCursor(imgHtml, 'main');
-    }
-
-    setIsImgModalOpen(false);
-    setImgUrl('');
-    setImgCaption('');
-    showSuccess('Figura inserida!');
-  };
-
-  const handleInsertTable = () => {
-    const tabNum = Math.floor(Math.random() * 5) + 1;
-    let tableRowsHtml = '';
-    for (let r = 0; r < tableRows; r++) {
-      let colsHtml = '';
-      for (let c = 0; c < tableCols; c++) {
-        colsHtml += `<td class="border border-slate-300 p-2 text-xs">${r === 0 ? `Cabeçalho ${c + 1}` : `Dado ${r},${c + 1}`}</td>`;
-      }
-      tableRowsHtml += `<tr>${colsHtml}</tr>`;
-    }
-
-    const tableHtml = `\n\n<div class="my-6 text-center space-y-2"><p class="text-xs font-bold text-slate-700 text-left">Tabela ${tabNum} – ${tableTitle || 'Distribuição dos dados'}</p><table class="w-full border-collapse border border-slate-300 my-2 text-left"><tbody>${tableRowsHtml}</tbody></table><p class="text-xs text-slate-500 italic text-left">Fonte: ${tableSource || 'Elaborado pelo autor'}.</p></div>\n\n`;
-
-    if (isExpandedModalOpen) {
-      insertTextAtCursor(tableHtml, 'popup');
-    } else {
-      insertTextAtCursor(tableHtml, 'main');
-    }
-
-    setIsTableModalOpen(false);
-    setTableTitle('');
-    showSuccess('Tabela inserida!');
   };
 
   if (!currentSection) {
@@ -401,26 +330,6 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               + Citação Longa (4cm)
             </Button>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsImgModalOpen(true)}
-              className="text-xs bg-white/10 text-white border-white/20 hover:bg-white/20"
-            >
-              <ImageIcon className="w-3.5 h-3.5 mr-1" />
-              + Figura
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsTableModalOpen(true)}
-              className="text-xs bg-white/10 text-white border-white/20 hover:bg-white/20"
-            >
-              <TableIcon className="w-3.5 h-3.5 mr-1" />
-              + Tabela
-            </Button>
-
             <div className="ml-auto flex items-center space-x-1">
               <Type className="w-3.5 h-3.5 text-slate-300" />
               <Select
@@ -513,26 +422,6 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
             >
               <Quote className="w-3.5 h-3.5 mr-1 text-cyan-400" />
               + Citação Longa (4cm)
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsImgModalOpen(true)}
-              className="text-xs bg-white/10 text-white border-white/20 hover:bg-white/20 h-8"
-            >
-              <ImageIcon className="w-3.5 h-3.5 mr-1" />
-              + Figura
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsTableModalOpen(true)}
-              className="text-xs bg-white/10 text-white border-white/20 hover:bg-white/20 h-8"
-            >
-              <TableIcon className="w-3.5 h-3.5 mr-1" />
-              + Tabela
             </Button>
           </div>
 
@@ -643,128 +532,6 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
             </Button>
             <Button onClick={handleInsertLongQuoteFromModal} size="sm" className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl">
               Inserir Citação
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* MODAL 2: INSERIR FIGURA */}
-      <Dialog open={isImgModalOpen} onOpenChange={setIsImgModalOpen}>
-        <DialogContent className="bg-[#0f1d36] border-white/20 text-white rounded-2xl max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-cyan-300">
-              <ImageIcon className="w-5 h-5 text-cyan-400" />
-              Inserir Figura / Imagem
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-3 py-2">
-            <div className="space-y-1">
-              <Label className="text-xs text-slate-200">Arquivo de Imagem</Label>
-              <Input
-                type="file"
-                accept="image/*"
-                onChange={handleLocalImageUpload}
-                className="text-xs bg-black/50 border-white/20 text-white"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs text-slate-200">Título / Legenda da Figura</Label>
-              <Input
-                value={imgCaption}
-                onChange={(e) => setImgCaption(e.target.value)}
-                placeholder="Ex: Gráfico de produtividade acadêmica"
-                className="text-xs h-8 bg-black/50 border-white/20 text-white"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs text-slate-200">Fonte</Label>
-              <Input
-                value={imgSource}
-                onChange={(e) => setImgSource(e.target.value)}
-                placeholder="Ex: Elaborado pelo autor (2026)"
-                className="text-xs h-8 bg-black/50 border-white/20 text-white"
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" size="sm" onClick={() => setIsImgModalOpen(false)} className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 rounded-xl">
-              Cancelar
-            </Button>
-            <Button onClick={handleInsertImage} size="sm" className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl">
-              Inserir Imagem
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* MODAL 3: INSERIR TABELA */}
-      <Dialog open={isTableModalOpen} onOpenChange={setIsTableModalOpen}>
-        <DialogContent className="bg-[#0f1d36] border-white/20 text-white rounded-2xl max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-cyan-300">
-              <TableIcon className="w-5 h-5 text-cyan-400" />
-              Inserir Tabela
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-3 py-2">
-            <div className="space-y-1">
-              <Label className="text-xs text-slate-200">Título da Tabela</Label>
-              <Input
-                value={tableTitle}
-                onChange={(e) => setTableTitle(e.target.value)}
-                placeholder="Ex: Dados estatísticos da amostra"
-                className="text-xs h-8 bg-black/50 border-white/20 text-white"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1">
-                <Label className="text-xs text-slate-200">Linhas</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  max={10}
-                  value={tableRows}
-                  onChange={(e) => setTableRows(parseInt(e.target.value) || 2)}
-                  className="text-xs h-8 bg-black/50 border-white/20 text-white"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-xs text-slate-200">Colunas</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  max={6}
-                  value={tableCols}
-                  onChange={(e) => setTableCols(parseInt(e.target.value) || 2)}
-                  className="text-xs h-8 bg-black/50 border-white/20 text-white"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs text-slate-200">Fonte</Label>
-              <Input
-                value={tableSource}
-                onChange={(e) => setTableSource(e.target.value)}
-                placeholder="Ex: Elaborado pelo autor"
-                className="text-xs h-8 bg-black/50 border-white/20 text-white"
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" size="sm" onClick={() => setIsTableModalOpen(false)} className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 rounded-xl">
-              Cancelar
-            </Button>
-            <Button onClick={handleInsertTable} size="sm" className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl">
-              Inserir Tabela
             </Button>
           </DialogFooter>
         </DialogContent>
