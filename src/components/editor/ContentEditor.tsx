@@ -1,11 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   FileEdit,
   Quote,
   Image as ImageIcon,
   Table as TableIcon,
   Bold,
-  Upload,
   Type
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -32,12 +31,13 @@ function htmlToPlainText(html: string): string {
     return `\n\n[CITAÇÃO LONGA: ${cleanQuote}]\n\n`;
   });
 
+  text = text.replace(/<br\s*\/?>/gi, '\n');
   text = text.replace(/<\/p>\s*<p>/gi, '\n\n');
   text = text.replace(/<\/p>/gi, '\n\n');
   text = text.replace(/<p>/gi, '');
   text = text.replace(/<(?!\/?b\b)[^>]+>/gi, '');
 
-  return text.replace(/\n{3,}/g, '\n\n').trim();
+  return text;
 }
 
 function plainTextToHtml(text: string): string {
@@ -45,16 +45,16 @@ function plainTextToHtml(text: string): string {
   const blocks = text.split(/\n{2,}/);
   return blocks
     .map((block) => {
-      const trimmed = block.trim();
-      if (!trimmed) return '';
+      if (!block) return '';
 
-      const longQuoteMatch = trimmed.match(/^\[CITAÇÃO LONGA:\s*([\s\S]+)\]$/i);
+      const longQuoteMatch = block.trim().match(/^\[CITAÇÃO LONGA:\s*([\s\S]+)\]$/i);
       if (longQuoteMatch) {
         const quoteContent = longQuoteMatch[1];
         return `<div class="abnt-long-quote my-4 text-xs italic" style="margin-left: 4cm; font-size: 10pt; line-height: 1.0; font-style: italic;"><p>${quoteContent}</p></div>`;
       }
 
-      return `<p>${trimmed}</p>`;
+      const paragraphContent = block.replace(/\n/g, '<br/>');
+      return `<p>${paragraphContent}</p>`;
     })
     .filter(Boolean)
     .join('');
@@ -71,8 +71,20 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   );
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
   const [fontSizeClass, setFontSizeClass] = useState<'text-xs sm:text-sm' | 'text-sm sm:text-base' | 'text-xs'>('text-xs sm:text-sm');
+
+  const currentSection =
+    project.sections.find((s) => s.id === selectedSectionId) || project.sections[0];
+
+  // Estado local para digitação livre e fluida sem perda de foco ou trim involuntário
+  const [localText, setLocalText] = useState<string>('');
+
+  // Sincroniza o texto local ao mudar de seção no sumário lateral
+  useEffect(() => {
+    if (currentSection) {
+      setLocalText(htmlToPlainText(currentSection.content || ''));
+    }
+  }, [selectedSectionId, currentSection?.id]);
 
   // Modals state
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
@@ -92,14 +104,12 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   const [tableRows, setTableRows] = useState(3);
   const [tableCols, setTableCols] = useState(3);
 
-  const currentSection =
-    project.sections.find((s) => s.id === selectedSectionId) || project.sections[0];
+  const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const val = e.target.value;
+    setLocalText(val);
 
-  const plainTextContent = currentSection ? htmlToPlainText(currentSection.content || '') : '';
-
-  const handleUpdateSectionRawContent = (rawText: string) => {
     if (!currentSection) return;
-    const htmlContent = plainTextToHtml(rawText);
+    const htmlContent = plainTextToHtml(val);
     const updatedSections = project.sections.map((s) =>
       s.id === currentSection.id ? { ...s, content: htmlContent } : s
     );
@@ -111,21 +121,28 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
 
   const insertTextAtCursor = (textToInsert: string) => {
     const textarea = textareaRef.current;
-    if (!textarea) {
-      handleUpdateSectionRawContent(plainTextContent + textToInsert);
-      return;
+    const start = textarea?.selectionStart ?? localText.length;
+    const end = textarea?.selectionEnd ?? localText.length;
+
+    const newText = localText.substring(0, start) + textToInsert + localText.substring(end);
+    setLocalText(newText);
+
+    if (currentSection) {
+      const htmlContent = plainTextToHtml(newText);
+      const updatedSections = project.sections.map((s) =>
+        s.id === currentSection.id ? { ...s, content: htmlContent } : s
+      );
+      onChange({
+        ...project,
+        sections: updatedSections,
+      });
     }
 
-    const start = textarea.selectionStart || 0;
-    const end = textarea.selectionEnd || 0;
-    const current = plainTextContent;
-
-    const newText = current.substring(0, start) + textToInsert + current.substring(end);
-    handleUpdateSectionRawContent(newText);
-
     setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(start + textToInsert.length, start + textToInsert.length);
+      if (textarea) {
+        textarea.focus();
+        textarea.setSelectionRange(start + textToInsert.length, start + textToInsert.length);
+      }
     }, 50);
   };
 
@@ -135,7 +152,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
 
     const start = textarea.selectionStart || 0;
     const end = textarea.selectionEnd || 0;
-    const selectedText = plainTextContent.substring(start, end);
+    const selectedText = localText.substring(start, end);
 
     if (selectedText) {
       const bolded = `<b>${selectedText}</b>`;
@@ -345,9 +362,9 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
             <textarea
               ref={textareaRef}
               className={`w-full flex-1 min-h-[320px] p-4 font-serif ${fontSizeClass} bg-black/50 border border-white/20 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400`}
-              value={plainTextContent}
-              onChange={(e) => handleUpdateSectionRawContent(e.target.value)}
-              placeholder="Digite seu texto aqui...\n\nPressione Enter para mudar de linha ou duas vezes para iniciar um novo parágrafo."
+              value={localText}
+              onChange={handleTextareaChange}
+              placeholder="Digite seu texto livremente aqui...\n\nPressione Enter para mudar de linha ou pular parágrafos."
             />
           </div>
         </div>
