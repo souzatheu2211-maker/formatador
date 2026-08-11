@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ZoomIn, ZoomOut, ArrowLeft, Printer, FileDown } from 'lucide-react';
+import { ZoomIn, ZoomOut, ArrowLeft, FileCheck, FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AbntProject } from '@/types/abnt';
 import { formatAbntReference } from '@/lib/abnt/formatter';
@@ -35,7 +35,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto space-y-4 pb-16">
-      {/* Top action bar (Hidden on print/PDF generation) */}
+      {/* Top action bar */}
       <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2 sticky top-14 z-30 no-print">
         <div className="flex items-center space-x-2">
           <Button variant="outline" size="sm" onClick={onBack} className="text-xs h-8 px-2.5 rounded-lg">
@@ -78,24 +78,24 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             className="border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold text-xs h-8 px-3 rounded-lg"
           >
             <FileDown className="w-3.5 h-3.5 mr-1 text-blue-600" />
-            Word
+            Baixar em Word
           </Button>
 
-          {/* PDF Button without the word "Exportar" */}
+          {/* Baixar em PDF button */}
           <Button
             onClick={handleDownloadPdf}
             size="sm"
             className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold text-xs h-8 px-3 rounded-lg"
-            title="Gerar PDF Vetorial"
+            title="Baixar trabalho em PDF"
           >
-            <Printer className="w-3.5 h-3.5 mr-1" />
-            PDF
+            <FileCheck className="w-3.5 h-3.5 mr-1" />
+            Baixar em PDF
           </Button>
         </div>
       </div>
 
       {/* Realistic Full-Sheet Document Canvas View */}
-      <div className="flex justify-center overflow-x-auto py-4 bg-slate-200 rounded-2xl print:bg-white print:p-0">
+      <div className="flex justify-center overflow-x-auto py-4 bg-slate-200/90 rounded-2xl print:bg-white print:p-0">
         <div
           id="document-a4-container"
           className="space-y-6 flex flex-col items-center transition-all duration-200 print:space-y-0"
@@ -203,7 +203,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           </div>
 
-          {/* ================= SUMÁRIO AUTOMÁTICO REFORMULADO ================= */}
+          {/* ================= SUMÁRIO AUTOMÁTICO ================= */}
           <div
             className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
             style={{
@@ -229,7 +229,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       {sec.title}
                     </span>
                     
-                    {/* Aligned dot leadership line */}
                     <div className="flex-1 mx-2 border-b border-dotted border-slate-400 self-baseline" />
 
                     <span className="font-mono text-[11pt] shrink-0 font-medium">
