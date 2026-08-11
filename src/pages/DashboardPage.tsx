@@ -18,17 +18,23 @@ import {
   Menu,
   Save,
   Camera,
-  BookOpen
+  Building,
+  ShieldAlert,
+  Upload,
+  Image as ImageIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AbntProject } from '@/types/abnt';
 import { getSavedProjects, createNewProject, deleteProject, saveActiveProject } from '@/lib/storage/localStorage';
 import { FSSS_TEMPLATES, FsssCourseTemplate } from '@/lib/abnt/fsssTemplates';
+import { OTHER_INSTITUTION_TEMPLATES, OtherCourseTemplate } from '@/lib/abnt/otherTemplates';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Footer } from '@/components/layout/Footer';
-import { showSuccess } from '@/utils/toast';
+import { supabase } from '@/lib/supabase/client';
+import { showSuccess, showError } from '@/utils/toast';
 
 interface DashboardPageProps {
   currentUser: any;
@@ -41,9 +47,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onOpenProject,
   onLogout,
 }) => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'trabalhos' | 'modelos' | 'perfil'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'trabalhos' | 'modelos' | 'outros_modelos' | 'adm' | 'perfil'>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [projects, setProjects] = useState<AbntProject[]>([]);
+  const [dbCustomTemplates, setDbCustomTemplates] = useState<any[]>([]);
 
   // Profile Edit State
   const [nickname, setNickname] = useState(
@@ -51,9 +58,37 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   );
   const [avatarUrl, setAvatarUrl] = useState('');
 
+  // Admin Model Form State
+  const [adminInstName, setAdminInstName] = useState('');
+  const [adminCourseName, setAdminCourseName] = useState('');
+  const [adminCity, setAdminCity] = useState('Salvador');
+  const [adminState, setAdminState] = useState('BA');
+  const [adminCategory, setAdminCategory] = useState('Outras Instituições');
+  const [adminLogoUrl, setAdminLogoUrl] = useState('');
+  const [adminYear, setAdminYear] = useState('2026');
+  const [isSubmittingTemplate, setIsSubmittingTemplate] = useState(false);
+
+  const isAdmin = currentUser?.email?.toLowerCase() === 'theu@app.com';
+
   useEffect(() => {
     setProjects(getSavedProjects());
+    fetchDbCustomTemplates();
   }, []);
+
+  const fetchDbCustomTemplates = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('custom_templates')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!error && data) {
+        setDbCustomTemplates(data);
+      }
+    } catch (err) {
+      console.error('Failed to load custom templates from Supabase', err);
+    }
+  };
 
   const handleCreateNew = () => {
     const proj = createNewProject('Novo Trabalho Acadêmico');
@@ -73,10 +108,161 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     showSuccess(`Modelo ${template.courseName} (FSSS) salvo e aberto com sucesso!`);
   };
 
+  const handleOpenOtherTemplate = (template: OtherCourseTemplate) => {
+    const newProj = {
+      ...template.project,
+      id: 'proj-' + Date.now(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    saveActiveProject(newProj);
+    setProjects(getSavedProjects());
+    onOpenProject(newProj);
+    showSuccess(`Modelo ${template.institutionName} salvo e aberto com sucesso!`);
+  };
+
+  const handleOpenDbCustomTemplate = (customTpl: any) => {
+    const newProj: AbntProject = {
+      id: 'proj-' + Date.now(),
+      title: `Trabalho Acadêmico - ${customTpl.institution_name}`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      institution: {
+        name: customTpl.institution_name.toUpperCase(),
+        course: `CURSO DE ${customTpl.institution_course.toUpperCase()}`,
+        city: customTpl.institution_city.toUpperCase(),
+        state: customTpl.institution_state.toUpperCase(),
+        logoUrl: customTpl.logo_url || '',
+      },
+      students: [{ id: 'st-custom-1', name: 'NOME DO ESTUDANTE' }],
+      academic: {
+        discipline: 'Metodologia Científica',
+        advisor: 'Prof. Dr. Orientador',
+        title: customTpl.academic_title || `TÍTULO DO TRABALHO ACADÊMICO - ${customTpl.institution_name.toUpperCase()}`,
+        subtitle: customTpl.academic_subtitle || 'Subtítulo explicativo do trabalho',
+        workType: (customTpl.work_type as any) || 'Trabalho acadêmico',
+        year: customTpl.year || '2026',
+        useOnlyYear: true,
+      },
+      settings: {
+        paperSize: 'A4',
+        marginTopCm: 3,
+        marginBottomCm: 2,
+        marginLeftCm: 3,
+        marginRightCm: 2,
+        fontFamily: 'Times New Roman',
+        fontSizePt: 12,
+        lineSpacing: '1.5',
+        firstLineIndentCm: 1.25,
+        pageNumberPosition: 'top-right',
+        showPageNumbersOnPreTextual: false,
+        natureText: 'Trabalho acadêmico apresentado como requisito parcial para obtenção de nota na disciplina.',
+      },
+      sections: customTpl.sections && customTpl.sections.length > 0 ? customTpl.sections : [
+        {
+          id: 'sec-custom-intro',
+          title: 'INTRODUÇÃO',
+          level: 1,
+          type: 'introducao',
+          order: 1,
+          content: `<p>Este trabalho é desenvolvido no âmbito do ${customTpl.institution_course} da ${customTpl.institution_name}.</p>`,
+        },
+        {
+          id: 'sec-custom-obj',
+          title: 'OBJETIVOS',
+          level: 1,
+          type: 'secao',
+          order: 2,
+          content: '<p>Apresentam-se a seguir os objetivos deste estudo.</p>',
+        },
+        {
+          id: 'sec-custom-concl',
+          title: 'CONSIDERAÇÕES FINAIS',
+          level: 1,
+          type: 'conclusao',
+          order: 3,
+          content: '<p>SÍntese das considerações finais do trabalho.</p>',
+        },
+      ],
+      references: customTpl.references || [],
+    };
+
+    saveActiveProject(newProj);
+    setProjects(getSavedProjects());
+    onOpenProject(newProj);
+    showSuccess(`Modelo ${customTpl.institution_name} carregado e aberto com sucesso!`);
+  };
+
   const handleDelete = (id: string) => {
     const updated = deleteProject(id);
     setProjects(updated);
     showSuccess('Trabalho removido.');
+  };
+
+  const handleAdminLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setAdminLogoUrl(event.target?.result as string);
+        showSuccess('Logo da instituição carregada!');
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleCreateAdminTemplate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminInstName.trim() || !adminCourseName.trim()) {
+      showError('Informe o Nome da Instituição e o Nome do Curso.');
+      return;
+    }
+
+    setIsSubmittingTemplate(true);
+
+    try {
+      const { error } = await supabase.from('custom_templates').insert([
+        {
+          institution_name: adminInstName.trim(),
+          institution_course: adminCourseName.trim(),
+          institution_city: adminCity.trim() || 'Salvador',
+          institution_state: adminState.trim() || 'BA',
+          logo_url: adminLogoUrl,
+          category: adminCategory,
+          academic_title: `TÍTULO DO TRABALHO ACADÊMICO - ${adminInstName.trim().toUpperCase()}`,
+          year: adminYear || '2026',
+        },
+      ]);
+
+      if (error) throw error;
+
+      showSuccess(`Modelo para "${adminInstName}" criado e publicado com sucesso!`);
+      setAdminInstName('');
+      setAdminCourseName('');
+      setAdminLogoUrl('');
+      fetchDbCustomTemplates();
+    } catch (err: any) {
+      console.error(err);
+      showError(err.message || 'Erro ao criar modelo no banco de dados.');
+    } finally {
+      setIsSubmittingTemplate(false);
+    }
+  };
+
+  const handleDeleteCustomTemplate = async (templateId: string) => {
+    try {
+      const { error } = await supabase
+        .from('custom_templates')
+        .delete()
+        .eq('id', templateId);
+
+      if (error) throw error;
+
+      showSuccess('Modelo removido do sistema.');
+      fetchDbCustomTemplates();
+    } catch (err: any) {
+      showError('Falha ao deletar modelo.');
+    }
   };
 
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -134,7 +320,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         setActiveTab={setActiveTab}
         isOpen={isSidebarOpen}
         setIsOpen={setIsSidebarOpen}
-        currentUser={{ ...currentUser, email: currentUser?.email, nickname }}
+        currentUser={{ ...currentUser, email: currentUser?.email, nickname, is_admin: isAdmin }}
         onLogout={onLogout}
         avatarUrl={avatarUrl}
       />
@@ -178,7 +364,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <div className="bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 
-                {/* User Photo & Greeting */}
+                {/* User Photo & Greeting (EAE) */}
                 <div className="flex items-center space-x-3.5">
                   <div className="relative">
                     {avatarUrl ? (
@@ -197,7 +383,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     </div>
 
                     <h2 className="text-lg sm:text-2xl font-black text-white capitalize mt-0.5">
-                      Olá, {nickname}!
+                      Eae, {nickname}!
                     </h2>
                   </div>
                 </div>
@@ -220,6 +406,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   >
                     <GraduationCap className="w-3.5 h-3.5 mr-1 text-cyan-400" />
                     Modelos FSSS
+                  </Button>
+
+                  <Button
+                    onClick={() => setActiveTab('outros_modelos')}
+                    variant="outline"
+                    size="sm"
+                    className="bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 text-xs h-8 px-3.5 rounded-xl"
+                  >
+                    <Building className="w-3.5 h-3.5 mr-1 text-amber-400" />
+                    Outras Faculdades
                   </Button>
                 </div>
               </div>
@@ -267,7 +463,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
 
-        {/* TAB 2: MEUS TRABALHOS (MOBILE CARDS + DESKTOP TABLE - WORD REMOVED) */}
+        {/* TAB 2: MEUS TRABALHOS */}
         {activeTab === 'trabalhos' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -295,7 +491,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </Button>
               </div>
             ) : (
-              /* Mobile Card Stack + Desktop Table */
               <div className="space-y-3">
                 {/* Mobile Touch Cards */}
                 <div className="grid grid-cols-1 gap-3 sm:hidden">
@@ -465,7 +660,286 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
 
-        {/* TAB 4: MEU PERFIL */}
+        {/* TAB 4: OUTRAS FACULDADES & CURSOS */}
+        {activeTab === 'outros_modelos' && (
+          <div className="space-y-4">
+            <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl space-y-1">
+              <h2 className="text-base font-black text-white flex items-center gap-2">
+                <Building className="w-5 h-5 text-amber-400" />
+                Modelos de Outras Faculdades & Instituições
+              </h2>
+              <p className="text-xs text-slate-200">
+                Selecione abaixo o modelo pronto da sua universidade ou curso.
+              </p>
+            </div>
+
+            {/* Custom Admin Templates from Database */}
+            {dbCustomTemplates.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
+                  Modelos Adicionados pelo ADM
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {dbCustomTemplates.map((custom) => (
+                    <div
+                      key={custom.id}
+                      onClick={() => handleOpenDbCustomTemplate(custom)}
+                      className="bg-white/10 backdrop-blur-md border border-white/20 hover:border-amber-400 p-4 rounded-2xl transition-all cursor-pointer flex flex-col justify-between space-y-3 shadow-xl hover:scale-[1.02]"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          {custom.logo_url ? (
+                            <img src={custom.logo_url} alt="Logo" className="h-8 max-w-[100px] object-contain bg-white p-0.5 rounded" />
+                          ) : (
+                            <div className="p-2 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-xs">
+                              <Building className="w-4 h-4" />
+                            </div>
+                          )}
+                          <span className="text-[10px] font-bold text-amber-300 bg-amber-500/20 border border-amber-400/30 px-2 py-0.5 rounded">
+                            {custom.category || 'Disponível'}
+                          </span>
+                        </div>
+
+                        <div>
+                          <h4 className="font-extrabold text-white text-sm">
+                            {custom.institution_name}
+                          </h4>
+                          <p className="text-[11px] text-slate-200 font-semibold">
+                            {custom.institution_course}
+                          </p>
+                          <p className="text-[10px] text-slate-400">
+                            {custom.institution_city} - {custom.institution_state}
+                          </p>
+                        </div>
+                      </div>
+
+                      <Button
+                        size="sm"
+                        className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-xl h-8 shadow-md"
+                      >
+                        <Save className="w-3.5 h-3.5 mr-1" />
+                        Usar Este Modelo →
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Static Initial Templates */}
+            <div className="space-y-2 pt-2">
+              <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                Outros Modelos Disponíveis
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {OTHER_INSTITUTION_TEMPLATES.map((tpl) => (
+                  <div
+                    key={tpl.id}
+                    onClick={() => handleOpenOtherTemplate(tpl)}
+                    className="bg-white/10 backdrop-blur-md border border-white/20 hover:border-cyan-400 p-4 rounded-2xl transition-all cursor-pointer flex flex-col justify-between space-y-3 shadow-xl hover:scale-[1.02]"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="p-2 rounded-xl bg-white/10 border border-white/15">
+                          <Building className="w-5 h-5 text-cyan-400" />
+                        </div>
+                        <span className="text-[10px] font-bold text-cyan-300 bg-cyan-500/20 border border-cyan-400/30 px-2 py-0.5 rounded">
+                          {tpl.category}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h4 className="font-extrabold text-white text-xs leading-snug">
+                          {tpl.institutionName}
+                        </h4>
+                        <p className="text-[11px] text-slate-200 font-semibold mt-0.5">
+                          {tpl.courseName}
+                        </p>
+                        <p className="text-[10px] text-slate-400">
+                          {tpl.city} - {tpl.state}
+                        </p>
+                      </div>
+                    </div>
+
+                    <Button
+                      size="sm"
+                      className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl h-8 shadow-md"
+                    >
+                      <Save className="w-3.5 h-3.5 mr-1" />
+                      Usar Modelo →
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: PAINEL EXCLUSIVO DO ADMIN (theu@app.com) */}
+        {activeTab === 'adm' && isAdmin && (
+          <div className="space-y-6 max-w-4xl mx-auto">
+            <div className="bg-white/10 backdrop-blur-md border border-amber-400/40 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-4">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <div className="flex items-center space-x-2">
+                  <ShieldAlert className="w-6 h-6 text-amber-400 animate-pulse" />
+                  <div>
+                    <h2 className="text-lg font-black text-white">
+                      Painel do Administrador
+                    </h2>
+                    <p className="text-xs text-amber-300 font-semibold">
+                      Criar novos modelos para o sistema (theu@app.com)
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Form to create new Model */}
+              <form onSubmit={handleCreateAdminTemplate} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-slate-200">Nome da Instituição</Label>
+                    <Input
+                      placeholder="Ex: UNIVERSIDADE FEDERAL DA BAHIA"
+                      value={adminInstName}
+                      onChange={(e) => setAdminInstName(e.target.value)}
+                      className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-slate-200">Nome do Curso</Label>
+                    <Input
+                      placeholder="Ex: Bacharelado em Medicina"
+                      value={adminCourseName}
+                      onChange={(e) => setAdminCourseName(e.target.value)}
+                      className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-slate-200">Cidade</Label>
+                    <Input
+                      placeholder="Ex: Salvador"
+                      value={adminCity}
+                      onChange={(e) => setAdminCity(e.target.value)}
+                      className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-slate-200">Estado (UF)</Label>
+                    <Input
+                      placeholder="Ex: BA"
+                      value={adminState}
+                      onChange={(e) => setAdminState(e.target.value)}
+                      className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-slate-200">Categoria</Label>
+                    <Select value={adminCategory} onValueChange={(val) => setAdminCategory(val)}>
+                      <SelectTrigger className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9">
+                        <SelectValue placeholder="Selecione categoria" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-slate-900 border-white/20 text-white">
+                        <SelectItem value="Federais">Universidades Federais</SelectItem>
+                        <SelectItem value="Estaduais">Universidades Estaduais</SelectItem>
+                        <SelectItem value="Privadas">Faculdades Privadas</SelectItem>
+                        <SelectItem value="Outras Instituições">Outras Instituições</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-slate-200">Ano</Label>
+                    <Input
+                      placeholder="2026"
+                      value={adminYear}
+                      onChange={(e) => setAdminYear(e.target.value)}
+                      className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9"
+                    />
+                  </div>
+                </div>
+
+                {/* Logo Upload for Admin Model */}
+                <div className="pt-2">
+                  <Label className="text-xs font-bold text-slate-200 block mb-1.5">Logo da Instituição (Opcional)</Label>
+                  {adminLogoUrl ? (
+                    <div className="flex items-center space-x-3 p-2 bg-black/40 border border-white/20 rounded-xl">
+                      <img src={adminLogoUrl} alt="Logo" className="h-10 w-auto bg-white p-1 rounded" />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => setAdminLogoUrl('')}
+                        className="text-[10px] h-7 px-2"
+                      >
+                        Remover Logo
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="border border-dashed border-white/20 rounded-xl p-3 text-center bg-black/30">
+                      <label htmlFor="admin-logo-file" className="cursor-pointer inline-flex items-center space-x-2 text-xs text-amber-300 font-bold hover:underline">
+                        <Upload className="w-4 h-4" />
+                        <span>Carregar Imagem da Logo</span>
+                        <input
+                          id="admin-logo-file"
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleAdminLogoUpload}
+                        />
+                      </label>
+                    </div>
+                  )}
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={isSubmittingTemplate}
+                  className="w-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs h-10 rounded-xl shadow-lg shadow-amber-500/20"
+                >
+                  {isSubmittingTemplate ? 'Salvando Modelo...' : 'Publicar Novo Modelo para Todos'}
+                </Button>
+              </form>
+            </div>
+
+            {/* List of Models created by Admin */}
+            {dbCustomTemplates.length > 0 && (
+              <div className="bg-white/10 backdrop-blur-md border border-white/20 p-5 rounded-3xl space-y-3">
+                <h3 className="text-sm font-bold text-amber-300 border-b border-white/10 pb-2">
+                  Modelos Publicados ({dbCustomTemplates.length})
+                </h3>
+
+                <div className="space-y-2">
+                  {dbCustomTemplates.map((custom) => (
+                    <div key={custom.id} className="p-3 bg-black/40 border border-white/15 rounded-2xl flex items-center justify-between">
+                      <div>
+                        <p className="font-extrabold text-white text-xs">{custom.institution_name}</p>
+                        <p className="text-[11px] text-slate-300">{custom.institution_course} • {custom.institution_city}/{custom.institution_state}</p>
+                      </div>
+
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteCustomTemplate(custom.id)}
+                        className="text-red-400 hover:bg-red-500/20 h-8 w-8 p-0 rounded-xl"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 6: MEU PERFIL */}
         {activeTab === 'perfil' && (
           <div className="max-w-md mx-auto space-y-4">
             <div className="bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-5">

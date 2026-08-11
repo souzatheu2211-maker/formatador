@@ -7,13 +7,15 @@ import {
   X,
   BookOpen,
   LogOut,
-  ChevronRight
+  ChevronRight,
+  ShieldAlert,
+  Building
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface SidebarProps {
-  activeTab: 'dashboard' | 'trabalhos' | 'modelos' | 'perfil';
-  setActiveTab: (tab: 'dashboard' | 'trabalhos' | 'modelos' | 'perfil') => void;
+  activeTab: 'dashboard' | 'trabalhos' | 'modelos' | 'outros_modelos' | 'adm' | 'perfil';
+  setActiveTab: (tab: 'dashboard' | 'trabalhos' | 'modelos' | 'outros_modelos' | 'adm' | 'perfil') => void;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   currentUser: any;
@@ -32,11 +34,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const userNickname = currentUser?.nickname || currentUser?.email?.split('@')[0] || 'Estudante';
   const userInitial = userNickname ? userNickname.charAt(0).toUpperCase() : 'E';
+  const isAdmin = currentUser?.email?.toLowerCase() === 'theu@app.com' || currentUser?.is_admin;
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'trabalhos', label: 'Meus Trabalhos', icon: FolderOpen },
-    { id: 'modelos', label: 'Modelos Prontos (FSSS)', icon: GraduationCap },
+    { id: 'modelos', label: 'Modelos FSSS', icon: GraduationCap },
+    { id: 'outros_modelos', label: 'Outras Faculdades', icon: Building },
     { id: 'perfil', label: 'Meu Perfil', icon: User },
   ] as const;
 
@@ -83,7 +87,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             )}
             <div className="truncate">
-              <p className="text-xs font-black text-white truncate capitalize">{userNickname}</p>
+              <div className="flex items-center space-x-1">
+                <p className="text-xs font-black text-white truncate capitalize">{userNickname}</p>
+                {isAdmin && (
+                  <span className="bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[9px] px-1.5 py-0.2 rounded font-bold uppercase">
+                    ADM
+                  </span>
+                )}
+              </div>
               <p className="text-[11px] text-cyan-300 truncate font-semibold">{currentUser?.email || 'Estudante'}</p>
             </div>
           </div>
@@ -97,7 +108,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   key={item.id}
                   onClick={() => {
-                    setActiveTab(item.id);
+                    setActiveTab(item.id as any);
                     setIsOpen(false);
                   }}
                   className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all ${
@@ -114,6 +125,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </button>
               );
             })}
+
+            {/* Admin Exclusive Tab */}
+            {isAdmin && (
+              <button
+                onClick={() => {
+                  setActiveTab('adm');
+                  setIsOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all ${
+                  activeTab === 'adm'
+                    ? 'bg-amber-500/25 text-amber-300 border border-amber-400/50 shadow-lg'
+                    : 'text-amber-200/80 hover:text-amber-200 hover:bg-amber-500/10'
+                }`}
+              >
+                <div className="flex items-center space-x-3">
+                  <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 animate-pulse" />
+                  <span>Painel ADM (Criar Modelos)</span>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 text-amber-400" />
+              </button>
+            )}
           </nav>
         </div>
 
