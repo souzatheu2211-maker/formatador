@@ -28,7 +28,9 @@ import {
   UserCheck,
   Flame,
   Zap,
-  Target
+  Target,
+  Quote,
+  RefreshCw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,6 +43,38 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { Footer } from '@/components/layout/Footer';
 import { supabase } from '@/lib/supabase/client';
 import { showSuccess, showError } from '@/utils/toast';
+
+const DAILY_QUOTES = [
+  "Respira. O trabalho não vai se fazer sozinho… ou vai?",
+  "Menos sofrimento, mais trabalho pronto.",
+  "Seu professor pediu ABNT. Você pediu socorro.",
+  "Calma, ainda dá tempo de entregar.",
+  "Mais um trabalho salvo da formatação.",
+  "O conteúdo é seu. A formatação é comigo.",
+  "Seu trabalho merece mais que 2h da manhã.",
+  "Café na mão, trabalho na tela.",
+  "Hoje você entrega. Amanhã você dorme.",
+  "A missão: tirar esse trabalho da sua cabeça.",
+  "Seu TCC agradece. Seu sono também.",
+  "Porque formatar trabalho não deveria ser matéria da faculdade.",
+  "Professor: ‘Está nas normas?’ Você: ‘Claro.’",
+  "Mais organização, menos desespero.",
+  "Um trabalho por vez. Um surto por semestre.",
+  "Aquele trabalho que você deixou pra última hora?",
+  "Não prometemos nota 10. Mas a formatação vai.",
+  "Seu trabalho, agora com cara de trabalho sério.",
+  "Chega de brigar com margem, recuo e sumário.",
+  "Você escreve. A gente deixa bonito.",
+];
+
+function getQuoteIndexForToday(): number {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const diff = now.getTime() - start.getTime();
+  const oneDay = 1000 * 60 * 60 * 24;
+  const dayOfYear = Math.floor(diff / oneDay);
+  return dayOfYear % DAILY_QUOTES.length;
+}
 
 interface DashboardPageProps {
   currentUser: any;
@@ -57,6 +91,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [projects, setProjects] = useState<AbntProject[]>([]);
   const [dbCustomTemplates, setDbCustomTemplates] = useState<any[]>([]);
+
+  // Sistema de Frase do Dia
+  const [quoteIndex, setQuoteIndex] = useState<number>(getQuoteIndexForToday());
 
   // Sugestões enviadas pelos estudantes (para visualização do ADM)
   const [suggestionsList, setSuggestionsList] = useState<any[]>([]);
@@ -161,6 +198,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     } catch (err) {
       console.error('Failed to load suggestions from Supabase', err);
     }
+  };
+
+  const handleNextQuote = () => {
+    setQuoteIndex((prev) => (prev + 1) % DAILY_QUOTES.length);
   };
 
   const handleSendSuggestion = async (e: React.FormEvent) => {
@@ -542,45 +583,39 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </Button>
                 </div>
               </div>
-
-              {/* Frase Fatos */}
-              <div className="p-3.5 bg-black/40 border border-white/15 rounded-2xl">
-                <p className="text-cyan-300 text-xs sm:text-sm font-black tracking-wide uppercase leading-relaxed">
-                  "ESSE APP É PRA VC CLT QUE ESTUDA E NAO TEM TEMPO PRA ESSAS CHATICES DE ABNT."
-                </p>
-              </div>
             </div>
 
-            {/* FRASES TOPS PARA O ESTUDANTE */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="bg-gradient-to-br from-cyan-950/80 to-[#071325]/90 backdrop-blur-md border border-cyan-400/30 p-4 rounded-2xl shadow-xl flex flex-col justify-between space-y-2">
+            {/* CARD DESTACADO DA FRASE DO DIA DINÂMICA */}
+            <div className="bg-gradient-to-r from-cyan-950/90 via-[#07152b]/95 to-indigo-950/90 backdrop-blur-xl border border-cyan-400/40 p-5 sm:p-6 rounded-3xl shadow-2xl relative overflow-hidden space-y-3">
+              <div className="flex items-center justify-between border-b border-cyan-500/30 pb-2">
                 <div className="flex items-center space-x-2">
-                  <Flame className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span className="text-[10px] font-black uppercase text-cyan-300 tracking-wider">MODO SOBREVIVÊNCIA</span>
+                  <Quote className="w-5 h-5 text-cyan-400" />
+                  <span className="text-xs font-black uppercase text-cyan-300 tracking-wider">
+                    FRASE DO DIA (#{quoteIndex + 1} DE 20)
+                  </span>
                 </div>
-                <p className="text-xs font-extrabold text-white leading-snug">
-                  "Sua única preocupação deve ser o conteúdo. A formatação chata e as margens a gente resolve no automático!"
+
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleNextQuote}
+                  className="text-xs bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-400/30 h-7 px-3 rounded-xl font-bold flex items-center gap-1.5"
+                  title="Ver outra frase do dia"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Outra Frase</span>
+                </Button>
+              </div>
+
+              <div className="py-2 px-1">
+                <p className="text-base sm:text-xl font-black text-white italic leading-relaxed tracking-tight drop-shadow-md">
+                  "{DAILY_QUOTES[quoteIndex]}"
                 </p>
               </div>
 
-              <div className="bg-gradient-to-br from-blue-950/80 to-[#071325]/90 backdrop-blur-md border border-blue-400/30 p-4 rounded-2xl shadow-xl flex flex-col justify-between space-y-2">
-                <div className="flex items-center space-x-2">
-                  <Zap className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="text-[10px] font-black uppercase text-blue-300 tracking-wider">FOCO NO DIPLOMA</span>
-                </div>
-                <p className="text-xs font-extrabold text-white leading-snug">
-                  "Sem insônia na véspera de entregar o trabalho. Digite seu texto e baixe o PDF pronto sem dor de cabeça!"
-                </p>
-              </div>
-
-              <div className="bg-gradient-to-br from-indigo-950/80 to-[#071325]/90 backdrop-blur-md border border-indigo-400/30 p-4 rounded-2xl shadow-xl flex flex-col justify-between space-y-2">
-                <div className="flex items-center space-x-2">
-                  <Target className="w-4 h-4 text-purple-400 shrink-0" />
-                  <span className="text-[10px] font-black uppercase text-indigo-300 tracking-wider">NOTA 10 GARANTIDA</span>
-                </div>
-                <p className="text-xs font-extrabold text-white leading-snug">
-                  "Margens de 3cm e 2cm, sumário com pontilhados e capa oficial configurados segundo as normas de 2026."
-                </p>
+              <div className="flex items-center justify-between text-[11px] text-cyan-300/80 pt-1 font-semibold">
+                <span>Modo de Rotação Automática Ativado</span>
+                <span>Uma frase motivacional nova a cada dia!</span>
               </div>
             </div>
 
