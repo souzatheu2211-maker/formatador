@@ -30,7 +30,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   );
 
   // Separação de Seções:
-  // 1. Tópicos do Corpo (Introdução, Objetivos, Metodologia, Desenvolvimento, Subtópicos) -> FLUXO CONTÍNUO
+  // 1. Tópicos do Corpo -> FLUXO CONTÍNUO
   // 2. Considerações Finais / Conclusão -> FOLHA PRÓPRIA
   // 3. Referências -> FOLHA PRÓPRIA
   const bodySections = project.sections.filter((s) => s.type !== 'conclusao' && s.type !== 'referencias');
@@ -90,12 +90,12 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             {isGeneratingPdf ? (
               <>
                 <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                Gerando PDF...
+                Abrindo PDF...
               </>
             ) : (
               <>
                 <FileDown className="w-4 h-4 mr-1.5" />
-                Gerar PDF Vetorial
+                Gerar PDF
               </>
             )}
           </Button>
@@ -211,7 +211,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           </div>
 
-          {/* ================= PÁGINA 3: SUMÁRIO AUTOMÁTICO ================= */}
+          {/* ================= PÁGINA 3: SUMÁRIO AUTOMÁTICO COM PONTILHADO ALINHADO NA LINHA DE BASE ================= */}
           <div
             className="a4-sheet page-break-after bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
             style={{
@@ -231,9 +231,10 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               
               <div className="space-y-3.5 text-[12pt]">
                 {project.sections.map((sec, idx) => (
-                  <div key={sec.id} className="flex items-baseline justify-between w-full font-serif">
+                  <div key={sec.id} className="flex items-end justify-between w-full font-serif my-1">
+                    {/* Título do Tópico */}
                     <span
-                      className={`shrink-0 max-w-[70%] leading-snug ${
+                      className={`shrink-0 max-w-[70%] leading-snug pr-1 ${
                         sec.level === 1
                           ? 'font-bold uppercase'
                           : sec.level === 2
@@ -245,16 +246,11 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       {sec.title}
                     </span>
                     
-                    {/* Pontilhado limpo sem sobreposição */}
-                    <span
-                      className="flex-1 mx-2 border-b-2 border-dotted border-slate-700 self-baseline"
-                      style={{ fontFamily: "'Courier New', Courier, monospace" }}
-                    />
+                    {/* Linha de Pontos perfeitamente alinhada com a linha de base das letras */}
+                    <span className="flex-1 border-b-2 border-dotted border-slate-800 mb-[4px] mx-1" />
 
-                    <span
-                      className="shrink-0 text-[11pt] font-bold pl-1 text-slate-900"
-                      style={{ fontFamily: "'Courier New', Courier, monospace" }}
-                    >
+                    {/* Número da Página alinhado à direita */}
+                    <span className="shrink-0 font-bold pl-1 text-[11pt]">
                       {idx + 4}
                     </span>
                   </div>
@@ -262,20 +258,14 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
                 {/* Item Referências no Sumário */}
                 {project.references.length > 0 && (
-                  <div className="flex items-baseline justify-between w-full font-serif pt-2">
-                    <span className="shrink-0 font-bold uppercase text-[12pt]">
+                  <div className="flex items-end justify-between w-full font-serif pt-2 my-1">
+                    <span className="shrink-0 font-bold uppercase text-[12pt] pr-1">
                       REFERÊNCIAS
                     </span>
                     
-                    <span
-                      className="flex-1 mx-2 border-b-2 border-dotted border-slate-700 self-baseline"
-                      style={{ fontFamily: "'Courier New', Courier, monospace" }}
-                    />
+                    <span className="flex-1 border-b-2 border-dotted border-slate-800 mb-[4px] mx-1" />
 
-                    <span
-                      className="shrink-0 text-[11pt] font-bold pl-1 text-slate-900"
-                      style={{ fontFamily: "'Courier New', Courier, monospace" }}
-                    >
+                    <span className="shrink-0 font-bold pl-1 text-[11pt]">
                       {project.sections.length + 4}
                     </span>
                   </div>
