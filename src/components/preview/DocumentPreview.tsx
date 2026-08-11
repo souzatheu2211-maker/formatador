@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ZoomIn, ZoomOut, ArrowLeft, FileDown, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AbntProject } from '@/types/abnt';
@@ -14,8 +14,22 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   project,
   onBack,
 }) => {
-  const [zoom, setZoom] = useState<number>(0.9);
+  // Zoom inicial em 40% (0.4) para telas mobile/celulares e 90% (0.9) para desktop
+  const [zoom, setZoom] = useState<number>(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 640) {
+      return 0.4;
+    }
+    return 0.9;
+  });
+
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+
+  useEffect(() => {
+    // Garante o ajuste de zoom para 40% caso abra em mobile
+    if (typeof window !== 'undefined' && window.innerWidth < 640) {
+      setZoom(0.4);
+    }
+  }, []);
 
   const handleOpenPdfPage = async () => {
     setIsGeneratingPdf(true);
@@ -58,7 +72,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               variant="ghost"
               size="icon"
               className="h-6 w-6 text-slate-200 hover:text-white"
-              onClick={() => setZoom(Math.max(0.4, zoom - 0.1))}
+              onClick={() => setZoom(Math.max(0.3, zoom - 0.1))}
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </Button>
