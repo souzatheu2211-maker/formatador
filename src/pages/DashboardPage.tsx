@@ -30,7 +30,12 @@ import {
   Zap,
   Target,
   Quote,
-  RefreshCw
+  RefreshCw,
+  HelpCircle,
+  ListTree,
+  BookMarked,
+  FileDown,
+  ArrowRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -87,7 +92,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onOpenProject,
   onLogout,
 }) => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'trabalhos' | 'modelos' | 'outros_modelos' | 'adm' | 'perfil'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'trabalhos' | 'modelos' | 'outros_modelos' | 'adm' | 'perfil' | 'tutorial'>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [projects, setProjects] = useState<AbntProject[]>([]);
   const [dbCustomTemplates, setDbCustomTemplates] = useState<any[]>([]);
@@ -583,6 +588,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </Button>
                 </div>
               </div>
+
+              {/* Frase Fatos */}
+              <div className="p-3.5 bg-black/40 border border-white/15 rounded-2xl">
+                <p className="text-cyan-300 text-xs sm:text-sm font-black tracking-wide uppercase leading-relaxed">
+                  "ESSE APP É PRA VC CLT QUE ESTUDA E NAO TEM TEMPO PRA ESSAS CHATICES DE ABNT."
+                </p>
+              </div>
             </div>
 
             {/* CARD DESTACADO DA FRASE DO DIA DINÂMICA */}
@@ -975,7 +987,172 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
 
-        {/* TAB 5: PAINEL EXCLUSIVO DO ADMIN (theu@app.com) */}
+        {/* TAB 5: TUTORIAL PASSO A PASSO */}
+        {activeTab === 'tutorial' && (
+          <div className="space-y-6 max-w-4xl mx-auto animate-fadeIn">
+            
+            {/* Tutorial Header */}
+            <div className="bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-2">
+              <div className="flex items-center space-x-2.5">
+                <div className="p-2 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300">
+                  <HelpCircle className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-lg sm:text-xl font-black text-white uppercase tracking-tight">
+                    Tutorial Passo a Passo: Como Criar Seu Trabalho
+                  </h2>
+                  <p className="text-xs text-slate-300">
+                    Aprenda a usar todas as etapas do editor para entregar seu trabalho no padrão ABNT sem complicação!
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Passos do Tutorial */}
+            <div className="space-y-4">
+              
+              {/* Passo 1 */}
+              <div className="bg-[#0b162b]/85 backdrop-blur-md border border-cyan-500/30 p-5 rounded-3xl shadow-xl space-y-3">
+                <div className="flex items-center space-x-3 border-b border-white/10 pb-3">
+                  <div className="w-8 h-8 rounded-2xl bg-cyan-500 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-md">
+                    1
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-cyan-400" />
+                      Passo 1: Criar um Novo Trabalho ou Usar um Modelo Pronto
+                    </h3>
+                    <p className="text-xs text-cyan-300">Escolha a melhor opção para começar</p>
+                  </div>
+                </div>
+                <div className="text-xs text-slate-200 leading-relaxed space-y-2 pl-2">
+                  <p>• <strong>Opção A (Do Zero):</strong> Clique em <strong>"+ Novo Trabalho"</strong> no topo do app para começar um projeto em branco.</p>
+                  <p>• <strong>Opção B (Modelo Pronto):</strong> Acesse as abas <strong>"Modelos FSSS"</strong> ou <strong>"Outras Faculdades"</strong> e selecione o modelo do seu curso para já começar com a instituição e estrutura pré-preenchidas.</p>
+                </div>
+              </div>
+
+              {/* Passo 2 */}
+              <div className="bg-[#0b162b]/85 backdrop-blur-md border border-cyan-500/30 p-5 rounded-3xl shadow-xl space-y-3">
+                <div className="flex items-center space-x-3 border-b border-white/10 pb-3">
+                  <div className="w-8 h-8 rounded-2xl bg-cyan-500 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-md">
+                    2
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
+                      <Building className="w-4 h-4 text-cyan-400" />
+                      Passo 2: Configuração Geral do Trabalho (Etapa 1 do Editor)
+                    </h3>
+                    <p className="text-xs text-cyan-300">Preencha os dados da capa e folha de rosto</p>
+                  </div>
+                </div>
+                <div className="text-xs text-slate-200 leading-relaxed space-y-1.5 pl-2">
+                  <p>• Informe o <strong>Nome da Instituição</strong> (Ex: Faculdade Santíssimo Sacramento), Nome do Curso, Cidade e Estado.</p>
+                  <p>• Adicione os <strong>Alunos/Autores</strong> do trabalho. Se for em grupo, clique em "+ Aluno".</p>
+                  <p>• Digite o <strong>Título</strong> do Trabalho, <strong>Orientador(a)</strong> e personalize a <strong>Natureza do Trabalho</strong> se necessário.</p>
+                  <p>• Você também pode enviar a <strong>Logo da Instituição</strong> no formato PNG ou JPG.</p>
+                </div>
+              </div>
+
+              {/* Passo 3 */}
+              <div className="bg-[#0b162b]/85 backdrop-blur-md border border-cyan-500/30 p-5 rounded-3xl shadow-xl space-y-3">
+                <div className="flex items-center space-x-3 border-b border-white/10 pb-3">
+                  <div className="w-8 h-8 rounded-2xl bg-cyan-500 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-md">
+                    3
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
+                      <ListTree className="w-4 h-4 text-cyan-400" />
+                      Passo 3: Estrutura e Sumário Automático (Etapa 2 do Editor)
+                    </h3>
+                    <p className="text-xs text-cyan-300">Organize os capítulos e subseções</p>
+                  </div>
+                </div>
+                <div className="text-xs text-slate-200 leading-relaxed space-y-1.5 pl-2">
+                  <p>• Use os <strong>Atalhos Rápidos</strong> (+ INTRODUÇÃO, + OBJETIVOS, + METODOLOGIA) para montar seu sumário em 1 clique.</p>
+                  <p>• Defina a hierarquia escolhendo <strong>Nível 1</strong> (Capítulo Principal Ex: 1. INTRODUÇÃO) ou <strong>Nível 2</strong> (Subtópico Ex: 1.1 Objetivo Geral).</p>
+                  <p>• <strong>Dica com IA:</strong> Clique no botão <strong>"Organizar com IA"</strong> para colar o texto do seu trabalho e deixar o sistema gerar o sumário sozinho!</p>
+                </div>
+              </div>
+
+              {/* Passo 4 */}
+              <div className="bg-[#0b162b]/85 backdrop-blur-md border border-cyan-500/30 p-5 rounded-3xl shadow-xl space-y-3">
+                <div className="flex items-center space-x-3 border-b border-white/10 pb-3">
+                  <div className="w-8 h-8 rounded-2xl bg-cyan-500 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-md">
+                    4
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-cyan-400" />
+                      Passo 4: Redação dos Capítulos e Citações (Etapa 3 do Editor)
+                    </h3>
+                    <p className="text-xs text-cyan-300">Escreva livremente o seu conteúdo</p>
+                  </div>
+                </div>
+                <div className="text-xs text-slate-200 leading-relaxed space-y-1.5 pl-2">
+                  <p>• Selecione o capítulo no menu à esquerda e digite ou cole seu texto normalmente.</p>
+                  <p>• Clique em <strong>"Expandir (Pop-Up)"</strong> para abrir um editor em tela cheia super espaçoso para escrever com conforto.</p>
+                  <p>• <strong>Citações Longas (+3 linhas):</strong> Clique no botão <strong>"+ Citação Longa (4cm)"</strong> para inserir trechos que exigem recuo oficial ABNT de 4cm da margem e fonte menor (10pt).</p>
+                </div>
+              </div>
+
+              {/* Passo 5 */}
+              <div className="bg-[#0b162b]/85 backdrop-blur-md border border-cyan-500/30 p-5 rounded-3xl shadow-xl space-y-3">
+                <div className="flex items-center space-x-3 border-b border-white/10 pb-3">
+                  <div className="w-8 h-8 rounded-2xl bg-cyan-500 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-md">
+                    5
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
+                      <BookMarked className="w-4 h-4 text-cyan-400" />
+                      Passo 5: Referências Bibliográficas (Etapa 4 do Editor)
+                    </h3>
+                    <p className="text-xs text-cyan-300">Norma NBR 6023 em ordem alfabética</p>
+                  </div>
+                </div>
+                <div className="text-xs text-slate-200 leading-relaxed space-y-1.5 pl-2">
+                  <p>• Cadastre os Livros, Artigos e Sites consultados preenchendo o formulário guiado ou colando a referência pronta em modo manual.</p>
+                  <p>• O sistema ordena automaticamente todas as referências em ordem alfabética no final do seu documento conforme a norma oficial.</p>
+                </div>
+              </div>
+
+              {/* Passo 6 */}
+              <div className="bg-[#0b162b]/85 backdrop-blur-md border border-cyan-500/30 p-5 rounded-3xl shadow-xl space-y-3">
+                <div className="flex items-center space-x-3 border-b border-white/10 pb-3">
+                  <div className="w-8 h-8 rounded-2xl bg-cyan-500 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-md">
+                    6
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
+                      <FileDown className="w-4 h-4 text-cyan-400" />
+                      Passo 6: Validação & Download do PDF Vetorial (Etapas 5 e 6)
+                    </h3>
+                    <p className="text-xs text-cyan-300">Gere e baixe seu trabalho finalizado</p>
+                  </div>
+                </div>
+                <div className="text-xs text-slate-200 leading-relaxed space-y-1.5 pl-2">
+                  <p>• Na etapa de Validação, o app verifica as margens (3cm superior/esquerda e 2cm inferior/direita) e font-family (Times New Roman / Arial).</p>
+                  <p>• Na etapa de Prévia, confira as folhas A4 e clique no botão <strong>"Gerar e Baixar PDF"</strong> para baixar o documento vetorial com texto pesquisável e perfeito para impressão e envio ao professor!</p>
+                </div>
+              </div>
+
+              {/* Action Start Button */}
+              <div className="pt-3 text-center">
+                <Button
+                  onClick={handleCreateNew}
+                  size="lg"
+                  className="bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-black px-6 py-4 rounded-2xl shadow-xl text-xs sm:text-sm"
+                >
+                  Entendi tudo! Criar Meu Trabalho Agora
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+
+            </div>
+
+          </div>
+        )}
+
+        {/* TAB 6: PAINEL EXCLUSIVO DO ADMIN (theu@app.com) */}
         {activeTab === 'adm' && isAdmin && (
           <div className="space-y-6 max-w-4xl mx-auto">
             
@@ -1229,7 +1406,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
 
-        {/* TAB 6: MEU PERFIL */}
+        {/* TAB 7: MEU PERFIL */}
         {activeTab === 'perfil' && (
           <div className="max-w-md mx-auto space-y-4">
             <div className="bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-5">
