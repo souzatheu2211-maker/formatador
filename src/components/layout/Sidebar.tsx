@@ -18,6 +18,7 @@ interface SidebarProps {
   setIsOpen: (open: boolean) => void;
   currentUser: any;
   onLogout: () => void;
+  avatarUrl?: string;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -27,9 +28,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setIsOpen,
   currentUser,
   onLogout,
+  avatarUrl = '',
 }) => {
-  const userInitial = currentUser?.email ? currentUser.email.charAt(0).toUpperCase() : 'E';
-  const userName = currentUser?.email ? currentUser.email.split('@')[0] : 'Estudante';
+  const userNickname = currentUser?.nickname || currentUser?.email?.split('@')[0] || 'Estudante';
+  const userInitial = userNickname ? userNickname.charAt(0).toUpperCase() : 'E';
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -48,8 +50,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 transition-opacity animate-fadeIn"
       />
 
-      {/* Floating Overlay Drawer */}
-      <aside className="fixed inset-y-0 left-0 w-72 bg-[#070e1c]/95 backdrop-blur-2xl border-r border-white/15 text-slate-100 flex flex-col justify-between z-50 shadow-2xl animate-slideRight">
+      {/* Floating Glass Overlay Drawer */}
+      <aside className="fixed inset-y-0 left-0 w-72 bg-[#070e1c]/85 backdrop-blur-2xl border-r border-white/20 text-slate-100 flex flex-col justify-between z-50 shadow-2xl animate-slideRight">
         <div>
           {/* Header */}
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
@@ -57,28 +59,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md">
                 <BookOpen className="w-4.5 h-4.5" />
               </div>
-              <span className="font-extrabold text-sm text-white tracking-tight">Painel Principal</span>
+              <span className="font-black text-sm text-white tracking-tight uppercase">Menu Principal</span>
             </div>
 
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsOpen(false)}
-              className="text-slate-400 hover:text-white h-8 w-8 rounded-xl bg-white/5 hover:bg-white/10"
+              className="text-slate-400 hover:text-white h-8 w-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10"
               title="Fechar menu"
             >
               <X className="w-4 h-4" />
             </Button>
           </div>
 
-          {/* User Profile Avatar Card */}
-          <div className="p-4 border-b border-white/10 bg-white/5 flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-cyan-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-lg">
-              {userInitial}
-            </div>
+          {/* User Profile Avatar Card in Sidebar */}
+          <div className="p-4 border-b border-white/10 bg-white/10 flex items-center space-x-3">
+            {avatarUrl ? (
+              <img src={avatarUrl} alt="Foto de perfil" className="w-11 h-11 rounded-2xl object-cover border-2 border-cyan-400 shrink-0 shadow-lg" />
+            ) : (
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-600 to-blue-600 text-white font-black text-base flex items-center justify-center shrink-0 shadow-lg border border-white/20">
+                {userInitial}
+              </div>
+            )}
             <div className="truncate">
-              <p className="text-xs font-bold text-white truncate capitalize">{userName}</p>
-              <p className="text-[11px] text-cyan-400 truncate font-medium">Estudante FSSS</p>
+              <p className="text-xs font-black text-white truncate capitalize">{userNickname}</p>
+              <p className="text-[11px] text-cyan-300 truncate font-semibold">{currentUser?.email || 'Estudante'}</p>
             </div>
           </div>
 
@@ -94,17 +100,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     setActiveTab(item.id);
                     setIsOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-semibold transition-all ${
+                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all ${
                     isActive
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 shadow-lg'
-                      : 'text-slate-300 hover:text-white hover:bg-white/5'
+                      ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-400/50 shadow-lg'
+                      : 'text-slate-200 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   <div className="flex items-center space-x-3">
                     <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-cyan-400' : 'text-slate-400'}`} />
                     <span>{item.label}</span>
                   </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                 </button>
               );
             })}
@@ -118,7 +124,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onLogout();
               setIsOpen(false);
             }}
-            className="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-slate-300 hover:text-red-400 hover:bg-red-500/10 transition-all"
+            className="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-300 hover:text-red-400 hover:bg-red-500/15 transition-all"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             <span>Sair da Conta</span>

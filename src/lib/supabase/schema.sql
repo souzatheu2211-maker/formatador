@@ -9,13 +9,16 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- Permissões totais para profiles (select, insert, update, delete)
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Usuários leem e editam seu próprio perfil"
+DROP POLICY IF EXISTS "Acesso total aos perfis" ON public.profiles;
+CREATE POLICY "Acesso total aos perfis"
   ON public.profiles FOR ALL
-  USING (auth.uid() = id);
+  USING (true)
+  WITH CHECK (true);
 
--- Trigger automático para criar o registro em public.profiles ao se cadastrar
+-- Trigger automático para criar perfil no cadastro
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -24,7 +27,10 @@ BEGIN
     new.id,
     new.email,
     COALESCE(new.raw_user_meta_data->>'nickname', split_part(new.email, '@', 1))
-  );
+  )
+  ON CONFLICT (id) DO UPDATE SET
+    email = EXCLUDED.email,
+    nickname = COALESCE(EXCLUDED.nickname, profiles.nickname);
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
@@ -52,12 +58,17 @@ CREATE TABLE IF NOT EXISTS public.abnt_projects (
   academic_year TEXT DEFAULT '2026',
   nature_text TEXT DEFAULT 'Trabalho acadêmico apresentado como requisito parcial para obtenção de nota na disciplina.',
   students JSONB DEFAULT '[{"id": "st-1", "name": "Nome do Aluno"}]'::jsonb,
+  sections JSONB DEFAULT '[]'::jsonb,
+  references JSONB DEFAULT '[]'::jsonb,
   settings JSONB DEFAULT '{"fontFamily": "Times New Roman", "fontSizePt": 12, "lineSpacing": "1.5", "marginTopCm": 3, "marginLeftCm": 3, "marginBottomCm": 2, "marginRightCm": 2, "firstLineIndentCm": 1.25}'::jsonb,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 3. Buckets do Supabase Storage
--- No painel Supabase > Storage, crie 2 buckets públicos:
--- 1. "avatars" (para fotos de perfil)
--- 2. "logos" (para logos de faculdade enviadas)
+ALTER TABLE public.abnt_projects ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Acesso total aos projetos" ON public.abnt_projects;
+CREATE POLICY "Acesso total aos projetos"
+  ON public.abnt_projects FOR ALL
+  USING (true)
+  WITH CHECK (true);

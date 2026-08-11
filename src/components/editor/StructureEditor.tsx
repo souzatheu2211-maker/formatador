@@ -23,7 +23,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [newSectionTitle, setNewSectionTitle] = useState('');
-  const [newSectionType, setNewSectionType] = useState<SectionType>('secao');
+  const [newSectionType, setNewSectionType] = useState<string>('TOPICO');
 
   const updateSections = (rawSections: Section[]) => {
     const calculated = calculateSectionNumbers(rawSections);
@@ -37,21 +37,40 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
     if (!newSectionTitle.trim()) return;
 
     let level: 1 | 2 | 3 = 1;
-    if (newSectionType === 'subsecao') level = 2;
-    if (newSectionType === 'subsubsecao') level = 3;
+    let type: SectionType = 'secao';
+
+    if (newSectionType === 'INTRODUÇÃO') {
+      type = 'introducao';
+      level = 1;
+    } else if (newSectionType === 'TOPICO') {
+      type = 'secao';
+      level = 1;
+    } else if (newSectionType === 'SUBTOPICO') {
+      type = 'subsecao';
+      level = 2;
+    } else if (newSectionType === 'CONSIDERAÇÕES FINAIS') {
+      type = 'conclusao';
+      level = 1;
+    } else if (newSectionType === 'ANEXO') {
+      type = 'anexo';
+      level = 1;
+    } else if (newSectionType === 'REFERENCIAS') {
+      type = 'referencias';
+      level = 1;
+    }
 
     const newSec: Section = {
-      id: 'sec-' + Date.now(),
+      id: 'sec-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
       title: newSectionTitle.trim(),
       level: level,
-      type: newSectionType,
+      type: type,
       order: project.sections.length + 1,
       content: `<p>Conteúdo da seção ${newSectionTitle}...</p>`,
     };
 
     updateSections([...project.sections, newSec]);
     setNewSectionTitle('');
-    showSuccess('Seção adicionada com sucesso!');
+    showSuccess('Tópico adicionado com sucesso!');
   };
 
   const handleMove = (index: number, direction: 'up' | 'down') => {
@@ -83,7 +102,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
   const handleDeleteSection = (id: string) => {
     const filtered = project.sections.filter((s) => s.id !== id);
     updateSections(filtered);
-    showSuccess('Seção removida.');
+    showSuccess('Tópico removido.');
   };
 
   const handleStartEditing = (sec: Section) => {
@@ -109,7 +128,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
             2. Estrutura e Sumário Automático
           </h2>
           <p className="text-xs sm:text-sm text-slate-200 mt-1">
-            Crie, reordene e organize os tópicos e subtópicos do seu trabalho.
+            Adicione quantos tópicos e subtópicos precisar. Sem limite de quantidade!
           </p>
         </div>
       </div>
@@ -119,7 +138,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
         <h3 className="text-sm font-bold text-cyan-300">Adicionar Novo Tópico ou Subtópico</h3>
         <div className="flex flex-col sm:flex-row items-center gap-3">
           <Input
-            placeholder="Título do capítulo ou seção (ex: REVISÃO DE LITERATURA)"
+            placeholder="Nome do tópico (ex: REVISÃO DE LITERATURA)"
             value={newSectionTitle}
             onChange={(e) => setNewSectionTitle(e.target.value)}
             className="flex-1 text-xs bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
@@ -130,19 +149,18 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
 
           <Select
             value={newSectionType}
-            onValueChange={(val: SectionType) => setNewSectionType(val)}
+            onValueChange={(val: string) => setNewSectionType(val)}
           >
-            <SelectTrigger className="w-full sm:w-48 text-xs bg-black/40 border-white/20 text-white">
-              <SelectValue placeholder="Tipo de seção" />
+            <SelectTrigger className="w-full sm:w-52 text-xs bg-black/40 border-white/20 text-white font-bold">
+              <SelectValue placeholder="Tipo de Tópico" />
             </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-white/20 text-white">
-              <SelectItem value="introducao">Introdução</SelectItem>
-              <SelectItem value="secao">Tópico Principal (Nível 1)</SelectItem>
-              <SelectItem value="subsecao">Subtópico (Nível 2)</SelectItem>
-              <SelectItem value="subsubsecao">Sub-subtópico (Nível 3)</SelectItem>
-              <SelectItem value="conclusao">Considerações Finais</SelectItem>
-              <SelectItem value="anexo">Anexo</SelectItem>
-              <SelectItem value="apendice">Apêndice</SelectItem>
+            <SelectContent className="bg-slate-900 border-white/20 text-white font-bold">
+              <SelectItem value="INTRODUÇÃO">INTRODUÇÃO</SelectItem>
+              <SelectItem value="TOPICO">TOPICO</SelectItem>
+              <SelectItem value="SUBTOPICO">SUBTOPICO</SelectItem>
+              <SelectItem value="CONSIDERAÇÕES FINAIS">CONSIDERAÇÕES FINAIS</SelectItem>
+              <SelectItem value="ANEXO">ANEXO</SelectItem>
+              <SelectItem value="REFERENCIAS">REFERENCIAS</SelectItem>
             </SelectContent>
           </Select>
 
@@ -151,7 +169,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
             className="w-full sm:w-auto bg-cyan-600 hover:bg-cyan-500 text-white shrink-0 text-xs font-bold rounded-xl"
           >
             <Plus className="w-4 h-4 mr-1" />
-            Adicionar
+            Adicionar Tópico
           </Button>
         </div>
       </div>
@@ -160,7 +178,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
       <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl space-y-4">
         <div className="flex items-center justify-between border-b border-white/10 pb-2">
           <h3 className="text-sm font-bold text-cyan-300">
-            Estrutura do Sumário ({project.sections.length} tópicos)
+            Estrutura do Sumário ({project.sections.length} tópicos cadastrados)
           </h3>
           <span className="text-[11px] text-slate-300 hidden sm:inline-block">
             Use as setas para reordenar ou alterar recuos
@@ -274,7 +292,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
                     size="icon"
                     onClick={() => handleDeleteSection(sec.id)}
                     className="h-7 w-7 text-slate-400 hover:text-red-400"
-                    title="Excluir seção"
+                    title="Excluir tópico"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>

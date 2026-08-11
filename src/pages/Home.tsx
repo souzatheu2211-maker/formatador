@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, ArrowRight, Sparkles, Instagram, GraduationCap, FileText, Zap, Award, CheckCircle2, ShieldCheck, Flame } from 'lucide-react';
+import { BookOpen, ArrowRight, Sparkles, GraduationCap, FileText, Zap, Award, Flame, Instagram, Code2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Footer } from '@/components/layout/Footer';
 
@@ -13,43 +13,69 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
       className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-white relative bg-cover bg-center bg-fixed overflow-x-hidden"
       style={{ backgroundImage: "url('/bg_hero.png')" }}
     >
-      {/* Subtle overlay without heavy fog */}
+      {/* Subtle background overlay */}
       <div className="absolute inset-0 bg-[#050b14]/50 pointer-events-none" />
 
       {/* Header Bar */}
-      <header className="bg-[#081224]/75 backdrop-blur-md border-b border-white/15 py-3 px-4 sm:px-8 sticky top-0 z-50 shadow-2xl">
+      <header className="bg-[#081224]/75 backdrop-blur-md border-b border-white/15 py-3.5 px-4 sm:px-8 sticky top-0 z-50 shadow-2xl">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           
-          {/* Logo & App Title */}
+          {/* Logo & New App Title */}
           <div className="flex items-center space-x-2.5">
             <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-cyan-400 via-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/30 animate-float">
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-sm sm:text-base font-black text-white tracking-tight uppercase">
-                Formatador de Trabalhos
+              <h1 className="text-base sm:text-lg font-black text-white tracking-tight uppercase">
+                THEU FORMATA PRA VC
               </h1>
               <p className="text-[10px] text-cyan-300 font-semibold flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-cyan-400" /> Matheus Souza
+                <Sparkles className="w-3 h-3 text-cyan-400" /> Sistema Acadêmico 2026
               </p>
             </div>
           </div>
 
-          {/* Instagram Tag */}
+          <Button
+            size="sm"
+            onClick={onGoToAuth}
+            className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs h-8 px-3 rounded-xl shadow-md"
+          >
+            Acessar
+          </Button>
+        </div>
+      </header>
+
+      {/* Hero Center Content */}
+      <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 z-10 my-4 space-y-4">
+        
+        {/* Developer Credits Card in Glass (Positioned higher up) */}
+        <div className="max-w-2xl w-full bg-white/10 backdrop-blur-md border border-white/20 p-3.5 rounded-2xl shadow-xl flex items-center justify-between gap-3 animate-fadeIn">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white shrink-0">
+              <Code2 className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs font-black text-indigo-300 uppercase tracking-wider">
+                CRIADO POR MATHEUS SOUZA
+              </p>
+              <p className="text-[10px] text-slate-300 font-medium">
+                DESENVOLVEDOR DE SISTEMAS
+              </p>
+            </div>
+          </div>
+
           <a
             href="https://instagram.com/theu_souz2"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center space-x-1.5 text-[11px] text-white bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl border border-white/20 transition-all shadow-lg hover:scale-105 active:scale-95"
+            className="inline-flex items-center space-x-1.5 bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:from-purple-500 hover:to-orange-400 text-white font-extrabold text-[11px] px-3 py-1.5 rounded-xl shadow-md transition-transform hover:scale-105 active:scale-95 shrink-0"
           >
-            <Instagram className="w-3.5 h-3.5 text-pink-400" />
-            <span className="font-bold">@theu_souz2</span>
+            <Instagram className="w-3.5 h-3.5" />
+            <span>@theu_souz2</span>
           </a>
         </div>
-      </header>
 
-      {/* Hero Center Card with Glass Effect and Entrance Animations */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 z-10 my-6">
+        {/* Hero Card */}
         <div className="max-w-2xl w-full bg-white/10 backdrop-blur-md border border-white/25 p-6 sm:p-10 rounded-3xl shadow-2xl text-center space-y-6 relative animate-fadeIn">
           
           {/* Glowing Top Badge */}
