@@ -5,7 +5,9 @@ import {
   Image as ImageIcon,
   Table as TableIcon,
   Bold,
-  Type
+  Type,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
@@ -74,6 +76,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const [fontSizeClass, setFontSizeClass] = useState<'text-xs sm:text-sm' | 'text-sm sm:text-base' | 'text-xs'>('text-xs sm:text-sm');
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const currentSection =
     project.sections.find((s) => s.id === selectedSectionId) || project.sections[0];
@@ -108,7 +111,6 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     const val = e.target.value;
     setLocalText(val);
 
-    // Debounce de 350ms para manter a digitação 100% suave
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
     }
@@ -261,7 +263,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
           3. Redação e Conteúdo dos Capítulos
         </h2>
         <p className="text-xs sm:text-sm text-slate-200 mt-1">
-          Escreva livremente o texto do seu trabalho. Use o botão de Citação Longa para recuos automáticos de 4cm.
+          Escreva livremente o texto do seu trabalho. Use o botão de Citação Longa para recuos automáticos de 4cm ou a tela cheia para digitar confortavelmente.
         </p>
       </div>
 
@@ -299,9 +301,15 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
         </div>
 
         {/* Right Panel: Section Content Editor */}
-        <div className="lg:col-span-3 bg-[#0b1528]/80 backdrop-blur-sm rounded-2xl border border-white/15 shadow-xl flex flex-col min-h-[480px]">
+        <div
+          className={`lg:col-span-3 bg-[#0b1528] rounded-2xl border border-white/20 shadow-2xl flex flex-col transition-all duration-200 ${
+            isExpanded
+              ? 'fixed inset-2 sm:inset-6 z-50 rounded-3xl backdrop-blur-2xl bg-[#091326]'
+              : 'min-h-[480px]'
+          }`}
+        >
           
-          <div className="p-4 border-b border-white/10 flex items-center justify-between">
+          <div className="p-3.5 sm:p-4 border-b border-white/15 flex items-center justify-between bg-black/30 rounded-t-2xl">
             <div className="flex items-center space-x-2">
               <span className="font-mono text-xs font-bold text-cyan-400">
                 {currentSection.numbering || 'Seção'}
@@ -310,11 +318,35 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
                 {currentSection.title}
               </h3>
             </div>
-            <span className="text-[11px] text-cyan-300 hidden sm:inline-block font-semibold">Formatação ABNT Ativa</span>
+
+            <div className="flex items-center space-x-2">
+              <span className="text-[11px] text-cyan-300 hidden sm:inline-block font-semibold">Formatação ABNT</span>
+              
+              {/* Expand / Fullscreen Button */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsExpanded(!isExpanded)}
+                className="text-xs bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-400/40 h-8 px-2.5 rounded-xl font-bold"
+                title={isExpanded ? 'Reduzir tamanho' : 'Expandir caixa de texto em tela cheia'}
+              >
+                {isExpanded ? (
+                  <>
+                    <Minimize2 className="w-3.5 h-3.5 mr-1" />
+                    <span className="hidden sm:inline">Reduzir</span>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 className="w-3.5 h-3.5 mr-1" />
+                    <span>Expandir</span>
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
 
           {/* Editor Formatting Toolbar */}
-          <div className="p-2.5 bg-black/40 border-b border-white/10 flex flex-wrap items-center gap-2">
+          <div className="p-2.5 bg-black/50 border-b border-white/10 flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -374,10 +406,12 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
           </div>
 
           {/* Text Area Livre */}
-          <div className="p-4 flex-1 flex flex-col">
+          <div className="p-3 sm:p-4 flex-1 flex flex-col">
             <textarea
               ref={textareaRef}
-              className={`w-full flex-1 min-h-[340px] p-4 font-serif ${fontSizeClass} bg-slate-950/80 border border-white/20 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400 shadow-inner`}
+              className={`w-full flex-1 p-4 font-serif ${fontSizeClass} bg-slate-950/90 border border-white/20 text-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400 shadow-inner ${
+                isExpanded ? 'min-h-[70vh]' : 'min-h-[360px]'
+              }`}
               value={localText}
               onChange={handleTextareaChange}
               onBlur={handleTextareaBlur}
