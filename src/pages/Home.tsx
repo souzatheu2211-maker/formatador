@@ -104,27 +104,23 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
 
         </div>
 
-        {/* Developer Credits Box OUTSIDE and BELOW the main hero card */}
-        <div className="max-w-xl w-full bg-[#040810]/85 backdrop-blur-xl border border-white/20 p-3 sm:p-3.5 rounded-2xl shadow-xl flex items-center justify-between gap-3">
-          <div className="flex items-center space-x-2.5 text-left">
-            <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white shrink-0">
-              <Code2 className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-[11px] font-black text-indigo-300 uppercase tracking-wider">
-                CRIADO POR MATHEUS SOUZA
-              </p>
-              <p className="text-[10px] text-slate-300 font-medium">
-                DESENVOLVEDOR DE SISTEMAS
-              </p>
-            </div>
+        {/* Developer Credits Box Aligned Vertically Below */}
+        <div className="max-w-xl w-full bg-[#040810]/85 backdrop-blur-xl border border-white/20 p-3.5 rounded-2xl shadow-xl flex flex-col items-center justify-center text-center space-y-2">
+          <div className="space-y-0.5">
+            <p className="text-[11px] font-black text-indigo-300 uppercase tracking-widest flex items-center justify-center gap-1.5">
+              <Code2 className="w-3.5 h-3.5 text-indigo-400" />
+              CRIADO POR MATHEUS SOUZA
+            </p>
+            <p className="text-[10px] text-slate-300 font-medium">
+              DESENVOLVEDOR DE SISTEMAS
+            </p>
           </div>
 
           <a
             href="https://instagram.com/theu_souz2"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center space-x-1.5 bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:from-purple-500 hover:to-orange-400 text-white font-extrabold text-[10px] px-3 py-1.5 rounded-xl shadow-md transition-transform hover:scale-105 active:scale-95 shrink-0"
+            className="inline-flex items-center space-x-1.5 bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:from-purple-500 hover:to-orange-400 text-white font-extrabold text-[10px] px-3.5 py-1 rounded-xl shadow-md transition-transform hover:scale-105 active:scale-95"
           >
             <Instagram className="w-3.5 h-3.5" />
             <span>@theu_souz2</span>
