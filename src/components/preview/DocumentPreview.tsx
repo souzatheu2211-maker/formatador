@@ -20,7 +20,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   const handleOpenPdfPage = async () => {
     setIsGeneratingPdf(true);
     const title = project.academic.title || project.title || 'Trabalho_ABNT';
-    await exportDocumentToPdf('document-a4-container', title);
+    await exportDocumentToPdf('document-a4-container', title, project);
     setIsGeneratingPdf(false);
   };
 
@@ -29,10 +29,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     (a.author || '').localeCompare(b.author || '')
   );
 
-  // Separação de Seções:
-  // 1. Tópicos do Corpo -> FLUXO CONTÍNUO
-  // 2. Considerações Finais / Conclusão -> FOLHA PRÓPRIA
-  // 3. Referências -> FOLHA PRÓPRIA
   const bodySections = project.sections.filter((s) => s.type !== 'conclusao' && s.type !== 'referencias');
   const conclusionSections = project.sections.filter((s) => s.type === 'conclusao');
 
@@ -79,37 +75,37 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </Button>
           </div>
 
-          {/* PDF Vetorial Button */}
+          {/* PDF Vetorial Direct Button */}
           <Button
             onClick={handleOpenPdfPage}
             disabled={isGeneratingPdf}
             size="sm"
             className="bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg font-bold text-xs h-8 px-4 rounded-xl transition-all"
-            title="Gerar PDF Vetorial Selecionável"
+            title="Baixar arquivo PDF com Texto Vetorial"
           >
             {isGeneratingPdf ? (
               <>
                 <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                Abrindo PDF...
+                Gerando PDF...
               </>
             ) : (
               <>
                 <FileDown className="w-4 h-4 mr-1.5" />
-                Gerar PDF
+                Gerar e Baixar PDF
               </>
             )}
           </Button>
         </div>
       </div>
 
-      {/* Realistic Full-Sheet Document Canvas View */}
+      {/* Visualização de Prévia das Folhas */}
       <div className="flex justify-center overflow-x-auto py-4 bg-black/40 rounded-2xl print:bg-white print:p-0 border border-white/10">
         <div
           id="document-a4-container"
           className="space-y-6 flex flex-col items-center transition-all duration-200 print:space-y-0"
           style={{ transform: `scale(${zoom})`, transformOrigin: 'top center' }}
         >
-          {/* ================= PÁGINA 1: CAPA ================= */}
+          {/* Capa */}
           <div
             className="a4-sheet page-break-after bg-white text-slate-900 shadow-2xl flex flex-col justify-between box-border"
             style={{
@@ -124,7 +120,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               boxSizing: 'border-box',
             }}
           >
-            {/* Header / Logo Grande / Instituição */}
             <div className="text-center space-y-2 uppercase font-bold text-[12pt] leading-tight">
               {project.institution.logoUrl && (
                 <img
@@ -137,14 +132,12 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               {project.institution.course && <p className="text-[12pt]">{project.institution.course}</p>}
             </div>
 
-            {/* Alunos */}
             <div className="text-center font-bold text-[12pt] space-y-1.5 uppercase my-auto py-4">
               {project.students.map((st) => (
                 <p key={st.id}>{st.name || 'NOME DO ESTUDANTE'}</p>
               ))}
             </div>
 
-            {/* Título & Subtítulo */}
             <div className="text-center my-auto py-4">
               <h1 className="font-bold text-[13pt] uppercase tracking-wide leading-relaxed">
                 {project.academic.title || 'TÍTULO DO TRABALHO'}
@@ -156,14 +149,13 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               )}
             </div>
 
-            {/* Rodapé: Cidade & Ano */}
             <div className="text-center uppercase text-[12pt] font-bold space-y-1">
               <p>{project.institution.city || 'CIDADE'}{project.institution.state ? ` - ${project.institution.state}` : ''}</p>
               <p>{formattedYear}</p>
             </div>
           </div>
 
-          {/* ================= PÁGINA 2: FOLHA DE ROSTO ================= */}
+          {/* Folha de Rosto */}
           <div
             className="a4-sheet page-break-after bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
             style={{
@@ -211,7 +203,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           </div>
 
-          {/* ================= PÁGINA 3: SUMÁRIO AUTOMÁTICO COM PONTILHADO ALINHADO NA LINHA DE BASE ================= */}
+          {/* Sumário */}
           <div
             className="a4-sheet page-break-after bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
             style={{
@@ -232,7 +224,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               <div className="space-y-3.5 text-[12pt]">
                 {project.sections.map((sec, idx) => (
                   <div key={sec.id} className="flex items-end justify-between w-full font-serif my-1">
-                    {/* Título do Tópico */}
                     <span
                       className={`shrink-0 max-w-[70%] leading-snug pr-1 ${
                         sec.level === 1
@@ -246,17 +237,14 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       {sec.title}
                     </span>
                     
-                    {/* Linha de Pontos perfeitamente alinhada com a linha de base das letras */}
                     <span className="flex-1 border-b-2 border-dotted border-slate-800 mb-[4px] mx-1" />
 
-                    {/* Número da Página alinhado à direita */}
                     <span className="shrink-0 font-bold pl-1 text-[11pt]">
                       {idx + 4}
                     </span>
                   </div>
                 ))}
 
-                {/* Item Referências no Sumário */}
                 {project.references.length > 0 && (
                   <div className="flex items-end justify-between w-full font-serif pt-2 my-1">
                     <span className="shrink-0 font-bold uppercase text-[12pt] pr-1">
@@ -274,7 +262,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           </div>
 
-          {/* ================= CORPO TEXTUAL CONTÍNUO (SEM QUEBRA DE PÁGINA ENTRE TÓPICOS) ================= */}
+          {/* Corpo Textual Contínuo */}
           <div
             className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
             style={{
@@ -290,7 +278,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               boxSizing: 'border-box',
             }}
           >
-            {/* Numeração da folha no canto superior direito */}
             <div
               className="absolute top-6 right-8 text-[11pt] font-bold text-slate-800"
               style={{ fontFamily: "'Courier New', Courier, monospace" }}
@@ -320,7 +307,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           </div>
 
-          {/* ================= CONSIDERAÇÕES FINAIS / CONCLUSÃO (FOLHA PRÓPRIA) ================= */}
+          {/* Considerações Finais */}
           {conclusionSections.map((sec, idx) => (
             <div
               key={sec.id}
@@ -360,7 +347,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           ))}
 
-          {/* ================= REFERÊNCIAS (FOLHA PRÓPRIA) ================= */}
+          {/* Referências */}
           {project.references.length > 0 && (
             <div
               className="a4-sheet page-break-before bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"

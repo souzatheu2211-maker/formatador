@@ -1,19 +1,495 @@
+import { jsPDF } from 'jspdf';
+import { AbntProject } from '@/types/abnt';
+import { formatAbntReference } from '@/lib/abnt/formatter';
 import { showSuccess, showError } from '@/utils/toast';
 
-export async function exportDocumentToPdf(containerId: string, filename: string): Promise<void> {
+function loadImage(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'Anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = (e) => reject(e);
+    img.src = url;
+  });
+}
+
+function cleanHtmlTags(html: string): string {
+  if (!html) return '';
+  return html
+    .replace(/<div class="abnt-long-quote[^"]*">([\s\S]*?)<\/div>/gi, (_, inner) => {
+      const cleanQuote = inner.replace(/<[^>]+>/g, '').trim();
+      return `\n[CITAÇÃO_LONGA: ${cleanQuote}]\n`;
+    })
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>\s*<p>/gi, '\n\n')
+    .replace(/<\/p>/gi, '\n\n')
+    .replace(/<p>/gi, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .trim();
+}
+
+export async function exportDocumentToPdf(containerId: string, filename: string, project?: AbntProject): Promise<void> {
+  if (!project) {
+    showError('Dados do projeto não fornecidos para geração do PDF.');
+    return;
+  }
+
   try {
-    const container = document.getElementById(containerId);
-    if (!container) {
-      showError('Elemento do documento não foi encontrado.');
-      return;
+    const doc = new jsPDF({
+      unit: 'mm',
+      format: 'a4',
+      orientation: 'portrait',
+    });
+
+    const fontName = project.settings.fontFamily === 'Arial' ? 'helvetica' : 'times';
+    const topMargin = (project.settings.marginTopCm || 3) * 10; // 30mm
+    const bottomMargin = (project.settings.marginBottomCm || 2) * 10; // 20mm
+    const leftMargin = (project.settings.marginLeftCm || 3) * 10; // 30mm
+    const rightMargin = (project.settings.marginRightCm || 2) * 10; // 20mm
+
+    const pageWidth = 210;
+    const pageHeight = 297;
+    const printableWidth = pageWidth - leftMargin - rightMargin; // 160mm
+    const rightBoundary = pageWidth - rightMargin; // 190mm
+    const maxY = pageHeight - bottomMargin; // 277mm
+
+    const lineSpacingFactor = project.settings.lineSpacing === '1.0' ? 1.2 : project.settings.lineSpacing === '2.0' ? 2.0 : 1.5;
+    const standardLineHeight = 12 * 0.3527 * lineSpacingFactor;
+
+    // --- PRIMEIRO PASSO: CÁLCULO EXATO DAS PÁGINAS DE CADA TÓPICO DO SUMÁRIO ---
+    const sectionPageMap = new Map<string, number>();
+    let simulatedPage = 4; // Páginas 1, 2 e 3 reservadas para Capa, Folha de Rosto e Sumário
+    let currentY = topMargin;
+
+    const bodySections = project.sections.filter((s) => s.type !== 'conclusao' && s.type !== 'referencias');
+    const conclusionSections = project.sections.filter((s) => s.type === 'conclusao');
+
+    // Simula as seções do corpo
+    bodySections.forEach((sec) => {
+      sectionPageMap.set(sec.id, simulatedPage);
+
+      const titleText = `${sec.numbering ? sec.numbering + ' ' : ''}${sec.title}`.toUpperCase();
+      const titleLines = doc.splitTextToSize(titleText, printableWidth);
+      const titleHeight = titleLines.length * standardLineHeight + 4;
+
+      if (currentY + titleHeight > maxY) {
+        simulatedPage++;
+        currentY = topMargin;
+        sectionPageMap.set(sec.id, simulatedPage);
+      }
+      currentY += titleHeight;
+
+      const plainContent = cleanHtmlTags(sec.content || '');
+      const paragraphs = plainContent.split(/\n{2,}/);
+
+      paragraphs.forEach((pText) => {
+        if (!pText.trim()) return;
+
+        if (pText.startsWith('[CITAÇÃO_LONGA:')) {
+          const quoteStr = pText.replace('[CITAÇÃO_LONGA:', '').replace(/\]$/, '').trim();
+          const quoteLines = doc.splitTextToSize(quoteStr, printableWidth - 40);
+          const quoteHeight = quoteLines.length * (10 * 0.3527 * 1.2) + 4;
+          if (currentY + quoteHeight > maxY) {
+            simulatedPage++;
+            currentY = topMargin;
+          }
+          currentY += quoteHeight;
+        } else {
+          const lines = doc.splitTextToSize(pText, printableWidth);
+          const pHeight = lines.length * standardLineHeight + 3;
+          if (currentY + pHeight > maxY) {
+            simulatedPage++;
+            currentY = topMargin;
+          }
+          currentY += pHeight;
+        }
+      });
+    });
+
+    // Simula as seções de conclusão (folha própria)
+    conclusionSections.forEach((sec) => {
+      simulatedPage++;
+      currentY = topMargin;
+      sectionPageMap.set(sec.id, simulatedPage);
+
+      const plainContent = cleanHtmlTags(sec.content || '');
+      const lines = doc.splitTextToSize(plainContent, printableWidth);
+      currentY += lines.length * standardLineHeight + 10;
+    });
+
+    // Simula referências (folha própria)
+    let refPageNum = 0;
+    if (project.references.length > 0) {
+      simulatedPage++;
+      refPageNum = simulatedPage;
     }
 
-    // Aciona a geração vetorial nativa do navegador para PDF
-    // (Garante texto real vetorial, pesquisável com Ctrl+F, selecionável e nítido a 800% de zoom)
-    window.print();
-    showSuccess('Janela de PDF aberta! Escolha "Salvar como PDF".');
-  } catch (error) {
-    console.error('Erro ao gerar o PDF vetorial:', error);
-    showError('Ocorreu uma falha ao abrir a geração do PDF.');
+    // --- SEGUNDO PASSO: CONSTRUÇÃO REAL DO PDF VETORIAL ---
+
+    // === PÁGINA 1: CAPA ===
+    doc.setFont(fontName, 'bold');
+    doc.setFontSize(12);
+
+    let logoHeightOffset = 0;
+    if (project.institution.logoUrl) {
+      try {
+        const img = await loadImage(project.institution.logoUrl);
+        const maxLogoW = 75;
+        const maxLogoH = 40;
+        let logoW = img.width * 0.264583;
+        let logoH = img.height * 0.264583;
+
+        if (logoW > maxLogoW) {
+          logoH = (maxLogoW / logoW) * logoH;
+          logoW = maxLogoW;
+        }
+        if (logoH > maxLogoH) {
+          logoW = (maxLogoH / logoH) * logoW;
+          logoH = maxLogoH;
+        }
+
+        const logoX = (pageWidth - logoW) / 2;
+        doc.addImage(img, 'PNG', logoX, topMargin, logoW, logoH);
+        logoHeightOffset = logoH + 6;
+      } catch (e) {
+        console.warn('Não foi possível carregar a logo para o PDF:', e);
+      }
+    }
+
+    let y = topMargin + logoHeightOffset;
+
+    doc.text(project.institution.name.toUpperCase(), pageWidth / 2, y, { align: 'center' });
+    y += 6;
+    if (project.institution.course) {
+      doc.text(project.institution.course.toUpperCase(), pageWidth / 2, y, { align: 'center' });
+    }
+
+    y = 110;
+    project.students.forEach((st) => {
+      if (st.name) {
+        doc.text(st.name.toUpperCase(), pageWidth / 2, y, { align: 'center' });
+        y += 6;
+      }
+    });
+
+    y = 170;
+    doc.setFontSize(13);
+    const titleText = (project.academic.title || 'TÍTULO DO TRABALHO').toUpperCase();
+    const splitTitle = doc.splitTextToSize(titleText, printableWidth);
+    doc.text(splitTitle, pageWidth / 2, y, { align: 'center' });
+    y += splitTitle.length * 7;
+
+    if (project.academic.subtitle) {
+      doc.setFont(fontName, 'normal');
+      doc.setFontSize(12);
+      const splitSubtitle = doc.splitTextToSize(project.academic.subtitle, printableWidth);
+      doc.text(splitSubtitle, pageWidth / 2, y, { align: 'center' });
+    }
+
+    doc.setFont(fontName, 'bold');
+    doc.setFontSize(12);
+    const cityState = `${project.institution.city || 'CIDADE'}${project.institution.state ? ' - ' + project.institution.state : ''}`.toUpperCase();
+    doc.text(cityState, pageWidth / 2, pageHeight - bottomMargin - 8, { align: 'center' });
+    doc.text(project.academic.year || String(new Date().getFullYear()), pageWidth / 2, pageHeight - bottomMargin, { align: 'center' });
+
+    // === PÁGINA 2: FOLHA DE ROSTO ===
+    doc.addPage();
+    y = topMargin;
+
+    doc.setFont(fontName, 'bold');
+    doc.setFontSize(12);
+    project.students.forEach((st) => {
+      if (st.name) {
+        doc.text(st.name.toUpperCase(), pageWidth / 2, y, { align: 'center' });
+        y += 6;
+      }
+    });
+
+    y = 100;
+    doc.setFontSize(12);
+    const titleSplit2 = doc.splitTextToSize(titleText, printableWidth);
+    doc.text(titleSplit2, pageWidth / 2, y, { align: 'center' });
+    y += titleSplit2.length * 6;
+
+    if (project.academic.subtitle) {
+      doc.setFont(fontName, 'normal');
+      const subSplit2 = doc.splitTextToSize(project.academic.subtitle, printableWidth);
+      doc.text(subSplit2, pageWidth / 2, y, { align: 'center' });
+    }
+
+    y = 160;
+    doc.setFont(fontName, 'normal');
+    doc.setFontSize(10);
+    const natureX = leftMargin + printableWidth / 2;
+    const natureWidth = printableWidth / 2;
+
+    const natureLines = doc.splitTextToSize(project.settings.natureText || '', natureWidth);
+    doc.text(natureLines, natureX, y, { align: 'justify', maxWidth: natureWidth });
+    y += natureLines.length * 4.5 + 4;
+
+    if (project.academic.advisor) {
+      doc.setFont(fontName, 'bold');
+      const advisorText = `Orientador(a): ${project.academic.advisor}`;
+      const advisorLines = doc.splitTextToSize(advisorText, natureWidth);
+      doc.text(advisorLines, natureX, y);
+    }
+
+    doc.setFont(fontName, 'bold');
+    doc.setFontSize(12);
+    doc.text(cityState, pageWidth / 2, pageHeight - bottomMargin - 8, { align: 'center' });
+    doc.text(project.academic.year || String(new Date().getFullYear()), pageWidth / 2, pageHeight - bottomMargin, { align: 'center' });
+
+    // === PÁGINA 3: SUMÁRIO COM TABULAÇÃO POR LÍDER DE PONTOS ===
+    doc.addPage();
+    y = topMargin;
+
+    doc.setFont(fontName, 'bold');
+    doc.setFontSize(12);
+    doc.text('SUMÁRIO', pageWidth / 2, y, { align: 'center' });
+    y += 14;
+
+    project.sections.forEach((sec) => {
+      const pageNum = sectionPageMap.get(sec.id) || 4;
+      const secNumStr = sec.numbering ? `${sec.numbering} ` : '';
+      const secTitleStr = sec.level === 1 ? sec.title.toUpperCase() : sec.title;
+      const fullLabel = `${secNumStr}${secTitleStr}`;
+
+      const indent = sec.level === 1 ? 0 : sec.level === 2 ? 6 : 12;
+      const itemLeftX = leftMargin + indent;
+
+      doc.setFont(fontName, sec.level === 1 ? 'bold' : 'normal');
+      doc.setFontSize(12);
+
+      const labelWidth = doc.getTextWidth(fullLabel);
+      const pageNumStr = String(pageNum);
+      const pageNumWidth = doc.getTextWidth(pageNumStr);
+
+      const pageNumX = rightBoundary;
+      const dotsStartX = itemLeftX + labelWidth + 2;
+      const dotsEndX = pageNumX - pageNumWidth - 2;
+
+      doc.text(fullLabel, itemLeftX, y);
+
+      // Líder de pontos em Courier perfeitamente alinhado na linha de base
+      if (dotsEndX > dotsStartX) {
+        doc.setFont('courier', 'bold');
+        doc.setFontSize(10);
+        const dotWidth = doc.getTextWidth('.');
+        const dotCount = Math.floor((dotsEndX - dotsStartX) / dotWidth);
+        if (dotCount > 0) {
+          const dotsString = '.'.repeat(dotCount);
+          doc.text(dotsString, dotsStartX, y);
+        }
+      }
+
+      doc.setFont(fontName, 'bold');
+      doc.setFontSize(12);
+      doc.text(pageNumStr, pageNumX, y, { align: 'right' });
+
+      y += 8;
+    });
+
+    if (project.references.length > 0) {
+      doc.setFont(fontName, 'bold');
+      doc.setFontSize(12);
+      const refLabel = 'REFERÊNCIAS';
+      const refLabelWidth = doc.getTextWidth(refLabel);
+      const pageNumStr = String(refPageNum);
+      const pageNumWidth = doc.getTextWidth(pageNumStr);
+
+      const dotsStartX = leftMargin + refLabelWidth + 2;
+      const dotsEndX = rightBoundary - pageNumWidth - 2;
+
+      doc.text(refLabel, leftMargin, y);
+
+      if (dotsEndX > dotsStartX) {
+        doc.setFont('courier', 'bold');
+        doc.setFontSize(10);
+        const dotWidth = doc.getTextWidth('.');
+        const dotCount = Math.floor((dotsEndX - dotsStartX) / dotWidth);
+        if (dotCount > 0) {
+          const dotsString = '.'.repeat(dotCount);
+          doc.text(dotsString, dotsStartX, y);
+        }
+      }
+
+      doc.setFont(fontName, 'bold');
+      doc.setFontSize(12);
+      doc.text(pageNumStr, rightBoundary, y, { align: 'right' });
+    }
+
+    // === PÁGINAS TEXTUAIS (PÁGINA 4 EM DIANTE) ===
+    let currentPageNum = 4;
+
+    const printHeaderPageNum = () => {
+      doc.setFont('courier', 'bold');
+      doc.setFontSize(10);
+      doc.text(String(currentPageNum), rightBoundary, 15, { align: 'right' });
+    };
+
+    doc.addPage();
+    printHeaderPageNum();
+    y = topMargin;
+
+    bodySections.forEach((sec) => {
+      doc.setFont(fontName, 'bold');
+      doc.setFontSize(12);
+
+      const secNumStr = sec.numbering ? `${sec.numbering} ` : '';
+      const secTitleStr = sec.level === 1 ? sec.title.toUpperCase() : sec.title;
+      const fullTitle = `${secNumStr}${secTitleStr}`;
+
+      const titleLines = doc.splitTextToSize(fullTitle, printableWidth);
+      const titleHeight = titleLines.length * standardLineHeight + 4;
+
+      if (y + titleHeight > maxY) {
+        doc.addPage();
+        currentPageNum++;
+        printHeaderPageNum();
+        y = topMargin;
+      }
+
+      doc.text(titleLines, leftMargin, y);
+      y += titleHeight;
+
+      const plainContent = cleanHtmlTags(sec.content || '');
+      const paragraphs = plainContent.split(/\n{2,}/);
+
+      paragraphs.forEach((pText) => {
+        if (!pText.trim()) return;
+
+        if (pText.startsWith('[CITAÇÃO_LONGA:')) {
+          const quoteStr = pText.replace('[CITAÇÃO_LONGA:', '').replace(/\]$/, '').trim();
+          doc.setFont(fontName, 'italic');
+          doc.setFontSize(10);
+
+          const quoteX = leftMargin + 40; // Recuo de 4cm conforme a ABNT
+          const quoteWidth = printableWidth - 40;
+          const quoteLines = doc.splitTextToSize(quoteStr, quoteWidth);
+          const quoteLineHeight = 10 * 0.3527 * 1.2;
+
+          quoteLines.forEach((qLine: string) => {
+            if (y + quoteLineHeight > maxY) {
+              doc.addPage();
+              currentPageNum++;
+              printHeaderPageNum();
+              y = topMargin;
+            }
+            doc.text(qLine, quoteX, y);
+            y += quoteLineHeight;
+          });
+          y += 4;
+        } else {
+          doc.setFont(fontName, 'normal');
+          doc.setFontSize(12);
+
+          const lines = doc.splitTextToSize(pText.trim(), printableWidth);
+
+          lines.forEach((line: string, lineIdx: number) => {
+            if (y + standardLineHeight > maxY) {
+              doc.addPage();
+              currentPageNum++;
+              printHeaderPageNum();
+              y = topMargin;
+            }
+
+            const xOffset = lineIdx === 0 ? leftMargin + (project.settings.firstLineIndentCm || 1.25) * 10 : leftMargin;
+            doc.text(line, xOffset, y);
+            y += standardLineHeight;
+          });
+          y += 3;
+        }
+      });
+    });
+
+    // Conclusão (Folha Própria)
+    conclusionSections.forEach((sec) => {
+      doc.addPage();
+      currentPageNum++;
+      printHeaderPageNum();
+      y = topMargin;
+
+      doc.setFont(fontName, 'bold');
+      doc.setFontSize(12);
+
+      const secNumStr = sec.numbering ? `${sec.numbering} ` : '';
+      const fullTitle = `${secNumStr}${sec.title.toUpperCase()}`;
+      doc.text(fullTitle, leftMargin, y);
+      y += standardLineHeight + 4;
+
+      const plainContent = cleanHtmlTags(sec.content || '');
+      const paragraphs = plainContent.split(/\n{2,}/);
+
+      paragraphs.forEach((pText) => {
+        if (!pText.trim()) return;
+
+        doc.setFont(fontName, 'normal');
+        doc.setFontSize(12);
+
+        const lines = doc.splitTextToSize(pText.trim(), printableWidth);
+        lines.forEach((line: string, lineIdx: number) => {
+          if (y + standardLineHeight > maxY) {
+            doc.addPage();
+            currentPageNum++;
+            printHeaderPageNum();
+            y = topMargin;
+          }
+
+          const xOffset = lineIdx === 0 ? leftMargin + (project.settings.firstLineIndentCm || 1.25) * 10 : leftMargin;
+          doc.text(line, xOffset, y);
+          y += standardLineHeight;
+        });
+        y += 3;
+      });
+    });
+
+    // Referências (Folha Própria)
+    if (project.references.length > 0) {
+      doc.addPage();
+      currentPageNum++;
+      printHeaderPageNum();
+      y = topMargin;
+
+      doc.setFont(fontName, 'bold');
+      doc.setFontSize(12);
+      doc.text('REFERÊNCIAS', pageWidth / 2, y, { align: 'center' });
+      y += 12;
+
+      const sortedReferences = [...project.references].sort((a, b) =>
+        (a.author || '').localeCompare(b.author || '')
+      );
+
+      sortedReferences.forEach((ref) => {
+        const formattedRefStr = formatAbntReference(ref).replace(/\*\*/g, '');
+        doc.setFont(fontName, 'normal');
+        doc.setFontSize(12);
+
+        const refLines = doc.splitTextToSize(formattedRefStr, printableWidth);
+        const refHeight = refLines.length * (12 * 0.3527 * 1.2);
+
+        if (y + refHeight > maxY) {
+          doc.addPage();
+          currentPageNum++;
+          printHeaderPageNum();
+          y = topMargin;
+        }
+
+        doc.text(refLines, leftMargin, y);
+        y += refHeight + 6;
+      });
+    }
+
+    // DOWNLOAD DIRETO DO ARQUIVO .PDF
+    const safeFilename = (filename || 'Trabalho_ABNT').replace(/[^a-zA-Z0-9_-]/g, '_');
+    doc.save(`${safeFilename}.pdf`);
+
+    showSuccess('Arquivo PDF gerado e baixado com sucesso!');
+  } catch (error: any) {
+    console.error('Erro na geração direta do PDF com jsPDF:', error);
+    showError('Falha ao gerar o arquivo PDF.');
   }
 }
