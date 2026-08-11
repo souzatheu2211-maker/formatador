@@ -15,11 +15,20 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 
 function cleanHtmlTags(html: string): string {
   if (!html) return '';
-  return html
-    .replace(/<div class="abnt-long-quote[^"]*">([\s\S]*?)<\/div>/gi, (_, inner) => {
-      const cleanQuote = inner.replace(/<[^>]+>/g, '').trim();
-      return `\n[CITAÇÃO_LONGA: ${cleanQuote}]\n`;
-    })
+  let cleaned = html;
+
+  // Detecta qualquer div com classe abnt-long-quote independente dos atributos de estilo
+  cleaned = cleaned.replace(/<div[^>]*class=["'][^"']*abnt-long-quote[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi, (_, inner) => {
+    const cleanQuote = inner.replace(/<[^>]+>/g, '').trim();
+    return `\n\n[CITAÇÃO_LONGA: ${cleanQuote}]\n\n`;
+  });
+
+  // Detecta formato direto [CITAÇÃO LONGA: ...] ou [CITAÇÃO_LONGA: ...]
+  cleaned = cleaned.replace(/\[CITAÇÃO\s+LONGA:\s*([\s\S]*?)\]/gi, (_, inner) => {
+    return `\n\n[CITAÇÃO_LONGA: ${inner.trim()}]\n\n`;
+  });
+
+  return cleaned
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/p>\s*<p>/gi, '\n\n')
     .replace(/<\/p>/gi, '\n\n')
@@ -92,14 +101,14 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       paragraphs.forEach((pText) => {
         if (!pText.trim()) return;
 
-        // Citação Longa na simulação (4cm indent, fonte 10, espaçamento 1.0)
+        // Citação Longa na simulação (recuo 4cm, fonte 10pt, espaçamento 1.0)
         if (pText.startsWith('[CITAÇÃO_LONGA:')) {
-          let quoteStr = pText.replace('[CITAÇÃO_LONGA:', '').replace(/\]$/, '').trim();
+          let quoteStr = pText.replace(/^\[CITAÇÃO_LONGA:\s*/i, '').replace(/\]$/, '').trim();
           doc.setFont(fontName, 'normal');
           doc.setFontSize(10);
           const quoteWidth = printableWidth - 40; // 120mm
           const quoteLines = doc.splitTextToSize(quoteStr, quoteWidth);
-          const quoteLineHeight = 10 * 0.3527 * 1.0;
+          const quoteLineHeight = 10 * 0.3527 * 1.15; // ~4.05mm
 
           quoteLines.forEach(() => {
             if (currentY + quoteLineHeight > maxY) {
@@ -133,7 +142,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       });
     });
 
-    // Simula as seções de conclusão (folha própria)
+    // Simula as seções de conclusão
     conclusionSections.forEach((sec) => {
       simulatedPage++;
       currentY = topMargin;
@@ -145,28 +154,46 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       paragraphs.forEach((pText) => {
         if (!pText.trim()) return;
 
-        doc.setFont(fontName, 'normal');
-        doc.setFontSize(12);
+        if (pText.startsWith('[CITAÇÃO_LONGA:')) {
+          let quoteStr = pText.replace(/^\[CITAÇÃO_LONGA:\s*/i, '').replace(/\]$/, '').trim();
+          doc.setFont(fontName, 'normal');
+          doc.setFontSize(10);
+          const quoteWidth = printableWidth - 40;
+          const quoteLines = doc.splitTextToSize(quoteStr, quoteWidth);
+          const quoteLineHeight = 10 * 0.3527 * 1.15;
 
-        const firstLineWidth = printableWidth - firstLineIndentMm;
-        const firstLineCandidates = doc.splitTextToSize(pText.trim(), firstLineWidth);
-        const firstLineText = firstLineCandidates[0] || '';
-        const remainingText = pText.trim().slice(firstLineText.length).trim();
-        const restLines = remainingText ? doc.splitTextToSize(remainingText, printableWidth) : [];
-        const allLines = [firstLineText, ...restLines];
+          quoteLines.forEach(() => {
+            if (currentY + quoteLineHeight > maxY) {
+              simulatedPage++;
+              currentY = topMargin;
+            }
+            currentY += quoteLineHeight;
+          });
+          currentY += 4;
+        } else {
+          doc.setFont(fontName, 'normal');
+          doc.setFontSize(12);
 
-        allLines.forEach(() => {
-          if (currentY + standardLineHeight > maxY) {
-            simulatedPage++;
-            currentY = topMargin;
-          }
-          currentY += standardLineHeight;
-        });
-        currentY += 3;
+          const firstLineWidth = printableWidth - firstLineIndentMm;
+          const firstLineCandidates = doc.splitTextToSize(pText.trim(), firstLineWidth);
+          const firstLineText = firstLineCandidates[0] || '';
+          const remainingText = pText.trim().slice(firstLineText.length).trim();
+          const restLines = remainingText ? doc.splitTextToSize(remainingText, printableWidth) : [];
+          const allLines = [firstLineText, ...restLines];
+
+          allLines.forEach(() => {
+            if (currentY + standardLineHeight > maxY) {
+              simulatedPage++;
+              currentY = topMargin;
+            }
+            currentY += standardLineHeight;
+          });
+          currentY += 3;
+        }
       });
     });
 
-    // Simula referências (folha própria)
+    // Simula referências
     let refPageNum = 0;
     if (project.references.length > 0) {
       simulatedPage++;
@@ -288,7 +315,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
     doc.text(cityState, pageWidth / 2, pageHeight - bottomMargin - 8, { align: 'center' });
     doc.text(project.academic.year || String(new Date().getFullYear()), pageWidth / 2, pageHeight - bottomMargin, { align: 'center' });
 
-    // === PÁGINA 3: SUMÁRIO COM TABULAÇÃO POR LÍDER DE PONTOS ===
+    // === PÁGINA 3: SUMÁRIO ===
     doc.addPage();
     y = topMargin;
 
@@ -319,7 +346,6 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
 
       doc.text(fullLabel, itemLeftX, y);
 
-      // Líder de pontos em Courier perfeitamente alinhado na linha de base
       if (dotsEndX > dotsStartX) {
         doc.setFont('courier', 'bold');
         doc.setFontSize(10);
@@ -380,126 +406,44 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
     printHeaderPageNum();
     y = topMargin;
 
-    bodySections.forEach((sec) => {
-      doc.setFont(fontName, 'bold');
-      doc.setFontSize(12);
+    // Helper para renderizar parágrafos e citações
+    const renderParagraphOrQuote = (pText: string) => {
+      if (!pText.trim()) return;
 
-      const secNumStr = sec.numbering ? `${sec.numbering} ` : '';
-      const secTitleStr = sec.level === 1 ? sec.title.toUpperCase() : sec.title;
-      const fullTitle = `${secNumStr}${secTitleStr}`;
+      // CITAÇÃO LONGA (Recuo 4,0 cm, Fonte 10pt, Espaçamento simples 1,0)
+      if (pText.startsWith('[CITAÇÃO_LONGA:')) {
+        let quoteStr = pText.replace(/^\[CITAÇÃO_LONGA:\s*/i, '').replace(/\]$/, '').trim();
+        if (quoteStr.startsWith('"') && quoteStr.endsWith('"')) {
+          quoteStr = quoteStr.slice(1, -1).trim();
+        }
 
-      const titleLines = doc.splitTextToSize(fullTitle, printableWidth);
-      const titleHeight = titleLines.length * standardLineHeight + 4;
+        doc.setFont(fontName, 'normal');
+        doc.setFontSize(10); // Fonte 10pt ABNT NBR 10520
 
-      if (y + titleHeight > maxY) {
-        doc.addPage();
-        currentPageNum++;
-        printHeaderPageNum();
-        y = topMargin;
-      }
+        const quoteX = leftMargin + 40; // Recuo exato de 4,0 cm (40 mm)
+        const quoteWidth = printableWidth - 40; // 120 mm
+        const quoteLines = doc.splitTextToSize(quoteStr, quoteWidth);
+        const quoteLineHeight = 10 * 0.3527 * 1.15; // Espaçamento simples (1,0)
 
-      doc.text(titleLines, leftMargin, y);
-      y += titleHeight;
-
-      const plainContent = cleanHtmlTags(sec.content || '');
-      const paragraphs = plainContent.split(/\n{2,}/);
-
-      paragraphs.forEach((pText) => {
-        if (!pText.trim()) return;
-
-        // CITAÇÃO LONGA (Recuo 4.0cm, Fonte 10pt, Espaçamento simples 1.0, Sem aspas)
-        if (pText.startsWith('[CITAÇÃO_LONGA:')) {
-          let quoteStr = pText.replace('[CITAÇÃO_LONGA:', '').replace(/\]$/, '').trim();
-          if (quoteStr.startsWith('"') && quoteStr.endsWith('"')) {
-            quoteStr = quoteStr.slice(1, -1).trim();
+        quoteLines.forEach((qLine: string, qIdx: number) => {
+          if (y + quoteLineHeight > maxY) {
+            doc.addPage();
+            currentPageNum++;
+            printHeaderPageNum();
+            y = topMargin;
           }
 
-          doc.setFont(fontName, 'normal');
-          doc.setFontSize(10);
-
-          const quoteX = leftMargin + 40; // Recuo de 4,0 cm
-          const quoteWidth = printableWidth - 40; // 120 mm
-          const quoteLines = doc.splitTextToSize(quoteStr, quoteWidth);
-          const quoteLineHeight = 10 * 0.3527 * 1.0; // Espaçamento 1,0 simples
-
-          quoteLines.forEach((qLine: string, qIdx: number) => {
-            if (y + quoteLineHeight > maxY) {
-              doc.addPage();
-              currentPageNum++;
-              printHeaderPageNum();
-              y = topMargin;
-            }
-
-            const isLastQuoteLine = qIdx === quoteLines.length - 1;
-            if (isLastQuoteLine || quoteLines.length === 1) {
-              doc.text(qLine, quoteX, y, { align: 'left' });
-            } else {
-              doc.text(qLine, quoteX, y, { align: 'justify', maxWidth: quoteWidth });
-            }
-            y += quoteLineHeight;
-          });
-          y += 4;
-        } else {
-          // PARÁGRAFO PADRÃO DO CORPO DO TRABALHO
-          doc.setFont(fontName, 'normal');
-          doc.setFontSize(12);
-
-          const firstLineWidth = printableWidth - firstLineIndentMm;
-          const firstLineCandidates = doc.splitTextToSize(pText.trim(), firstLineWidth);
-          const firstLineText = firstLineCandidates[0] || '';
-          const remainingText = pText.trim().slice(firstLineText.length).trim();
-          const restLines = remainingText ? doc.splitTextToSize(remainingText, printableWidth) : [];
-          const allLines = [firstLineText, ...restLines];
-
-          allLines.forEach((line: string, index: number) => {
-            if (y + standardLineHeight > maxY) {
-              doc.addPage();
-              currentPageNum++;
-              printHeaderPageNum();
-              y = topMargin;
-            }
-
-            const isFirstLine = index === 0;
-            const isLastLine = index === allLines.length - 1;
-            const xOffset = isFirstLine ? leftMargin + firstLineIndentMm : leftMargin;
-            const lineWidth = isFirstLine ? firstLineWidth : printableWidth;
-
-            if (isLastLine || allLines.length === 1) {
-              // A última linha do parágrafo é SEMPRE alinhada à esquerda (não esticada)
-              doc.text(line, xOffset, y, { align: 'left' });
-            } else {
-              // As linhas do meio são justificadas na largura exata
-              doc.text(line, xOffset, y, { align: 'justify', maxWidth: lineWidth });
-            }
-
-            y += standardLineHeight;
-          });
-          y += 3;
-        }
-      });
-    });
-
-    // Conclusão (Folha Própria)
-    conclusionSections.forEach((sec) => {
-      doc.addPage();
-      currentPageNum++;
-      printHeaderPageNum();
-      y = topMargin;
-
-      doc.setFont(fontName, 'bold');
-      doc.setFontSize(12);
-
-      const secNumStr = sec.numbering ? `${sec.numbering} ` : '';
-      const fullTitle = `${secNumStr}${sec.title.toUpperCase()}`;
-      doc.text(fullTitle, leftMargin, y);
-      y += standardLineHeight + 4;
-
-      const plainContent = cleanHtmlTags(sec.content || '');
-      const paragraphs = plainContent.split(/\n{2,}/);
-
-      paragraphs.forEach((pText) => {
-        if (!pText.trim()) return;
-
+          const isLastQuoteLine = qIdx === quoteLines.length - 1;
+          if (isLastQuoteLine || quoteLines.length === 1) {
+            doc.text(qLine, quoteX, y, { align: 'left' });
+          } else {
+            doc.text(qLine, quoteX, y, { align: 'justify', maxWidth: quoteWidth });
+          }
+          y += quoteLineHeight;
+        });
+        y += 4;
+      } else {
+        // PARÁGRAFO PADRÃO DO CORPO DO TRABALHO (Fonte 12pt, Recuo 1,25cm na 1ª linha)
         doc.setFont(fontName, 'normal');
         doc.setFontSize(12);
 
@@ -532,6 +476,58 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
           y += standardLineHeight;
         });
         y += 3;
+      }
+    };
+
+    bodySections.forEach((sec) => {
+      doc.setFont(fontName, 'bold');
+      doc.setFontSize(12);
+
+      const secNumStr = sec.numbering ? `${sec.numbering} ` : '';
+      const secTitleStr = sec.level === 1 ? sec.title.toUpperCase() : sec.title;
+      const fullTitle = `${secNumStr}${secTitleStr}`;
+
+      const titleLines = doc.splitTextToSize(fullTitle, printableWidth);
+      const titleHeight = titleLines.length * standardLineHeight + 4;
+
+      if (y + titleHeight > maxY) {
+        doc.addPage();
+        currentPageNum++;
+        printHeaderPageNum();
+        y = topMargin;
+      }
+
+      doc.text(titleLines, leftMargin, y);
+      y += titleHeight;
+
+      const plainContent = cleanHtmlTags(sec.content || '');
+      const paragraphs = plainContent.split(/\n{2,}/);
+
+      paragraphs.forEach((pText) => {
+        renderParagraphOrQuote(pText);
+      });
+    });
+
+    // Conclusão (Folha Própria)
+    conclusionSections.forEach((sec) => {
+      doc.addPage();
+      currentPageNum++;
+      printHeaderPageNum();
+      y = topMargin;
+
+      doc.setFont(fontName, 'bold');
+      doc.setFontSize(12);
+
+      const secNumStr = sec.numbering ? `${sec.numbering} ` : '';
+      const fullTitle = `${secNumStr}${sec.title.toUpperCase()}`;
+      doc.text(fullTitle, leftMargin, y);
+      y += standardLineHeight + 4;
+
+      const plainContent = cleanHtmlTags(sec.content || '');
+      const paragraphs = plainContent.split(/\n{2,}/);
+
+      paragraphs.forEach((pText) => {
+        renderParagraphOrQuote(pText);
       });
     });
 
@@ -575,9 +571,9 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
     const safeFilename = (filename || 'Trabalho_ABNT').replace(/[^a-zA-Z0-9_-]/g, '_');
     doc.save(`${safeFilename}.pdf`);
 
-    showSuccess('Arquivo PDF ABNT Justificado gerado e baixado com sucesso!');
+    showSuccess('Arquivo PDF ABNT gerado com citações longas (fonte 10, recuo 4cm e espaçamento 1.0) com sucesso!');
   } catch (error: any) {
-    console.error('Erro na geração direta do PDF com jsPDF:', error);
+    console.error('Erro na geração do PDF:', error);
     showError('Falha ao gerar o arquivo PDF.');
   }
 }
