@@ -71,20 +71,58 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   );
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   const [fontSizeClass, setFontSizeClass] = useState<'text-xs sm:text-sm' | 'text-sm sm:text-base' | 'text-xs'>('text-xs sm:text-sm');
 
   const currentSection =
     project.sections.find((s) => s.id === selectedSectionId) || project.sections[0];
 
-  // Estado local para digitação livre e fluida sem perda de foco ou trim involuntário
+  // Estado local para digitação fluida sem latência de re-renderização global
   const [localText, setLocalText] = useState<string>('');
 
-  // Sincroniza o texto local ao mudar de seção no sumário lateral
+  // Sincroniza o texto local quando o usuário escolhe outro capítulo
   useEffect(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
     if (currentSection) {
       setLocalText(htmlToPlainText(currentSection.content || ''));
     }
-  }, [selectedSectionId, currentSection?.id]);
+  }, [selectedSectionId]);
+
+  // Função para salvar alterações no pai
+  const syncToParent = (textValue: string) => {
+    if (!currentSection) return;
+    const htmlContent = plainTextToHtml(textValue);
+    const updatedSections = project.sections.map((s) =>
+      s.id === currentSection.id ? { ...s, content: htmlContent } : s
+    );
+    onChange({
+      ...project,
+      sections: updatedSections,
+    });
+  };
+
+  const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const val = e.target.value;
+    setLocalText(val);
+
+    // Debounce de 350ms para manter a digitação 100% suave
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+    debounceTimerRef.current = setTimeout(() => {
+      syncToParent(val);
+    }, 350);
+  };
+
+  const handleTextareaBlur = () => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+    syncToParent(localText);
+  };
 
   // Modals state
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
@@ -104,21 +142,6 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   const [tableRows, setTableRows] = useState(3);
   const [tableCols, setTableCols] = useState(3);
 
-  const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const val = e.target.value;
-    setLocalText(val);
-
-    if (!currentSection) return;
-    const htmlContent = plainTextToHtml(val);
-    const updatedSections = project.sections.map((s) =>
-      s.id === currentSection.id ? { ...s, content: htmlContent } : s
-    );
-    onChange({
-      ...project,
-      sections: updatedSections,
-    });
-  };
-
   const insertTextAtCursor = (textToInsert: string) => {
     const textarea = textareaRef.current;
     const start = textarea?.selectionStart ?? localText.length;
@@ -126,17 +149,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
 
     const newText = localText.substring(0, start) + textToInsert + localText.substring(end);
     setLocalText(newText);
-
-    if (currentSection) {
-      const htmlContent = plainTextToHtml(newText);
-      const updatedSections = project.sections.map((s) =>
-        s.id === currentSection.id ? { ...s, content: htmlContent } : s
-      );
-      onChange({
-        ...project,
-        sections: updatedSections,
-      });
-    }
+    syncToParent(newText);
 
     setTimeout(() => {
       if (textarea) {
@@ -242,7 +255,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-12 text-white">
       {/* Header */}
-      <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl">
+      <div className="bg-[#0b1528]/80 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-white/15 shadow-xl">
         <h2 className="text-lg sm:text-xl font-bold flex items-center gap-2">
           <FileEdit className="w-5 h-5 text-cyan-400" />
           3. Redação e Conteúdo dos Capítulos
@@ -255,7 +268,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
         
         {/* Left Sidebar: Sections List */}
-        <div className="lg:col-span-1 bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 shadow-xl space-y-2">
+        <div className="lg:col-span-1 bg-[#0b1528]/80 backdrop-blur-sm p-4 rounded-2xl border border-white/15 shadow-xl space-y-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-300 px-2 mb-2">
             Sumário / Capítulos
           </h3>
@@ -265,7 +278,10 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               return (
                 <button
                   key={sec.id}
-                  onClick={() => setSelectedSectionId(sec.id)}
+                  onClick={() => {
+                    syncToParent(localText);
+                    setSelectedSectionId(sec.id);
+                  }}
                   className={`min-w-[140px] lg:min-w-0 text-left px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center justify-between shrink-0 lg:shrink ${
                     isSelected
                       ? 'bg-cyan-600 text-white font-bold shadow-lg'
@@ -283,7 +299,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
         </div>
 
         {/* Right Panel: Section Content Editor */}
-        <div className="lg:col-span-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-xl flex flex-col min-h-[480px]">
+        <div className="lg:col-span-3 bg-[#0b1528]/80 backdrop-blur-sm rounded-2xl border border-white/15 shadow-xl flex flex-col min-h-[480px]">
           
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -361,9 +377,10 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
           <div className="p-4 flex-1 flex flex-col">
             <textarea
               ref={textareaRef}
-              className={`w-full flex-1 min-h-[320px] p-4 font-serif ${fontSizeClass} bg-black/50 border border-white/20 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400`}
+              className={`w-full flex-1 min-h-[340px] p-4 font-serif ${fontSizeClass} bg-slate-950/80 border border-white/20 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400 shadow-inner`}
               value={localText}
               onChange={handleTextareaChange}
+              onBlur={handleTextareaBlur}
               placeholder="Digite seu texto livremente aqui...\n\nPressione Enter para mudar de linha ou pular parágrafos."
             />
           </div>
@@ -377,7 +394,10 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
         </Button>
 
         <Button
-          onClick={onNext}
+          onClick={() => {
+            syncToParent(localText);
+            onNext();
+          }}
           size="sm"
           className="bg-cyan-600 hover:bg-cyan-500 text-white text-xs px-6 font-bold rounded-xl shadow-lg shadow-cyan-500/20"
         >
