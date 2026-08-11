@@ -13,6 +13,10 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 -- Habilitar RLS (Row Level Security) na tabela profiles
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
+-- Remover políticas antigas se existirem para evitar conflitos
+DROP POLICY IF EXISTS "Permitir leitura para todos autenticados" ON public.profiles;
+DROP POLICY IF EXISTS "Permitir usuario atualizar/inserir seu proprio perfil" ON public.profiles;
+
 -- Políticas de segurança para profiles
 CREATE POLICY "Permitir leitura para todos autenticados" 
   ON public.profiles FOR SELECT 
@@ -41,12 +45,16 @@ CREATE TABLE IF NOT EXISTS public.custom_templates (
   work_type TEXT DEFAULT 'Trabalho acadêmico',
   year TEXT DEFAULT '2026',
   sections JSONB DEFAULT '[]'::jsonb,
-  references JSONB DEFAULT '[]'::jsonb,
+  reference_items JSONB DEFAULT '[]'::jsonb,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 -- Habilitar RLS na tabela custom_templates
 ALTER TABLE public.custom_templates ENABLE ROW LEVEL SECURITY;
+
+-- Remover políticas antigas se existirem para evitar conflitos
+DROP POLICY IF EXISTS "Permitir leitura de modelos para todos os usuarios" ON public.custom_templates;
+DROP POLICY IF EXISTS "Permitir insercao e delecao de modelos para usuarios autenticados" ON public.custom_templates;
 
 -- Políticas de segurança para custom_templates
 CREATE POLICY "Permitir leitura de modelos para todos os usuarios" 

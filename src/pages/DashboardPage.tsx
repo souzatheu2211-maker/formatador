@@ -223,7 +223,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           content: '<p>Síntese das considerações finais do trabalho.</p>',
         },
       ],
-      references: customTpl.references || [],
+      references: customTpl.reference_items || customTpl.references || [],
     };
 
     saveActiveProject(newProj);
