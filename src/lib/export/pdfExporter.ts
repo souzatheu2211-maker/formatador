@@ -540,8 +540,8 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
 
       doc.setFont(fontName, 'bold');
       doc.setFontSize(12);
-      doc.text('REFERÊNCIAS', pageWidth / 2, y, { align: 'center' });
-      y += 12;
+      doc.text('REFERÊNCIAS', leftMargin, y);
+      y += standardLineHeight + 4;
 
       const sortedReferences = [...project.references].sort((a, b) =>
         (a.author || '').localeCompare(b.author || '')
@@ -571,7 +571,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
     const safeFilename = (filename || 'Trabalho_ABNT').replace(/[^a-zA-Z0-9_-]/g, '_');
     doc.save(`${safeFilename}.pdf`);
 
-    showSuccess('Arquivo PDF ABNT gerado com citações longas (fonte 10, recuo 4cm e espaçamento 1.0) com sucesso!');
+    showSuccess('Arquivo PDF ABNT gerado com sucesso!');
   } catch (error: any) {
     console.error('Erro na geração do PDF:', error);
     showError('Falha ao gerar o arquivo PDF.');

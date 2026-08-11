@@ -385,7 +385,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               </div>
 
               <div>
-                <h2 className="text-center font-bold text-[12pt] uppercase mb-8 tracking-wide">
+                <h2 className="font-bold uppercase tracking-wide text-[12pt] mb-6">
                   REFERÊNCIAS
                 </h2>
 
