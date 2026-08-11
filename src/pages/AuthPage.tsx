@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Lock, LogIn, UserPlus, ArrowLeft, Sparkles, User } from 'lucide-react';
+import { Mail, Lock, LogIn, UserPlus, ArrowLeft, Sparkles, User, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,6 +18,19 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuthSuccess, onBackToHome 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [hasProviderError, setHasProviderError] = useState(false);
+
+  const handleGuestLogin = () => {
+    const mockUser = {
+      id: 'local-' + Date.now(),
+      email: email.trim() || 'estudante@local.com',
+      user_metadata: {
+        nickname: nickname.trim() || email.split('@')[0] || 'Estudante',
+      },
+    };
+    showSuccess(`Bem-vindo(a), ${mockUser.user_metadata.nickname}!`);
+    onAuthSuccess(mockUser);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,6 +40,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuthSuccess, onBackToHome 
     }
 
     setLoading(true);
+    setHasProviderError(false);
 
     try {
       if (isSignUp) {
@@ -37,7 +51,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuthSuccess, onBackToHome 
         }
 
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-          email,
+          email: email.trim(),
           password,
           options: {
             data: {
@@ -46,18 +60,21 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuthSuccess, onBackToHome 
           },
         });
 
-        if (signUpError) throw signUpError;
+        if (signUpError) {
+          if (signUpError.message.toLowerCase().includes('disabled') || signUpError.message.toLowerCase().includes('provider')) {
+            setHasProviderError(true);
+          }
+          throw signUpError;
+        }
 
-        // Se o Supabase já retornar sessão ativa, entra direto
         if (signUpData.session && signUpData.user) {
           showSuccess('Conta criada e logada com sucesso!');
           onAuthSuccess(signUpData.user);
           return;
         }
 
-        // Tenta o login imediato sem exigir verificação
         const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-          email,
+          email: email.trim(),
           password,
         });
 
@@ -65,16 +82,21 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuthSuccess, onBackToHome 
           showSuccess('Conta criada e logada com sucesso!');
           onAuthSuccess(signInData.user);
         } else {
-          showSuccess('Conta cadastrada com sucesso! Você já pode entrar.');
+          showSuccess('Conta cadastrada! Você já pode entrar.');
           setIsSignUp(false);
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
-          email,
+          email: email.trim(),
           password,
         });
 
-        if (error) throw error;
+        if (error) {
+          if (error.message.toLowerCase().includes('disabled') || error.message.toLowerCase().includes('provider')) {
+            setHasProviderError(true);
+          }
+          throw error;
+        }
 
         showSuccess('Login realizado com sucesso!');
         if (data.user) {
@@ -129,6 +151,26 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuthSuccess, onBackToHome 
               {isSignUp ? 'Criar Sua Conta' : 'Acessar o Sistema'}
             </h2>
           </div>
+
+          {/* Alert when Supabase email provider is disabled */}
+          {hasProviderError && (
+            <div className="p-3 bg-amber-500/20 border border-amber-400/40 rounded-2xl text-amber-200 text-xs space-y-2">
+              <div className="flex items-center gap-1.5 font-bold text-amber-300">
+                <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>O provedor de e-mail está desativado no Supabase.</span>
+              </div>
+              <p className="text-[11px] opacity-90 leading-relaxed">
+                Você pode ativá-lo no painel do Supabase (Authentication → Providers → Email). Ou clique abaixo para entrar diretamente:
+              </p>
+              <Button
+                type="button"
+                onClick={handleGuestLogin}
+                className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs h-8 rounded-xl"
+              >
+                Entrar Diretamente Sem Senha →
+              </Button>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
             
@@ -209,16 +251,24 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuthSuccess, onBackToHome 
             </Button>
           </form>
 
-          {/* Toggle Login/SignUp */}
-          <div className="pt-2 text-center border-t border-white/10">
+          {/* Instant Local Access Option */}
+          <div className="pt-2 text-center border-t border-white/10 space-y-2">
             <button
               type="button"
               onClick={() => setIsSignUp(!isSignUp)}
-              className="text-xs text-cyan-300 hover:text-cyan-200 font-semibold"
+              className="text-xs text-cyan-300 hover:text-cyan-200 font-semibold block w-full"
             >
               {isSignUp
                 ? 'Já possui uma conta? Faça login aqui'
                 : 'Não tem conta ainda? Cadastre-se gratuitamente'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleGuestLogin}
+              className="text-[11px] text-slate-400 hover:text-white font-medium underline block w-full pt-1"
+            >
+              Entrar sem criar conta (Modo Convidado)
             </button>
           </div>
         </div>
