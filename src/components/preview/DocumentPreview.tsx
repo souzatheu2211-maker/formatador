@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { ZoomIn, ZoomOut, ArrowLeft, Printer } from 'lucide-react';
+import { ZoomIn, ZoomOut, ArrowLeft, Printer, FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AbntProject } from '@/types/abnt';
 import { formatAbntReference } from '@/lib/abnt/formatter';
 import { exportDocumentToPdf } from '@/lib/export/pdfExporter';
+import { exportDocumentToWord } from '@/lib/export/wordExporter';
 
 interface DocumentPreviewProps {
   project: AbntProject;
@@ -20,12 +21,16 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     exportDocumentToPdf('document-a4-container', project.academic.title || 'Trabalho_ABNT');
   };
 
+  const handleDownloadWord = () => {
+    exportDocumentToWord(project);
+  };
+
   const formattedYear = project.academic.year || new Date().getFullYear().toString();
   const sortedReferences = [...project.references].sort((a, b) =>
     (a.author || '').localeCompare(b.author || '')
   );
 
-  // Separate continuous body sections from conclusion/considerações finais
+  // Separate continuous body sections from conclusion
   const bodySections = project.sections.filter((s) => s.type !== 'conclusao');
   const conclusionSections = project.sections.filter((s) => s.type === 'conclusao');
 
@@ -43,7 +48,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           </span>
         </div>
 
-        {/* Zoom Controls & Export PDF */}
+        {/* Zoom Controls & Export Buttons */}
         <div className="flex items-center space-x-2">
           <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg">
             <Button
@@ -68,8 +73,17 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           </div>
 
           <Button
+            onClick={handleDownloadWord}
+            variant="outline"
+            className="border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold text-xs px-3 sm:px-4 h-9 rounded-lg"
+          >
+            <FileDown className="w-4 h-4 mr-1.5 text-blue-600" />
+            Baixar em Word
+          </Button>
+
+          <Button
             onClick={handleDownloadPdf}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold text-xs px-3 sm:px-4"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold text-xs px-3 sm:px-4 h-9 rounded-lg"
           >
             <Printer className="w-4 h-4 mr-1.5" />
             Exportar PDF
@@ -84,7 +98,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           className="space-y-8 flex flex-col items-center transition-all duration-200 print:space-y-0"
           style={{ transform: `scale(${zoom})`, transformOrigin: 'top center' }}
         >
-          {/* ================= PÁGINA: CAPA (Não conta na paginação) ================= */}
+          {/* ================= PÁGINA: CAPA ================= */}
           <div
             className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between box-border"
             style={{
@@ -112,7 +126,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               {project.institution.course && <p>{project.institution.course}</p>}
             </div>
 
-            {/* Students: Positioned in upper-middle area */}
+            {/* Students */}
             <div className="text-center font-bold text-[12pt] space-y-1 uppercase my-auto py-6">
               {project.students.map((st) => (
                 <p key={st.id}>{st.name || 'Nome do Aluno'}</p>
@@ -138,7 +152,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           </div>
 
-          {/* ================= PÁGINA 1 REAIS: FOLHA DE ROSTO (Folha #1, número oculto) ================= */}
+          {/* ================= FOLHA DE ROSTO ================= */}
           <div
             className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
             style={{
@@ -153,14 +167,12 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               boxSizing: 'border-box',
             }}
           >
-            {/* Students */}
             <div className="text-center font-bold text-[12pt] uppercase space-y-1">
               {project.students.map((st) => (
                 <p key={st.id}>{st.name}</p>
               ))}
             </div>
 
-            {/* Title */}
             <div className="text-center my-8">
               <h2 className="font-bold text-[12pt] uppercase leading-normal">
                 {project.academic.title}
@@ -170,7 +182,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               )}
             </div>
 
-            {/* Nature text block (Aligned right, 10pt according to ABNT) */}
             <div className="flex justify-end my-auto">
               <div
                 className="w-1/2 text-justify space-y-2"
@@ -183,14 +194,13 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               </div>
             </div>
 
-            {/* Footer */}
             <div className="text-center uppercase text-[12pt] font-bold space-y-1">
               <p>{project.institution.city}{project.institution.state ? ` - ${project.institution.state}` : ''}</p>
               <p>{formattedYear}</p>
             </div>
           </div>
 
-          {/* ================= PÁGINA 2 REAIS: SUMÁRIO AUTOMÁTICO (Folha #2, número oculto) ================= */}
+          {/* ================= SUMÁRIO AUTOMÁTICO ================= */}
           <div
             className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
             style={{
@@ -214,7 +224,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       {sec.numbering ? `${sec.numbering} ` : ''}
                       {sec.title}
                     </span>
-                    {/* Beautiful spaced dotted leader line */}
                     <span className="flex-1 overflow-hidden text-slate-400 mx-2 text-[10pt] select-none text-right">
                       . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
                     </span>
@@ -235,7 +244,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           </div>
 
-          {/* ================= PÁGINA 3+: CONTEÚDO EM FLUXO CONTÍNUO (Inicia em #3 visível) ================= */}
+          {/* ================= CONTEÚDO EM FLUXO ================= */}
           <div
             className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
             style={{
@@ -251,7 +260,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               boxSizing: 'border-box',
             }}
           >
-            {/* Page Number (top right, visible from page 3 onwards) */}
             <div className="absolute top-6 right-8 text-[10pt] font-mono text-slate-700">
               3
             </div>
@@ -274,7 +282,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           </div>
 
-          {/* ================= CONSIDERAÇÕES FINAIS / CONCLUSÃO (Página Exclusiva) ================= */}
+          {/* ================= CONSIDERAÇÕES FINAIS ================= */}
           {conclusionSections.map((sec, idx) => (
             <div
               key={sec.id}
@@ -311,7 +319,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           ))}
 
-          {/* ================= PÁGINA EXCLUSIVA DE REFERÊNCIAS ================= */}
+          {/* ================= REFERÊNCIAS ================= */}
           {project.references.length > 0 && (
             <div
               className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"

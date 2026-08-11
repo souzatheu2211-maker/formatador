@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Home } from './Home';
 import { AuthPage } from './AuthPage';
+import { DashboardPage } from './DashboardPage';
 import { EditorPage } from './EditorPage';
 import { AbntProject } from '@/types/abnt';
 import { supabase } from '@/lib/supabase/client';
@@ -29,9 +30,8 @@ const Index: React.FC = () => {
     setActiveProject(project);
   };
 
-  const handleBackToHome = () => {
+  const handleBackToDashboard = () => {
     setActiveProject(null);
-    setShowAuthScreen(false);
   };
 
   const handleAuthSuccess = (user: any) => {
@@ -42,33 +42,46 @@ const Index: React.FC = () => {
   const handleLogout = async () => {
     await supabase.auth.signOut();
     setCurrentUser(null);
-    showSuccess('Sessão encerrada.');
+    setActiveProject(null);
+    setShowAuthScreen(false);
+    showSuccess('Sessão encerrada com sucesso.');
   };
 
+  // If user is editing a specific document
   if (activeProject) {
     return (
       <EditorPage
         initialProject={activeProject}
-        onBackToHome={handleBackToHome}
+        onBackToHome={handleBackToDashboard}
       />
     );
   }
 
-  if (showAuthScreen) {
+  // If user requested Auth screen explicitly and is not logged in
+  if (showAuthScreen && !currentUser) {
     return (
       <AuthPage
         onAuthSuccess={handleAuthSuccess}
-        onBackToHome={handleBackToHome}
+        onBackToHome={() => setShowAuthScreen(false)}
       />
     );
   }
 
+  // If user is logged in -> show Dashboard with tabs
+  if (currentUser) {
+    return (
+      <DashboardPage
+        currentUser={currentUser}
+        onOpenProject={handleOpenProject}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  // Otherwise -> Landing page
   return (
     <Home
-      currentUser={currentUser}
-      onOpenProject={handleOpenProject}
       onGoToAuth={() => setShowAuthScreen(true)}
-      onLogout={handleLogout}
     />
   );
 };
