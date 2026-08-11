@@ -25,7 +25,10 @@ import {
   MessageSquarePlus,
   Send,
   MessageCircle,
-  UserCheck
+  UserCheck,
+  Flame,
+  Zap,
+  Target
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -548,36 +551,36 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </div>
             </div>
 
-            {/* Grid Estatísticas Rápidas */}
+            {/* FRASES TOPS PARA O ESTUDANTE */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl shadow-xl flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold text-base">
-                  {projects.length}
+              <div className="bg-gradient-to-br from-cyan-950/80 to-[#071325]/90 backdrop-blur-md border border-cyan-400/30 p-4 rounded-2xl shadow-xl flex flex-col justify-between space-y-2">
+                <div className="flex items-center space-x-2">
+                  <Flame className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span className="text-[10px] font-black uppercase text-cyan-300 tracking-wider">MODO SOBREVIVÊNCIA</span>
                 </div>
-                <div>
-                  <h4 className="font-bold text-white text-xs">Trabalhos Salvos</h4>
-                  <p className="text-[10px] text-slate-300">No seu painel</p>
-                </div>
+                <p className="text-xs font-extrabold text-white leading-snug">
+                  "Sua única preocupação deve ser o conteúdo. A formatação chata e as margens a gente resolve no automático!"
+                </p>
               </div>
 
-              <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl shadow-xl flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-base">
-                  8
+              <div className="bg-gradient-to-br from-blue-950/80 to-[#071325]/90 backdrop-blur-md border border-blue-400/30 p-4 rounded-2xl shadow-xl flex flex-col justify-between space-y-2">
+                <div className="flex items-center space-x-2">
+                  <Zap className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span className="text-[10px] font-black uppercase text-blue-300 tracking-wider">FOCO NO DIPLOMA</span>
                 </div>
-                <div>
-                  <h4 className="font-bold text-white text-xs">Modelos FSSS 2026</h4>
-                  <p className="text-[10px] text-slate-300">Com logo e normativas</p>
-                </div>
+                <p className="text-xs font-extrabold text-white leading-snug">
+                  "Sem insônia na véspera de entregar o trabalho. Digite seu texto e baixe o PDF pronto sem dor de cabeça!"
+                </p>
               </div>
 
-              <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl shadow-xl flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
-                  <CheckCircle2 className="w-5 h-5" />
+              <div className="bg-gradient-to-br from-indigo-950/80 to-[#071325]/90 backdrop-blur-md border border-indigo-400/30 p-4 rounded-2xl shadow-xl flex flex-col justify-between space-y-2">
+                <div className="flex items-center space-x-2">
+                  <Target className="w-4 h-4 text-purple-400 shrink-0" />
+                  <span className="text-[10px] font-black uppercase text-indigo-300 tracking-wider">NOTA 10 GARANTIDA</span>
                 </div>
-                <div>
-                  <h4 className="font-bold text-white text-xs">PDF Nítido</h4>
-                  <p className="text-[10px] text-slate-300">Pronto para entregar</p>
-                </div>
+                <p className="text-xs font-extrabold text-white leading-snug">
+                  "Margens de 3cm e 2cm, sumário com pontilhados e capa oficial configurados segundo as normas de 2026."
+                </p>
               </div>
             </div>
 
