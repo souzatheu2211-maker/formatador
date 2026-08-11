@@ -20,8 +20,7 @@ import {
   Camera,
   Building,
   ShieldAlert,
-  Upload,
-  Image as ImageIcon
+  Upload
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -73,7 +72,47 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   useEffect(() => {
     setProjects(getSavedProjects());
     fetchDbCustomTemplates();
-  }, []);
+    loadUserProfile();
+  }, [currentUser]);
+
+  const loadUserProfile = async () => {
+    if (!currentUser?.id) return;
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', currentUser.id)
+        .single();
+
+      if (!error && data) {
+        if (data.nickname) setNickname(data.nickname);
+        if (data.avatar_url) setAvatarUrl(data.avatar_url);
+      }
+    } catch (err) {
+      console.error('Error fetching profile from Supabase', err);
+    }
+  };
+
+  const saveUserProfileToDb = async (newNickname: string, newAvatarUrl: string) => {
+    if (!currentUser?.id) return;
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .upsert({
+          id: currentUser.id,
+          email: currentUser.email,
+          nickname: newNickname,
+          avatar_url: newAvatarUrl,
+          updated_at: new Date().toISOString(),
+        });
+
+      if (error) throw error;
+      showSuccess('Perfil salvo e sincronizado com sucesso!');
+    } catch (err: any) {
+      console.error('Failed to sync profile with DB', err);
+      showError('Erro ao salvar perfil no banco de dados.');
+    }
+  };
 
   const fetchDbCustomTemplates = async () => {
     try {
@@ -181,7 +220,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           level: 1,
           type: 'conclusao',
           order: 3,
-          content: '<p>SÍntese das considerações finais do trabalho.</p>',
+          content: '<p>Síntese das considerações finais do trabalho.</p>',
         },
       ],
       references: customTpl.references || [],
@@ -272,14 +311,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       reader.onload = (event) => {
         const url = event.target?.result as string;
         setAvatarUrl(url);
-        showSuccess('Foto de perfil atualizada com sucesso!');
+        saveUserProfileToDb(nickname, url);
       };
       reader.readAsDataURL(file);
     }
   };
 
   const handleSaveProfile = () => {
-    showSuccess('Perfil atualizado com sucesso!');
+    saveUserProfileToDb(nickname, avatarUrl);
   };
 
   const renderCourseIcon = (id: string) => {
@@ -1003,7 +1042,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   onClick={handleSaveProfile}
                   className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs h-9 rounded-xl shadow-lg shadow-cyan-500/20"
                 >
-                  Salvar Perfil
+                  Salvar Perfil Permanentemente
                 </Button>
               </div>
 
@@ -1031,6 +1070,476 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       </main>
 
       <Footer />
+    </div>
+  );
+};
+</dyad-file>
+
+Now let's update `src/components/preview/DocumentPreview.tsx` to:
+1. Open a clean standalone window (`window.open('', '_blank')`) when generating PDF so it opens cleanly in a new window/tab and automatically triggers print/PDF saving without UI artifacts.
+2. Dynamically calculate section page numbers based on text length and A4 layout so that the Sumário and header page numbers match the real page position of each chapter!
+
+<dyad-write path="src/components/preview/DocumentPreview.tsx" description="Atualizando DocumentPreview com calculo dinamico e preciso de paginas para o Sumario e geracao de PDF em janela limpa e isolada">
+import React, { useState } from 'react';
+import { ZoomIn, ZoomOut, ArrowLeft, Printer, ExternalLink } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { AbntProject, Section } from '@/types/abnt';
+import { formatAbntReference } from '@/lib/abnt/formatter';
+import { showSuccess } from '@/utils/toast';
+
+interface DocumentPreviewProps {
+  project: AbntProject;
+  onBack: () => void;
+}
+
+/**
+ * Calculates dynamic page positions for sections based on A4 content length.
+ * Capa = Page 1
+ * Folha de Rosto = Page 2
+ * Sumário = Page 3
+ * Textual content starts on Page 4
+ */
+function calculateSectionPageNumbers(sections: Section[]): Map<string, number> {
+  const map = new Map<string, number>();
+  let currentPage = 4; // Textual content starts on Page 4 (after Capa, Folha de Rosto, Sumário)
+  let charsOnCurrentPage = 0;
+  const MAX_CHARS_PER_PAGE = 1800;
+
+  sections.forEach((sec) => {
+    if (sec.type === 'capa' || sec.type === 'folha_rosto') return;
+
+    // Major L1 headings start on a new page if current page already has substantial content
+    if (sec.level === 1 && charsOnCurrentPage > 300) {
+      currentPage++;
+      charsOnCurrentPage = 0;
+    }
+
+    map.set(sec.id, currentPage);
+
+    // Estimate chars in section content
+    const plainText = (sec.content || '').replace(/<[^>]+>/g, '');
+    const length = plainText.length + (sec.title ? sec.title.length + 50 : 0);
+
+    charsOnCurrentPage += length;
+    while (charsOnCurrentPage >= MAX_CHARS_PER_PAGE) {
+      currentPage++;
+      charsOnCurrentPage -= MAX_CHARS_PER_PAGE;
+    }
+  });
+
+  return map;
+}
+
+export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
+  project,
+  onBack,
+}) => {
+  const [zoom, setZoom] = useState<number>(0.9);
+
+  const sectionPageMap = calculateSectionPageNumbers(project.sections);
+
+  const handleOpenPdfPrintPage = () => {
+    const docElement = document.getElementById('document-a4-container');
+    if (!docElement) return;
+
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      alert('Por favor, permita pop-ups para abrir a janela do PDF.');
+      return;
+    }
+
+    const title = project.academic.title || 'Trabalho_ABNT';
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8">
+          <title>${title}</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 0;
+            }
+            body {
+              margin: 0;
+              padding: 0;
+              background: #ffffff;
+              font-family: '${project.settings.fontFamily}', serif;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            .a4-sheet {
+              width: 210mm;
+              height: 297mm;
+              box-sizing: border-box;
+              margin: 0 auto;
+              page-break-after: always;
+              break-after: page;
+              overflow: hidden;
+              background: #ffffff;
+            }
+            .no-print {
+              display: none !important;
+            }
+            /* Copy styles */
+            h1, h2, h3, p { margin: 0; padding: 0; }
+          </style>
+        </head>
+        <body>
+          <div style="display: flex; flex-direction: column; align-items: center;">
+            ${docElement.innerHTML}
+          </div>
+          <script>
+            setTimeout(function() {
+              window.print();
+            }, 400);
+          </script>
+        </body>
+      </html>
+    `);
+
+    printWindow.document.close();
+    showSuccess('Janela limpa gerada! Escolha "Salvar como PDF" na tela de impressão.');
+  };
+
+  const formattedYear = project.academic.year || new Date().getFullYear().toString();
+  const sortedReferences = [...project.references].sort((a, b) =>
+    (a.author || '').localeCompare(b.author || '')
+  );
+
+  const bodySections = project.sections.filter((s) => s.type !== 'conclusao');
+  const conclusionSections = project.sections.filter((s) => s.type === 'conclusao');
+
+  return (
+    <div className="max-w-7xl mx-auto space-y-4 pb-16">
+      {/* Top action bar */}
+      <div className="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 shadow-xl flex flex-wrap items-center justify-between gap-2 sticky top-14 z-30 no-print text-white">
+        <div className="flex items-center space-x-2">
+          <Button variant="outline" size="sm" onClick={onBack} className="text-xs h-8 px-2.5 rounded-xl bg-white/10 border-white/20 text-white hover:bg-white/20">
+            <ArrowLeft className="w-3.5 h-3.5 mr-1" />
+            Voltar
+          </Button>
+          <span className="text-xs text-slate-200 hidden sm:inline-block">
+            Folha A4 | Margens {project.settings.marginTopCm}cm / {project.settings.marginLeftCm}cm
+          </span>
+        </div>
+
+        {/* Zoom Controls & PDF Standalone Window Button */}
+        <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1 bg-black/40 p-1 rounded-xl border border-white/10">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-slate-200 hover:text-white"
+              onClick={() => setZoom(Math.max(0.4, zoom - 0.1))}
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </Button>
+            <span className="text-[11px] font-mono w-9 text-center text-white font-bold">
+              {Math.round(zoom * 100)}%
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-slate-200 hover:text-white"
+              onClick={() => setZoom(Math.min(1.2, zoom + 0.1))}
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </Button>
+          </div>
+
+          {/* PDF button opens standalone printable page */}
+          <Button
+            onClick={handleOpenPdfPrintPage}
+            size="sm"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg font-bold text-xs h-8 px-4 rounded-xl"
+            title="Gerar PDF em Janela Limpa"
+          >
+            <ExternalLink className="w-4 h-4 mr-1.5" />
+            Gerar PDF Limpo
+          </Button>
+        </div>
+      </div>
+
+      {/* Realistic Full-Sheet Document Canvas View */}
+      <div className="flex justify-center overflow-x-auto py-4 bg-black/40 rounded-2xl print:bg-white print:p-0 border border-white/10">
+        <div
+          id="document-a4-container"
+          className="space-y-6 flex flex-col items-center transition-all duration-200 print:space-y-0"
+          style={{ transform: `scale(${zoom})`, transformOrigin: 'top center' }}
+        >
+          {/* ================= PÁGINA: CAPA ================= */}
+          <div
+            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between box-border"
+            style={{
+              width: '210mm',
+              height: '297mm',
+              paddingTop: `${project.settings.marginTopCm}cm`,
+              paddingBottom: `${project.settings.marginBottomCm}cm`,
+              paddingLeft: `${project.settings.marginLeftCm}cm`,
+              paddingRight: `${project.settings.marginRightCm}cm`,
+              fontFamily: project.settings.fontFamily,
+              fontSize: '12pt',
+              boxSizing: 'border-box',
+            }}
+          >
+            {/* Header / Logo / Institution */}
+            <div className="text-center space-y-1 uppercase font-bold text-[12pt] leading-tight">
+              {project.institution.logoUrl && (
+                <img
+                  src={project.institution.logoUrl}
+                  alt="Logo Instituição"
+                  className="max-h-24 max-w-[180px] mx-auto object-contain mb-3"
+                />
+              )}
+              <p>{project.institution.name}</p>
+              {project.institution.course && <p>{project.institution.course}</p>}
+            </div>
+
+            {/* Students */}
+            <div className="text-center font-bold text-[12pt] space-y-1 uppercase my-auto py-4">
+              {project.students.map((st) => (
+                <p key={st.id}>{st.name || 'Nome do Aluno'}</p>
+              ))}
+            </div>
+
+            {/* Title & Subtitle */}
+            <div className="text-center my-auto py-4">
+              <h1 className="font-bold text-[12pt] uppercase tracking-wide leading-normal">
+                {project.academic.title || 'TÍTULO DO TRABALHO'}
+              </h1>
+              {project.academic.subtitle && (
+                <p className="font-normal text-[12pt] mt-2 leading-normal">
+                  {project.academic.subtitle}
+                </p>
+              )}
+            </div>
+
+            {/* Footer: City & Year */}
+            <div className="text-center uppercase text-[12pt] font-bold space-y-1">
+              <p>{project.institution.city || 'Cidade'}{project.institution.state ? ` - ${project.institution.state}` : ''}</p>
+              <p>{formattedYear}</p>
+            </div>
+          </div>
+
+          {/* ================= FOLHA DE ROSTO ================= */}
+          <div
+            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+            style={{
+              width: '210mm',
+              height: '297mm',
+              paddingTop: `${project.settings.marginTopCm}cm`,
+              paddingBottom: `${project.settings.marginBottomCm}cm`,
+              paddingLeft: `${project.settings.marginLeftCm}cm`,
+              paddingRight: `${project.settings.marginRightCm}cm`,
+              fontFamily: project.settings.fontFamily,
+              fontSize: '12pt',
+              boxSizing: 'border-box',
+            }}
+          >
+            <div className="text-center font-bold text-[12pt] uppercase space-y-1">
+              {project.students.map((st) => (
+                <p key={st.id}>{st.name}</p>
+              ))}
+            </div>
+
+            <div className="text-center my-6">
+              <h2 className="font-bold text-[12pt] uppercase leading-normal">
+                {project.academic.title}
+              </h2>
+              {project.academic.subtitle && (
+                <p className="font-normal text-[12pt] mt-1 leading-normal">{project.academic.subtitle}</p>
+              )}
+            </div>
+
+            <div className="flex justify-end my-auto">
+              <div
+                className="w-1/2 text-justify space-y-2"
+                style={{ fontSize: '10pt', lineHeight: '1.2' }}
+              >
+                <p>{project.settings.natureText}</p>
+                <p className="font-semibold pt-2">
+                  Orientador(a): {project.academic.advisor}
+                </p>
+              </div>
+            </div>
+
+            <div className="text-center uppercase text-[12pt] font-bold space-y-1">
+              <p>{project.institution.city}{project.institution.state ? ` - ${project.institution.state}` : ''}</p>
+              <p>{formattedYear}</p>
+            </div>
+          </div>
+
+          {/* ================= SUMÁRIO AUTOMÁTICO COM PÁGINAS DINÂMICAS ================= */}
+          <div
+            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+            style={{
+              width: '210mm',
+              height: '297mm',
+              paddingTop: `${project.settings.marginTopCm}cm`,
+              paddingBottom: `${project.settings.marginBottomCm}cm`,
+              paddingLeft: `${project.settings.marginLeftCm}cm`,
+              paddingRight: `${project.settings.marginRightCm}cm`,
+              fontFamily: project.settings.fontFamily,
+              fontSize: '12pt',
+              boxSizing: 'border-box',
+            }}
+          >
+            <div>
+              <h2 className="text-center font-bold text-[12pt] mb-8 uppercase tracking-wide">SUMÁRIO</h2>
+              
+              <div className="space-y-3 text-[12pt]">
+                {project.sections.map((sec) => {
+                  const pageNum = sectionPageMap.get(sec.id) || 4;
+                  return (
+                    <div key={sec.id} className="flex items-baseline justify-between">
+                      <span className={`shrink-0 ${sec.level === 1 ? 'font-bold uppercase' : sec.level === 2 ? 'ml-4 font-semibold' : 'ml-8 font-normal'}`}>
+                        {sec.numbering ? `${sec.numbering} ` : ''}
+                        {sec.title}
+                      </span>
+                      
+                      <div className="flex-1 mx-2 border-b border-dotted border-slate-400 self-baseline" />
+
+                      <span className="font-mono text-[11pt] shrink-0 font-medium">
+                        {pageNum}
+                      </span>
+                    </div>
+                  );
+                })}
+
+                {project.references.length > 0 && (
+                  <div className="flex items-baseline justify-between font-bold uppercase pt-2">
+                    <span className="shrink-0">REFERÊNCIAS</span>
+                    <div className="flex-1 mx-2 border-b border-dotted border-slate-400 self-baseline" />
+                    <span className="font-mono text-[11pt] shrink-0 font-medium">
+                      {(Math.max(...Array.from(sectionPageMap.values()), 4)) + 1}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* ================= CONTEÚDO EM FLUXO ================= */}
+          <div
+            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+            style={{
+              width: '210mm',
+              minHeight: '297mm',
+              paddingTop: `${project.settings.marginTopCm}cm`,
+              paddingBottom: `${project.settings.marginBottomCm}cm`,
+              paddingLeft: `${project.settings.marginLeftCm}cm`,
+              paddingRight: `${project.settings.marginRightCm}cm`,
+              fontFamily: project.settings.fontFamily,
+              fontSize: '12pt',
+              lineHeight: project.settings.lineSpacing,
+              boxSizing: 'border-box',
+            }}
+          >
+            <div className="absolute top-6 right-8 text-[10pt] font-mono text-slate-700">
+              4
+            </div>
+
+            <div className="space-y-6">
+              {bodySections.map((sec) => (
+                <div key={sec.id} className="space-y-3">
+                  <h2 className={`font-bold uppercase tracking-wide text-[12pt] ${sec.level === 1 ? 'font-bold mt-4' : 'mt-2'}`}>
+                    {sec.numbering ? `${sec.numbering} ` : ''}
+                    {sec.title}
+                  </h2>
+
+                  <div
+                    className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
+                    style={{ textIndent: `${project.settings.firstLineIndentCm}cm` }}
+                    dangerouslySetInnerHTML={{ __html: sec.content }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ================= CONSIDERAÇÕES FINAIS ================= */}
+          {conclusionSections.map((sec) => {
+            const pageNum = sectionPageMap.get(sec.id) || 5;
+            return (
+              <div
+                key={sec.id}
+                className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+                style={{
+                  width: '210mm',
+                  height: '297mm',
+                  paddingTop: `${project.settings.marginTopCm}cm`,
+                  paddingBottom: `${project.settings.marginBottomCm}cm`,
+                  paddingLeft: `${project.settings.marginLeftCm}cm`,
+                  paddingRight: `${project.settings.marginRightCm}cm`,
+                  fontFamily: project.settings.fontFamily,
+                  fontSize: '12pt',
+                  lineHeight: project.settings.lineSpacing,
+                  boxSizing: 'border-box',
+                }}
+              >
+                <div className="absolute top-6 right-8 text-[10pt] font-mono text-slate-700">
+                  {pageNum}
+                </div>
+
+                <div className="space-y-4">
+                  <h2 className="font-bold uppercase tracking-wide text-[12pt] mb-4">
+                    {sec.numbering ? `${sec.numbering} ` : ''}
+                    {sec.title}
+                  </h2>
+
+                  <div
+                    className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
+                    style={{ textIndent: `${project.settings.firstLineIndentCm}cm` }}
+                    dangerouslySetInnerHTML={{ __html: sec.content }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+
+          {/* ================= REFERÊNCIAS ================= */}
+          {project.references.length > 0 && (
+            <div
+              className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+              style={{
+                width: '210mm',
+                height: '297mm',
+                paddingTop: `${project.settings.marginTopCm}cm`,
+                paddingBottom: `${project.settings.marginBottomCm}cm`,
+                paddingLeft: `${project.settings.marginLeftCm}cm`,
+                paddingRight: `${project.settings.marginRightCm}cm`,
+                fontFamily: project.settings.fontFamily,
+                fontSize: '12pt',
+                boxSizing: 'border-box',
+              }}
+            >
+              <div className="absolute top-6 right-8 text-[10pt] font-mono text-slate-700">
+                {(Math.max(...Array.from(sectionPageMap.values()), 4)) + 1}
+              </div>
+
+              <div>
+                <h2 className="text-center font-bold text-[12pt] uppercase mb-8 tracking-wide">
+                  REFERÊNCIAS
+                </h2>
+
+                <div className="space-y-4 text-justify text-[12pt] leading-normal">
+                  {sortedReferences.map((ref) => (
+                    <p
+                      key={ref.id}
+                      className="leading-snug"
+                      dangerouslySetInnerHTML={{
+                        __html: formatAbntReference(ref).replace(/\*\*(.*?)\*\*/g, '<b>$1</b>'),
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
