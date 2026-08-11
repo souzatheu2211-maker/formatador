@@ -7,7 +7,8 @@ import {
   Bold,
   Type,
   Maximize2,
-  Minimize2
+  Check,
+  X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
@@ -73,10 +74,14 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   );
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const popupTextareaRef = useRef<HTMLTextAreaElement>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const [fontSizeClass, setFontSizeClass] = useState<'text-xs sm:text-sm' | 'text-sm sm:text-base' | 'text-xs'>('text-xs sm:text-sm');
-  const [isExpanded, setIsExpanded] = useState(false);
+
+  // Pop-Up de Escrita Expandida State
+  const [isExpandedModalOpen, setIsExpandedModalOpen] = useState(false);
+  const [popupText, setPopupText] = useState('');
 
   const currentSection =
     project.sections.find((s) => s.id === selectedSectionId) || project.sections[0];
@@ -126,6 +131,20 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     syncToParent(localText);
   };
 
+  // Handler para abrir o Pop Up de escrita livre
+  const handleOpenExpandedModal = () => {
+    setPopupText(localText);
+    setIsExpandedModalOpen(true);
+  };
+
+  // Salvar alterações feitas no Pop Up de volta ao editor
+  const handleSaveFromPopup = () => {
+    setLocalText(popupText);
+    syncToParent(popupText);
+    setIsExpandedModalOpen(false);
+    showSuccess('Texto do capítulo atualizado!');
+  };
+
   // Modals state
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const [quoteText, setQuoteText] = useState('');
@@ -144,7 +163,22 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   const [tableRows, setTableRows] = useState(3);
   const [tableCols, setTableCols] = useState(3);
 
-  const insertTextAtCursor = (textToInsert: string) => {
+  const insertTextAtCursor = (textToInsert: string, targetTextarea: 'main' | 'popup' = 'main') => {
+    if (targetTextarea === 'popup') {
+      const textarea = popupTextareaRef.current;
+      const start = textarea?.selectionStart ?? popupText.length;
+      const end = textarea?.selectionEnd ?? popupText.length;
+      const newText = popupText.substring(0, start) + textToInsert + popupText.substring(end);
+      setPopupText(newText);
+      setTimeout(() => {
+        if (textarea) {
+          textarea.focus();
+          textarea.setSelectionRange(start + textToInsert.length, start + textToInsert.length);
+        }
+      }, 50);
+      return;
+    }
+
     const textarea = textareaRef.current;
     const start = textarea?.selectionStart ?? localText.length;
     const end = textarea?.selectionEnd ?? localText.length;
@@ -161,19 +195,20 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     }, 50);
   };
 
-  const handleApplyBold = () => {
-    const textarea = textareaRef.current;
+  const handleApplyBold = (target: 'main' | 'popup' = 'main') => {
+    const textarea = target === 'popup' ? popupTextareaRef.current : textareaRef.current;
     if (!textarea) return;
 
     const start = textarea.selectionStart || 0;
     const end = textarea.selectionEnd || 0;
-    const selectedText = localText.substring(start, end);
+    const currentVal = target === 'popup' ? popupText : localText;
+    const selectedText = currentVal.substring(start, end);
 
     if (selectedText) {
       const bolded = `<b>${selectedText}</b>`;
-      insertTextAtCursor(bolded);
+      insertTextAtCursor(bolded, target);
     } else {
-      insertTextAtCursor('<b>texto em negrito</b>');
+      insertTextAtCursor('<b>texto em negrito</b>', target);
     }
   };
 
@@ -188,7 +223,12 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
       : '';
 
     const quoteBlock = `\n\n[CITAÇÃO LONGA: "${quoteText.trim()}"${citationRef}]\n\n`;
-    insertTextAtCursor(quoteBlock);
+    
+    if (isExpandedModalOpen) {
+      insertTextAtCursor(quoteBlock, 'popup');
+    } else {
+      insertTextAtCursor(quoteBlock, 'main');
+    }
 
     setIsQuoteModalOpen(false);
     setQuoteText('');
@@ -220,7 +260,12 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     const figNum = Math.floor(Math.random() * 10) + 1;
     const imgHtml = `\n\n<div class="my-6 text-center space-y-2 bg-slate-50 p-4 rounded border border-slate-200"><p class="text-xs font-bold text-slate-700">Figura ${figNum} – ${imgCaption || 'Título da imagem'}</p><img src="${imgUrl}" alt="${imgCaption}" class="max-h-80 mx-auto object-contain rounded my-2" /><p class="text-xs text-slate-500 italic">Fonte: ${imgSource || 'Elaborado pelo autor'}.</p></div>\n\n`;
 
-    insertTextAtCursor(imgHtml);
+    if (isExpandedModalOpen) {
+      insertTextAtCursor(imgHtml, 'popup');
+    } else {
+      insertTextAtCursor(imgHtml, 'main');
+    }
+
     setIsImgModalOpen(false);
     setImgUrl('');
     setImgCaption('');
@@ -240,7 +285,12 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
 
     const tableHtml = `\n\n<div class="my-6 text-center space-y-2"><p class="text-xs font-bold text-slate-700 text-left">Tabela ${tabNum} – ${tableTitle || 'Distribuição dos dados'}</p><table class="w-full border-collapse border border-slate-300 my-2 text-left"><tbody>${tableRowsHtml}</tbody></table><p class="text-xs text-slate-500 italic text-left">Fonte: ${tableSource || 'Elaborado pelo autor'}.</p></div>\n\n`;
 
-    insertTextAtCursor(tableHtml);
+    if (isExpandedModalOpen) {
+      insertTextAtCursor(tableHtml, 'popup');
+    } else {
+      insertTextAtCursor(tableHtml, 'main');
+    }
+
     setIsTableModalOpen(false);
     setTableTitle('');
     showSuccess('Tabela inserida!');
@@ -254,6 +304,9 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     );
   }
 
+  const wordCount = popupText.trim() ? popupText.trim().split(/\s+/).length : 0;
+  const charCount = popupText.length;
+
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-12 text-white">
       {/* Header */}
@@ -263,7 +316,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
           3. Redação e Conteúdo dos Capítulos
         </h2>
         <p className="text-xs sm:text-sm text-slate-200 mt-1">
-          Escreva livremente o texto do seu trabalho. Use o botão de Citação Longa para recuos automáticos de 4cm ou a tela cheia para digitar confortavelmente.
+          Escreva livremente o texto do seu trabalho. Use o botão de Pop-Up de Escrita Expandida para visualizar e digitar grandes blocos com conforto.
         </p>
       </div>
 
@@ -301,15 +354,9 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
         </div>
 
         {/* Right Panel: Section Content Editor */}
-        <div
-          className={`lg:col-span-3 bg-[#0b1528] rounded-2xl border border-white/20 shadow-2xl flex flex-col transition-all duration-200 ${
-            isExpanded
-              ? 'fixed inset-2 sm:inset-6 z-50 rounded-3xl backdrop-blur-2xl bg-[#091326]'
-              : 'min-h-[480px]'
-          }`}
-        >
+        <div className="lg:col-span-3 bg-[#0b1528]/80 backdrop-blur-sm rounded-2xl border border-white/15 shadow-xl flex flex-col min-h-[480px]">
           
-          <div className="p-3.5 sm:p-4 border-b border-white/15 flex items-center justify-between bg-black/30 rounded-t-2xl">
+          <div className="p-3.5 sm:p-4 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <span className="font-mono text-xs font-bold text-cyan-400">
                 {currentSection.numbering || 'Seção'}
@@ -319,38 +366,25 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               </h3>
             </div>
 
-            <div className="flex items-center space-x-2">
-              <span className="text-[11px] text-cyan-300 hidden sm:inline-block font-semibold">Formatação ABNT</span>
-              
-              {/* Expand / Fullscreen Button */}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsExpanded(!isExpanded)}
-                className="text-xs bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-400/40 h-8 px-2.5 rounded-xl font-bold"
-                title={isExpanded ? 'Reduzir tamanho' : 'Expandir caixa de texto em tela cheia'}
-              >
-                {isExpanded ? (
-                  <>
-                    <Minimize2 className="w-3.5 h-3.5 mr-1" />
-                    <span className="hidden sm:inline">Reduzir</span>
-                  </>
-                ) : (
-                  <>
-                    <Maximize2 className="w-3.5 h-3.5 mr-1" />
-                    <span>Expandir</span>
-                  </>
-                )}
-              </Button>
-            </div>
+            {/* BOTÃO DE ABRIR O POP-UP DE ESCRITA EXPANDIDA */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleOpenExpandedModal}
+              className="text-xs bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-400/40 h-8 px-3 rounded-xl font-bold flex items-center gap-1.5 shadow-md"
+              title="Abrir Pop-Up de escrita expandida em tela cheia"
+            >
+              <Maximize2 className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Expandir (Pop-Up)</span>
+            </Button>
           </div>
 
           {/* Editor Formatting Toolbar */}
-          <div className="p-2.5 bg-black/50 border-b border-white/10 flex flex-wrap items-center gap-2">
+          <div className="p-2.5 bg-black/40 border-b border-white/10 flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"
-              onClick={handleApplyBold}
+              onClick={() => handleApplyBold('main')}
               className="text-xs bg-white/10 text-white border-white/20 hover:bg-white/20 font-bold"
             >
               <Bold className="w-3.5 h-3.5 mr-1" />
@@ -406,12 +440,10 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
           </div>
 
           {/* Text Area Livre */}
-          <div className="p-3 sm:p-4 flex-1 flex flex-col">
+          <div className="p-4 flex-1 flex flex-col">
             <textarea
               ref={textareaRef}
-              className={`w-full flex-1 p-4 font-serif ${fontSizeClass} bg-slate-950/90 border border-white/20 text-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400 shadow-inner ${
-                isExpanded ? 'min-h-[70vh]' : 'min-h-[360px]'
-              }`}
+              className={`w-full flex-1 min-h-[340px] p-4 font-serif ${fontSizeClass} bg-slate-950/80 border border-white/20 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400 shadow-inner`}
               value={localText}
               onChange={handleTextareaChange}
               onBlur={handleTextareaBlur}
@@ -438,6 +470,114 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
           Referências →
         </Button>
       </div>
+
+      {/* POP-UP DE ESCRITA EXPANDIDA / TELA CHEIA */}
+      <Dialog open={isExpandedModalOpen} onOpenChange={setIsExpandedModalOpen}>
+        <DialogContent className="max-w-5xl w-[95vw] h-[90vh] bg-[#071122] border-white/20 text-white rounded-3xl shadow-2xl flex flex-col p-4 sm:p-6 overflow-hidden">
+          
+          <DialogHeader className="border-b border-white/15 pb-3 shrink-0">
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle className="flex items-center gap-2 text-cyan-300 font-bold text-base sm:text-lg">
+                  <Maximize2 className="w-5 h-5 text-cyan-400" />
+                  Editor em Pop-Up: {currentSection.numbering ? `${currentSection.numbering} ` : ''}{currentSection.title}
+                </DialogTitle>
+                <DialogDescription className="text-xs text-slate-300">
+                  Escreva e cole seus textos livremente neste espaço amplo.
+                </DialogDescription>
+              </div>
+
+              <div className="text-right text-[11px] text-cyan-300 font-mono hidden sm:block">
+                <span>{wordCount} palavras</span> • <span>{charCount} caracteres</span>
+              </div>
+            </div>
+          </DialogHeader>
+
+          {/* Pop-Up Toolbar */}
+          <div className="py-2.5 border-b border-white/10 flex flex-wrap items-center gap-2 shrink-0 bg-black/40 px-2 rounded-xl my-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleApplyBold('popup')}
+              className="text-xs bg-white/10 text-white border-white/20 hover:bg-white/20 font-bold h-8"
+            >
+              <Bold className="w-3.5 h-3.5 mr-1" />
+              Negrito
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsQuoteModalOpen(true)}
+              className="text-xs bg-cyan-500/20 text-cyan-300 border-cyan-400/40 hover:bg-cyan-500/30 font-bold h-8"
+            >
+              <Quote className="w-3.5 h-3.5 mr-1 text-cyan-400" />
+              + Citação Longa (4cm)
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsImgModalOpen(true)}
+              className="text-xs bg-white/10 text-white border-white/20 hover:bg-white/20 h-8"
+            >
+              <ImageIcon className="w-3.5 h-3.5 mr-1" />
+              + Figura
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsTableModalOpen(true)}
+              className="text-xs bg-white/10 text-white border-white/20 hover:bg-white/20 h-8"
+            >
+              <TableIcon className="w-3.5 h-3.5 mr-1" />
+              + Tabela
+            </Button>
+          </div>
+
+          {/* Area de Texto Ampla do Pop-Up */}
+          <div className="flex-1 flex flex-col min-h-0 py-2">
+            <textarea
+              ref={popupTextareaRef}
+              value={popupText}
+              onChange={(e) => setPopupText(e.target.value)}
+              placeholder="Digite ou cole aqui todo o texto do capítulo livremente..."
+              className="w-full flex-1 h-full p-4 font-serif text-sm sm:text-base bg-slate-950/90 border border-white/20 text-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400 shadow-inner resize-none overflow-y-auto"
+              autoFocus
+            />
+          </div>
+
+          {/* Footer do Pop-Up */}
+          <DialogFooter className="border-t border-white/15 pt-3 shrink-0 flex flex-row items-center justify-between gap-2">
+            <div className="text-[11px] text-slate-300 font-mono sm:hidden">
+              {wordCount} palavras
+            </div>
+
+            <div className="flex items-center space-x-2 ml-auto">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsExpandedModalOpen(false)}
+                className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 rounded-xl h-9"
+              >
+                <X className="w-3.5 h-3.5 mr-1" />
+                Cancelar
+              </Button>
+
+              <Button
+                onClick={handleSaveFromPopup}
+                size="sm"
+                className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl h-9 px-4 shadow-lg shadow-cyan-500/20"
+              >
+                <Check className="w-4 h-4 mr-1.5" />
+                Salvar no Capítulo
+              </Button>
+            </div>
+          </DialogFooter>
+
+        </DialogContent>
+      </Dialog>
 
       {/* MODAL 1: CITAÇÃO LONGA (4cm) */}
       <Dialog open={isQuoteModalOpen} onOpenChange={setIsQuoteModalOpen}>
