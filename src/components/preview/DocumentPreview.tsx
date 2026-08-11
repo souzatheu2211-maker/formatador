@@ -1,49 +1,13 @@
 import React, { useState } from 'react';
 import { ZoomIn, ZoomOut, ArrowLeft, FileDown, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { AbntProject, Section } from '@/types/abnt';
+import { AbntProject } from '@/types/abnt';
 import { formatAbntReference } from '@/lib/abnt/formatter';
 import { exportDocumentToPdf } from '@/lib/export/pdfExporter';
 
 interface DocumentPreviewProps {
   project: AbntProject;
   onBack: () => void;
-}
-
-/**
- * Calcula a página inicial real de cada seção e das referências.
- * Página 1: Capa
- * Página 2: Folha de Rosto
- * Página 3: Sumário
- * Página 4+: Seções Textuais (Introdução em diante)
- * Conforme a ABNT NBR 14724, seções primárias (Nível 1) iniciam em nova página.
- */
-function calculateDocumentPages(sections: Section[], hasReferences: boolean) {
-  let currentPage = 4; // Começa na página 4 (1 = Capa, 2 = Folha de Rosto, 3 = Sumário)
-  
-  const sectionPages: Record<string, number> = {};
-
-  sections.forEach((sec, idx) => {
-    // Seções de Nível 1 (exceto a primeiríssima se já estiver no topo da p.4) abrem nova folha
-    if (sec.level === 1 && idx > 0) {
-      currentPage++;
-    }
-
-    sectionPages[sec.id] = currentPage;
-
-    // Estima estouro de página caso o texto seja longo (~1400 caracteres por folha A4 com espaçamento 1.5)
-    const rawContent = sec.content ? sec.content.replace(/<[^>]+>/g, '') : '';
-    const extraPages = Math.floor(rawContent.length / 1400);
-    currentPage += extraPages;
-  });
-
-  let referencesPage = 0;
-  if (hasReferences) {
-    currentPage++;
-    referencesPage = currentPage;
-  }
-
-  return { sectionPages, referencesPage, totalPages: currentPage };
 }
 
 export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
@@ -65,36 +29,12 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     (a.author || '').localeCompare(b.author || '')
   );
 
-  // Mapeamento dinâmico de páginas
-  const { sectionPages, referencesPage } = calculateDocumentPages(
-    project.sections,
-    project.references.length > 0
-  );
-
-  // Agrupa seções por Seção Primária (Nível 1) para gerar folhas A4 separadas
-  const level1Groups: Array<{ primary: Section; children: Section[]; pageNum: number }> = [];
-  let currentGroup: { primary: Section; children: Section[]; pageNum: number } | null = null;
-
-  project.sections.forEach((sec) => {
-    if (sec.level === 1) {
-      currentGroup = {
-        primary: sec,
-        children: [sec],
-        pageNum: sectionPages[sec.id] || 4,
-      };
-      level1Groups.push(currentGroup);
-    } else if (currentGroup) {
-      currentGroup.children.push(sec);
-    } else {
-      // Caso a primeira seção não seja Nível 1
-      currentGroup = {
-        primary: sec,
-        children: [sec],
-        pageNum: sectionPages[sec.id] || 4,
-      };
-      level1Groups.push(currentGroup);
-    }
-  });
+  // Separação de Seções:
+  // 1. Tópicos do Corpo (Introdução, Objetivos, Metodologia, Desenvolvimento, Subtópicos) -> FLUXO CONTÍNUO
+  // 2. Considerações Finais / Conclusão -> FOLHA PRÓPRIA
+  // 3. Referências -> FOLHA PRÓPRIA
+  const bodySections = project.sections.filter((s) => s.type !== 'conclusao' && s.type !== 'referencias');
+  const conclusionSections = project.sections.filter((s) => s.type === 'conclusao');
 
   return (
     <div className="max-w-7xl mx-auto space-y-4 pb-16">
@@ -139,13 +79,13 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </Button>
           </div>
 
-          {/* PDF Button */}
+          {/* PDF Vetorial Button */}
           <Button
             onClick={handleOpenPdfPage}
             disabled={isGeneratingPdf}
             size="sm"
             className="bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg font-bold text-xs h-8 px-4 rounded-xl transition-all"
-            title="Gerar PDF em Nova Aba"
+            title="Gerar PDF Vetorial Selecionável"
           >
             {isGeneratingPdf ? (
               <>
@@ -155,7 +95,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             ) : (
               <>
                 <FileDown className="w-4 h-4 mr-1.5" />
-                Abrir PDF
+                Gerar PDF Vetorial
               </>
             )}
           </Button>
@@ -171,10 +111,10 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
         >
           {/* ================= PÁGINA 1: CAPA ================= */}
           <div
-            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between box-border"
+            className="a4-sheet page-break-after bg-white text-slate-900 shadow-2xl flex flex-col justify-between box-border"
             style={{
               width: '210mm',
-              height: '297mm',
+              minHeight: '297mm',
               paddingTop: `${project.settings.marginTopCm}cm`,
               paddingBottom: `${project.settings.marginBottomCm}cm`,
               paddingLeft: `${project.settings.marginLeftCm}cm`,
@@ -184,13 +124,13 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               boxSizing: 'border-box',
             }}
           >
-            {/* Header / Logo BEM MAIOR / Instituição */}
+            {/* Header / Logo Grande / Instituição */}
             <div className="text-center space-y-2 uppercase font-bold text-[12pt] leading-tight">
               {project.institution.logoUrl && (
                 <img
                   src={project.institution.logoUrl}
                   alt="Logo Instituição"
-                  className="max-h-40 max-w-[320px] sm:max-h-48 sm:max-w-[360px] mx-auto object-contain mb-4"
+                  className="max-h-44 max-w-[340px] sm:max-h-52 sm:max-w-[380px] mx-auto object-contain mb-4"
                 />
               )}
               <p className="tracking-wide text-[13pt]">{project.institution.name}</p>
@@ -225,10 +165,10 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
           {/* ================= PÁGINA 2: FOLHA DE ROSTO ================= */}
           <div
-            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+            className="a4-sheet page-break-after bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
             style={{
               width: '210mm',
-              height: '297mm',
+              minHeight: '297mm',
               paddingTop: `${project.settings.marginTopCm}cm`,
               paddingBottom: `${project.settings.marginBottomCm}cm`,
               paddingLeft: `${project.settings.marginLeftCm}cm`,
@@ -271,12 +211,12 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           </div>
 
-          {/* ================= PÁGINA 3: SUMÁRIO AUTOMÁTICO CORRIGIDO ================= */}
+          {/* ================= PÁGINA 3: SUMÁRIO AUTOMÁTICO ================= */}
           <div
-            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+            className="a4-sheet page-break-after bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
             style={{
               width: '210mm',
-              height: '297mm',
+              minHeight: '297mm',
               paddingTop: `${project.settings.marginTopCm}cm`,
               paddingBottom: `${project.settings.marginBottomCm}cm`,
               paddingLeft: `${project.settings.marginLeftCm}cm`,
@@ -290,41 +230,35 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               <h2 className="text-center font-bold text-[12pt] mb-8 uppercase tracking-wide">SUMÁRIO</h2>
               
               <div className="space-y-3.5 text-[12pt]">
-                {project.sections.map((sec) => {
-                  const itemPage = sectionPages[sec.id] || 4;
+                {project.sections.map((sec, idx) => (
+                  <div key={sec.id} className="flex items-baseline justify-between w-full font-serif">
+                    <span
+                      className={`shrink-0 max-w-[70%] leading-snug ${
+                        sec.level === 1
+                          ? 'font-bold uppercase'
+                          : sec.level === 2
+                          ? 'pl-4 font-semibold'
+                          : 'pl-8 font-normal'
+                      }`}
+                    >
+                      {sec.numbering ? `${sec.numbering} ` : ''}
+                      {sec.title}
+                    </span>
+                    
+                    {/* Pontilhado limpo sem sobreposição */}
+                    <span
+                      className="flex-1 mx-2 border-b-2 border-dotted border-slate-700 self-baseline"
+                      style={{ fontFamily: "'Courier New', Courier, monospace" }}
+                    />
 
-                  return (
-                    <div key={sec.id} className="flex items-baseline justify-between w-full font-serif">
-                      {/* Título da seção */}
-                      <span
-                        className={`shrink-0 max-w-[70%] leading-snug ${
-                          sec.level === 1
-                            ? 'font-bold uppercase'
-                            : sec.level === 2
-                            ? 'pl-4 font-semibold'
-                            : 'pl-8 font-normal'
-                        }`}
-                      >
-                        {sec.numbering ? `${sec.numbering} ` : ''}
-                        {sec.title}
-                      </span>
-                      
-                      {/* Pontilhado em Courier sem sobreposição */}
-                      <span
-                        className="flex-1 mx-2 border-b-2 border-dotted border-slate-700 self-baseline"
-                        style={{ fontFamily: "'Courier New', Courier, monospace" }}
-                      />
-
-                      {/* Numeração da página em Courier */}
-                      <span
-                        className="shrink-0 text-[11pt] font-bold pl-1 text-slate-900"
-                        style={{ fontFamily: "'Courier New', Courier, monospace" }}
-                      >
-                        {itemPage}
-                      </span>
-                    </div>
-                  );
-                })}
+                    <span
+                      className="shrink-0 text-[11pt] font-bold pl-1 text-slate-900"
+                      style={{ fontFamily: "'Courier New', Courier, monospace" }}
+                    >
+                      {idx + 4}
+                    </span>
+                  </div>
+                ))}
 
                 {/* Item Referências no Sumário */}
                 {project.references.length > 0 && (
@@ -342,7 +276,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       className="shrink-0 text-[11pt] font-bold pl-1 text-slate-900"
                       style={{ fontFamily: "'Courier New', Courier, monospace" }}
                     >
-                      {referencesPage}
+                      {project.sections.length + 4}
                     </span>
                   </div>
                 )}
@@ -350,11 +284,57 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
           </div>
 
-          {/* ================= PÁGINAS TEXTUAIS (NÍVEL 1) ================= */}
-          {level1Groups.map((group, groupIdx) => (
+          {/* ================= CORPO TEXTUAL CONTÍNUO (SEM QUEBRA DE PÁGINA ENTRE TÓPICOS) ================= */}
+          <div
+            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+            style={{
+              width: '210mm',
+              minHeight: '297mm',
+              paddingTop: `${project.settings.marginTopCm}cm`,
+              paddingBottom: `${project.settings.marginBottomCm}cm`,
+              paddingLeft: `${project.settings.marginLeftCm}cm`,
+              paddingRight: `${project.settings.marginRightCm}cm`,
+              fontFamily: project.settings.fontFamily,
+              fontSize: '12pt',
+              lineHeight: project.settings.lineSpacing,
+              boxSizing: 'border-box',
+            }}
+          >
+            {/* Numeração da folha no canto superior direito */}
             <div
-              key={group.primary.id || groupIdx}
-              className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+              className="absolute top-6 right-8 text-[11pt] font-bold text-slate-800"
+              style={{ fontFamily: "'Courier New', Courier, monospace" }}
+            >
+              4
+            </div>
+
+            <div className="space-y-6">
+              {bodySections.map((sec) => (
+                <div key={sec.id} className="space-y-3">
+                  <h2
+                    className={`font-bold uppercase tracking-wide text-[12pt] ${
+                      sec.level === 1 ? 'font-bold mt-6' : 'mt-4'
+                    }`}
+                  >
+                    {sec.numbering ? `${sec.numbering} ` : ''}
+                    {sec.title}
+                  </h2>
+
+                  <div
+                    className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
+                    style={{ textIndent: `${project.settings.firstLineIndentCm}cm` }}
+                    dangerouslySetInnerHTML={{ __html: sec.content }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ================= CONSIDERAÇÕES FINAIS / CONCLUSÃO (FOLHA PRÓPRIA) ================= */}
+          {conclusionSections.map((sec, idx) => (
+            <div
+              key={sec.id}
+              className="a4-sheet page-break-before bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
               style={{
                 width: '210mm',
                 minHeight: '297mm',
@@ -368,44 +348,35 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 boxSizing: 'border-box',
               }}
             >
-              {/* Numeração de página no canto superior direito a partir da Introdução (Pág 4) */}
               <div
                 className="absolute top-6 right-8 text-[11pt] font-bold text-slate-800"
                 style={{ fontFamily: "'Courier New', Courier, monospace" }}
               >
-                {group.pageNum}
+                {bodySections.length + 4 + idx}
               </div>
 
-              <div className="space-y-6">
-                {group.children.map((sec) => (
-                  <div key={sec.id} className="space-y-3">
-                    <h2
-                      className={`font-bold uppercase tracking-wide text-[12pt] ${
-                        sec.level === 1 ? 'font-bold mt-4' : 'mt-2'
-                      }`}
-                    >
-                      {sec.numbering ? `${sec.numbering} ` : ''}
-                      {sec.title}
-                    </h2>
+              <div className="space-y-4">
+                <h2 className="font-bold uppercase tracking-wide text-[12pt] mb-4">
+                  {sec.numbering ? `${sec.numbering} ` : ''}
+                  {sec.title}
+                </h2>
 
-                    <div
-                      className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
-                      style={{ textIndent: `${project.settings.firstLineIndentCm}cm` }}
-                      dangerouslySetInnerHTML={{ __html: sec.content }}
-                    />
-                  </div>
-                ))}
+                <div
+                  className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
+                  style={{ textIndent: `${project.settings.firstLineIndentCm}cm` }}
+                  dangerouslySetInnerHTML={{ __html: sec.content }}
+                />
               </div>
             </div>
           ))}
 
-          {/* ================= PÁGINA: REFERÊNCIAS ================= */}
+          {/* ================= REFERÊNCIAS (FOLHA PRÓPRIA) ================= */}
           {project.references.length > 0 && (
             <div
-              className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+              className="a4-sheet page-break-before bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
               style={{
                 width: '210mm',
-                height: '297mm',
+                minHeight: '297mm',
                 paddingTop: `${project.settings.marginTopCm}cm`,
                 paddingBottom: `${project.settings.marginBottomCm}cm`,
                 paddingLeft: `${project.settings.marginLeftCm}cm`,
@@ -415,12 +386,11 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 boxSizing: 'border-box',
               }}
             >
-              {/* Numeração da página das referências em Courier */}
               <div
                 className="absolute top-6 right-8 text-[11pt] font-bold text-slate-800"
                 style={{ fontFamily: "'Courier New', Courier, monospace" }}
               >
-                {referencesPage}
+                {project.sections.length + 4}
               </div>
 
               <div>
