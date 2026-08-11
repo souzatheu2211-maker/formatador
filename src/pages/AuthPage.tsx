@@ -36,7 +36,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuthSuccess, onBackToHome 
           return;
         }
 
-        const { data, error } = await supabase.auth.signUp({
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -46,10 +46,28 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onAuthSuccess, onBackToHome 
           },
         });
 
-        if (error) throw error;
+        if (signUpError) throw signUpError;
 
-        showSuccess('Conta criada com sucesso! Faça login para continuar.');
-        setIsSignUp(false);
+        // Se o Supabase já retornar sessão ativa, entra direto
+        if (signUpData.session && signUpData.user) {
+          showSuccess('Conta criada e logada com sucesso!');
+          onAuthSuccess(signUpData.user);
+          return;
+        }
+
+        // Tenta o login imediato sem exigir verificação
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (!signInError && signInData.user) {
+          showSuccess('Conta criada e logada com sucesso!');
+          onAuthSuccess(signInData.user);
+        } else {
+          showSuccess('Conta cadastrada com sucesso! Você já pode entrar.');
+          setIsSignUp(false);
+        }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
