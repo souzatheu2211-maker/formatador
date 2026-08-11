@@ -4,7 +4,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { AbntProject } from '@/types/abnt';
 import { showSuccess } from '@/utils/toast';
 
@@ -93,80 +92,80 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12">
       {/* Header text */}
-      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm">
-        <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-          <Building2 className="w-5 h-5 text-indigo-600" />
+      <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl text-white">
+        <h2 className="text-base sm:text-lg font-bold flex items-center gap-2">
+          <Building2 className="w-5 h-5 text-cyan-400" />
           1. Configuração Geral do Trabalho
         </h2>
-        <p className="text-xs text-slate-600 mt-1">
+        <p className="text-xs text-slate-200 mt-1">
           Informe a instituição, autores, natureza do trabalho e orientador.
         </p>
       </div>
 
       {/* Instituição & Logo */}
-      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <h3 className="text-sm font-semibold text-slate-800 border-b border-slate-100 pb-2">
+      <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl space-y-4 text-white">
+        <h3 className="text-sm font-bold text-cyan-300 border-b border-white/10 pb-2">
           Dados da Instituição
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label htmlFor="inst-name" className="text-xs">Nome da Instituição</Label>
+            <Label htmlFor="inst-name" className="text-xs text-slate-200 font-semibold">Nome da Instituição</Label>
             <Input
               id="inst-name"
               placeholder="Ex: FACULDADE SANTÍSSIMO SACRAMENTO"
               value={project.institution.name}
               onChange={(e) => handleInstitutionChange('name', e.target.value)}
-              className="text-xs"
+              className="text-xs bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="inst-course" className="text-xs">Nome do Curso</Label>
+            <Label htmlFor="inst-course" className="text-xs text-slate-200 font-semibold">Nome do Curso</Label>
             <Input
               id="inst-course"
               placeholder="Ex: CURSO DE BACHARELADO EM ENFERMAGEM"
               value={project.institution.course}
               onChange={(e) => handleInstitutionChange('course', e.target.value)}
-              className="text-xs"
+              className="text-xs bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="inst-city" className="text-xs">Cidade</Label>
+            <Label htmlFor="inst-city" className="text-xs text-slate-200 font-semibold">Cidade</Label>
             <Input
               id="inst-city"
               placeholder="Ex: ALAGOINHAS"
               value={project.institution.city}
               onChange={(e) => handleInstitutionChange('city', e.target.value)}
-              className="text-xs"
+              className="text-xs bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="inst-state" className="text-xs">Estado (UF)</Label>
+            <Label htmlFor="inst-state" className="text-xs text-slate-200 font-semibold">Estado (UF)</Label>
             <Input
               id="inst-state"
               placeholder="Ex: BA"
               value={project.institution.state}
               onChange={(e) => handleInstitutionChange('state', e.target.value)}
-              className="text-xs"
+              className="text-xs bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
             />
           </div>
         </div>
 
         {/* Logo Upload */}
         <div className="pt-2">
-          <Label className="block mb-2 text-xs font-semibold">Logo da Instituição (Opcional)</Label>
+          <Label className="block mb-2 text-xs font-semibold text-slate-200">Logo da Instituição (Opcional)</Label>
           {project.institution.logoUrl ? (
-            <div className="flex items-center space-x-4 p-3 border border-slate-200 rounded-lg bg-slate-50">
+            <div className="flex items-center space-x-4 p-3 border border-white/20 rounded-xl bg-black/40">
               <img
                 src={project.institution.logoUrl}
                 alt="Logo da Instituição"
-                className="h-12 w-auto object-contain bg-white p-1 rounded border border-slate-200"
+                className="h-12 w-auto object-contain bg-white p-1 rounded-lg border border-slate-300"
               />
               <div className="space-y-1">
-                <p className="text-xs text-slate-600 font-medium">Logo adicionada</p>
+                <p className="text-xs text-slate-200 font-medium">Logo adicionada</p>
                 <Button
                   variant="destructive"
                   size="sm"
@@ -179,12 +178,12 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
               </div>
             </div>
           ) : (
-            <div className="border-2 border-dashed border-slate-200 rounded-lg p-4 text-center hover:border-indigo-400 transition-colors bg-slate-50">
+            <div className="border-2 border-dashed border-white/20 rounded-xl p-4 text-center hover:border-cyan-400 transition-colors bg-black/30">
               <ImageIcon className="w-6 h-6 text-slate-400 mx-auto mb-1" />
               <label htmlFor="logo-upload" className="cursor-pointer">
-                <Button variant="outline" size="sm" className="pointer-events-none text-xs h-8 px-3 rounded-lg" asChild>
+                <Button variant="outline" size="sm" className="pointer-events-none text-xs h-8 px-3 rounded-lg bg-white/10 border-white/20 text-white hover:bg-white/20" asChild>
                   <span>
-                    <Upload className="w-3.5 h-3.5 mr-1" />
+                    <Upload className="w-3.5 h-3.5 mr-1 text-cyan-400" />
                     Enviar logo
                   </span>
                 </Button>
@@ -202,16 +201,16 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
       </div>
 
       {/* Autores / Alunos */}
-      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-          <h3 className="text-sm font-semibold text-slate-800">
+      <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl space-y-4 text-white">
+        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+          <h3 className="text-sm font-bold text-cyan-300">
             Alunos / Autores
           </h3>
           <Button
             variant="outline"
             size="sm"
             onClick={handleAddStudent}
-            className="text-xs text-indigo-600 border-indigo-200 hover:bg-indigo-50 h-7 px-2.5 rounded-lg"
+            className="text-xs bg-cyan-500/20 text-cyan-300 border-cyan-400/40 hover:bg-cyan-500/30 h-7 px-2.5 rounded-lg font-bold"
           >
             <UserPlus className="w-3.5 h-3.5 mr-1" />
             + Aluno
@@ -221,21 +220,21 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
         <div className="space-y-2">
           {project.students.map((student, idx) => (
             <div key={student.id} className="flex items-center space-x-2">
-              <span className="text-xs font-semibold text-slate-400 w-4">
+              <span className="text-xs font-bold text-cyan-400 w-4">
                 {idx + 1}.
               </span>
               <Input
                 placeholder="Nome completo do aluno"
                 value={student.name}
                 onChange={(e) => handleStudentNameChange(student.id, e.target.value)}
-                className="flex-1 text-xs h-9"
+                className="flex-1 text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
               />
               {project.students.length > 1 && (
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => handleRemoveStudent(student.id)}
-                  className="text-slate-400 hover:text-red-600 h-8 w-8"
+                  className="text-slate-400 hover:text-red-400 h-8 w-8"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </Button>
@@ -246,44 +245,44 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
       </div>
 
       {/* Dados Acadêmicos & Natureza do Trabalho */}
-      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <h3 className="text-sm font-semibold text-slate-800 border-b border-slate-100 pb-2">
+      <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl space-y-4 text-white">
+        <h3 className="text-sm font-bold text-cyan-300 border-b border-white/10 pb-2">
           Dados do Trabalho e Natureza
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="work-title" className="text-xs">Título do Trabalho</Label>
+            <Label htmlFor="work-title" className="text-xs text-slate-200 font-semibold">Título do Trabalho</Label>
             <Input
               id="work-title"
               placeholder="Ex: TÍTULO DO TRABALHO ACADÊMICO"
               value={project.academic.title}
               onChange={(e) => handleAcademicChange('title', e.target.value)}
-              className="font-medium uppercase text-xs h-9"
+              className="font-bold uppercase text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
             />
           </div>
 
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="work-subtitle" className="text-xs">Subtítulo (se houver)</Label>
+            <Label htmlFor="work-subtitle" className="text-xs text-slate-200 font-semibold">Subtítulo (se houver)</Label>
             <Input
               id="work-subtitle"
               placeholder="Ex: Subtítulo explicativo"
               value={project.academic.subtitle || ''}
               onChange={(e) => handleAcademicChange('subtitle', e.target.value)}
-              className="text-xs h-9"
+              className="text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="work-type" className="text-xs">Tipo de Trabalho</Label>
+            <Label htmlFor="work-type" className="text-xs text-slate-200 font-semibold">Tipo de Trabalho</Label>
             <Select
               value={project.academic.workType}
               onValueChange={(val) => handleAcademicChange('workType', val)}
             >
-              <SelectTrigger id="work-type" className="text-xs h-9">
+              <SelectTrigger id="work-type" className="text-xs h-9 bg-black/40 border-white/20 text-white">
                 <SelectValue placeholder="Selecione" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-slate-900 border-white/20 text-white">
                 <SelectItem value="Trabalho acadêmico">Trabalho acadêmico</SelectItem>
                 <SelectItem value="Seminário">Seminário</SelectItem>
                 <SelectItem value="Relatório">Relatório</SelectItem>
@@ -296,20 +295,20 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="work-advisor" className="text-xs">Professor / Orientador</Label>
+            <Label htmlFor="work-advisor" className="text-xs text-slate-200 font-semibold">Professor / Orientador</Label>
             <Input
               id="work-advisor"
               placeholder="Ex: Prof. Dr. Orientador"
               value={project.academic.advisor}
               onChange={(e) => handleAcademicChange('advisor', e.target.value)}
-              className="text-xs h-9"
+              className="text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
             />
           </div>
 
           {/* Nature Text for Folha de Rosto directly here */}
           <div className="space-y-1.5 sm:col-span-2 pt-2">
-            <Label htmlFor="nature-text" className="text-xs font-semibold text-slate-700 flex items-center gap-1">
-              <FileText className="w-3.5 h-3.5 text-indigo-600" />
+            <Label htmlFor="nature-text" className="text-xs font-semibold text-cyan-300 flex items-center gap-1">
+              <FileText className="w-3.5 h-3.5 text-cyan-400" />
               Texto de Natureza do Trabalho (Folha de Rosto)
             </Label>
             <textarea
@@ -318,15 +317,15 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
               value={project.settings.natureText}
               onChange={(e) => handleSettingChange('natureText', e.target.value)}
               placeholder="Ex: Trabalho acadêmico apresentado como requisito parcial para obtenção de nota na disciplina X..."
-              className="w-full p-2.5 text-xs border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              className="w-full p-2.5 text-xs bg-black/40 border border-white/20 text-white rounded-xl focus:ring-2 focus:ring-cyan-400 focus:outline-none"
             />
           </div>
         </div>
 
         {/* Data */}
-        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-          <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-            <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+        <div className="pt-2 border-t border-white/10 flex items-center justify-between">
+          <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+            <Calendar className="w-3.5 h-3.5 text-cyan-400" />
             Ano de Apresentação
           </Label>
           <div className="w-28">
@@ -335,7 +334,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
               value={project.academic.year}
               onChange={(e) => handleAcademicChange('year', e.target.value)}
               placeholder="2026"
-              className="text-xs h-8"
+              className="text-xs h-8 bg-black/40 border-white/20 text-white text-center"
             />
           </div>
         </div>
@@ -345,7 +344,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
       <div className="flex justify-end pt-2">
         <Button
           onClick={onNext}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 h-9 text-xs font-semibold rounded-lg"
+          className="bg-cyan-600 hover:bg-cyan-500 text-white px-5 h-9 text-xs font-bold rounded-xl shadow-lg shadow-cyan-500/20"
         >
           Estrutura & Sumário →
         </Button>

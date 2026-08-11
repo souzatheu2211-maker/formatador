@@ -31,20 +31,20 @@ export const AbntValidator: React.FC<AbntValidatorProps> = ({
         firstLineIndentCm: 1.25,
       },
     });
-    showSuccess('Todas as inconsistências de formatação foram corrigidas automaticamente!');
+    showSuccess('Todas as configurações de formatação foram corrigidas automaticamente!');
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-        <h3 className="text-md font-semibold text-slate-800 flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-indigo-600" />
+    <div className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 shadow-xl space-y-4 text-white">
+      <div className="flex items-center justify-between border-b border-white/10 pb-2">
+        <h3 className="text-md font-bold text-cyan-300 flex items-center gap-2">
+          <ShieldCheck className="w-5 h-5 text-cyan-400" />
           Validador Automático ABNT
         </h3>
         <Button
           size="sm"
           onClick={handleAutoFixAll}
-          className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+          className="text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl"
         >
           Corrigir Tudo Automático
         </Button>
@@ -54,20 +54,20 @@ export const AbntValidator: React.FC<AbntValidatorProps> = ({
         {issues.map((issue) => (
           <div
             key={issue.id}
-            className={`p-3 rounded-lg border flex items-start space-x-3 ${
+            className={`p-3 rounded-xl border flex items-start space-x-3 ${
               issue.severity === 'success'
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                ? 'bg-emerald-500/20 border-emerald-400/30 text-emerald-200'
                 : issue.severity === 'warning'
-                ? 'bg-amber-50 border-amber-200 text-amber-900'
-                : 'bg-red-50 border-red-200 text-red-900'
+                ? 'bg-amber-500/20 border-amber-400/30 text-amber-200'
+                : 'bg-red-500/20 border-red-400/30 text-red-200'
             }`}
           >
             {issue.severity === 'success' ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             ) : issue.severity === 'warning' ? (
-              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
             ) : (
-              <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              <XCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
             )}
 
             <div className="flex-1">

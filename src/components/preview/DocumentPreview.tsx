@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { ZoomIn, ZoomOut, ArrowLeft, FileCheck, FileDown } from 'lucide-react';
+import { ZoomIn, ZoomOut, ArrowLeft, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AbntProject } from '@/types/abnt';
 import { formatAbntReference } from '@/lib/abnt/formatter';
-import { exportDocumentToPdf } from '@/lib/export/pdfExporter';
-import { exportDocumentToWord } from '@/lib/export/wordExporter';
 
 interface DocumentPreviewProps {
   project: AbntProject;
@@ -17,12 +15,8 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 }) => {
   const [zoom, setZoom] = useState<number>(0.9);
 
-  const handleDownloadPdf = () => {
-    exportDocumentToPdf('document-a4-container', project.academic.title || 'Trabalho_ABNT');
-  };
-
-  const handleDownloadWord = () => {
-    exportDocumentToWord(project);
+  const handleOpenPdfPrintPage = () => {
+    window.print();
   };
 
   const formattedYear = project.academic.year || new Date().getFullYear().toString();
@@ -36,66 +30,56 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   return (
     <div className="max-w-7xl mx-auto space-y-4 pb-16">
       {/* Top action bar */}
-      <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2 sticky top-14 z-30 no-print">
+      <div className="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 shadow-xl flex flex-wrap items-center justify-between gap-2 sticky top-14 z-30 no-print text-white">
         <div className="flex items-center space-x-2">
-          <Button variant="outline" size="sm" onClick={onBack} className="text-xs h-8 px-2.5 rounded-lg">
+          <Button variant="outline" size="sm" onClick={onBack} className="text-xs h-8 px-2.5 rounded-xl bg-white/10 border-white/20 text-white hover:bg-white/20">
             <ArrowLeft className="w-3.5 h-3.5 mr-1" />
             Voltar
           </Button>
-          <span className="text-xs text-slate-500 hidden sm:inline-block">
+          <span className="text-xs text-slate-200 hidden sm:inline-block">
             Folha A4 | Margens {project.settings.marginTopCm}cm / {project.settings.marginLeftCm}cm
           </span>
         </div>
 
-        {/* Zoom Controls & Clean PDF/Word buttons */}
+        {/* Zoom Controls & PDF Button ONLY */}
         <div className="flex items-center space-x-2">
-          <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg">
+          <div className="flex items-center space-x-1 bg-black/40 p-1 rounded-xl border border-white/10">
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 text-slate-600"
+              className="h-6 w-6 text-slate-200 hover:text-white"
               onClick={() => setZoom(Math.max(0.4, zoom - 0.1))}
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </Button>
-            <span className="text-[11px] font-mono w-9 text-center text-slate-700">
+            <span className="text-[11px] font-mono w-9 text-center text-white font-bold">
               {Math.round(zoom * 100)}%
             </span>
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 text-slate-600"
+              className="h-6 w-6 text-slate-200 hover:text-white"
               onClick={() => setZoom(Math.min(1.2, zoom + 0.1))}
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </Button>
           </div>
 
+          {/* PDF button only */}
           <Button
-            onClick={handleDownloadWord}
-            variant="outline"
+            onClick={handleOpenPdfPrintPage}
             size="sm"
-            className="border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold text-xs h-8 px-3 rounded-lg"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg font-bold text-xs h-8 px-4 rounded-xl"
+            title="Gerar PDF"
           >
-            <FileDown className="w-3.5 h-3.5 mr-1 text-blue-600" />
-            Baixar em Word
-          </Button>
-
-          {/* Baixar em PDF button */}
-          <Button
-            onClick={handleDownloadPdf}
-            size="sm"
-            className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold text-xs h-8 px-3 rounded-lg"
-            title="Baixar trabalho em PDF"
-          >
-            <FileCheck className="w-3.5 h-3.5 mr-1" />
-            Baixar em PDF
+            <Printer className="w-4 h-4 mr-1.5" />
+            PDF
           </Button>
         </div>
       </div>
 
       {/* Realistic Full-Sheet Document Canvas View */}
-      <div className="flex justify-center overflow-x-auto py-4 bg-slate-200/90 rounded-2xl print:bg-white print:p-0">
+      <div className="flex justify-center overflow-x-auto py-4 bg-black/40 rounded-2xl print:bg-white print:p-0 border border-white/10">
         <div
           id="document-a4-container"
           className="space-y-6 flex flex-col items-center transition-all duration-200 print:space-y-0"
@@ -103,7 +87,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
         >
           {/* ================= PÁGINA: CAPA ================= */}
           <div
-            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between box-border"
+            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between box-border"
             style={{
               width: '210mm',
               height: '297mm',
@@ -157,7 +141,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
           {/* ================= FOLHA DE ROSTO ================= */}
           <div
-            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
+            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
             style={{
               width: '210mm',
               height: '297mm',
@@ -205,7 +189,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
           {/* ================= SUMÁRIO AUTOMÁTICO ================= */}
           <div
-            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
+            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
             style={{
               width: '210mm',
               height: '297mm',
@@ -252,7 +236,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
           {/* ================= CONTEÚDO EM FLUXO ================= */}
           <div
-            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
+            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
             style={{
               width: '210mm',
               minHeight: '297mm',
@@ -292,7 +276,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           {conclusionSections.map((sec, idx) => (
             <div
               key={sec.id}
-              className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
+              className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
               style={{
                 width: '210mm',
                 height: '297mm',
@@ -328,7 +312,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           {/* ================= REFERÊNCIAS ================= */}
           {project.references.length > 0 && (
             <div
-              className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative box-border"
+              className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
               style={{
                 width: '210mm',
                 height: '297mm',

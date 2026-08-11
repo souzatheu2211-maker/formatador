@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookMarked, Plus, Trash2, Edit3 } from 'lucide-react';
+import { BookMarked, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -81,7 +81,6 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
       references: [...project.references, newRef],
     });
 
-    // Reset inputs
     setAuthor('');
     setTitle('');
     setSubtitle('');
@@ -103,39 +102,39 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-12">
+    <div className="max-w-4xl mx-auto space-y-8 pb-12 text-white">
       {/* Header */}
-      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-        <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-          <BookMarked className="w-5 h-5 text-indigo-600" />
+      <div className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 shadow-xl">
+        <h2 className="text-xl font-bold flex items-center gap-2">
+          <BookMarked className="w-5 h-5 text-cyan-400" />
           4. Referências Bibliográficas (NBR 6023)
         </h2>
-        <p className="text-sm text-slate-600 mt-1">
-          Cadastre os livros, artigos e sites consultados. O ABNT Fácil formatará os títulos em **negrito** e ordenará tudo alfabeticamente no final do documento.
+        <p className="text-sm text-slate-200 mt-1">
+          Cadastre os livros, artigos e sites consultados.
         </p>
       </div>
 
       {/* Add Reference Form */}
-      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-          <h3 className="text-md font-semibold text-slate-800">
+      <div className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 shadow-xl space-y-6">
+        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+          <h3 className="text-md font-bold text-cyan-300">
             Adicionar Nova Referência
           </h3>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setIsManualMode(!isManualMode)}
-            className="text-xs text-indigo-600 hover:bg-indigo-50"
+            className="text-xs text-cyan-300 hover:bg-white/10 font-bold"
           >
-            {isManualMode ? 'Usar Formulário Guiado' : 'Inserir Referência Pronta (Manual)'}
+            {isManualMode ? 'Usar Formulário Guiado' : 'Inserir Pronta (Manual)'}
           </Button>
         </div>
 
         {isManualMode ? (
           <div className="space-y-3">
-            <Label>Digite a referência pronta em padrão ABNT</Label>
+            <Label className="text-xs text-slate-200">Digite a referência pronta em padrão ABNT</Label>
             <textarea
-              className="w-full p-3 text-sm border border-slate-200 rounded-lg"
+              className="w-full p-3 text-sm bg-black/40 border border-white/20 text-white rounded-xl focus:ring-2 focus:ring-cyan-400"
               rows={3}
               placeholder="Ex: SILVA, João. Metodologia Científica. São Paulo: Editora X, 2024."
               value={manualInput}
@@ -145,12 +144,12 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2 md:col-span-2">
-              <Label>Tipo de Documento</Label>
+              <Label className="text-xs text-slate-200">Tipo de Documento</Label>
               <Select value={type} onValueChange={(val: ReferenceType) => setType(val)}>
-                <SelectTrigger>
+                <SelectTrigger className="bg-black/40 border-white/20 text-white text-xs">
                   <SelectValue placeholder="Selecione o tipo" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-slate-900 border-white/20 text-white">
                   <SelectItem value="livro">Livro</SelectItem>
                   <SelectItem value="artigo">Artigo de Revista / Periódico</SelectItem>
                   <SelectItem value="site">Site / Página da Web</SelectItem>
@@ -160,108 +159,60 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <Label>Autor(es)</Label>
+              <Label className="text-xs text-slate-200">Autor(es)</Label>
               <Input
-                placeholder="Ex: SILVA, João Paulo da; SANTOS, Maria"
+                placeholder="Ex: SILVA, João Paulo da"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
+                className="bg-black/40 border-white/20 text-white text-xs"
               />
-              <p className="text-[11px] text-slate-400">
-                Formato recomendado: SOBRENOME, Nome do Autor
-              </p>
             </div>
 
             <div className="space-y-2">
-              <Label>Título Principal</Label>
+              <Label className="text-xs text-slate-200">Título Principal</Label>
               <Input
                 placeholder="Ex: Metodologia da Pesquisa Científica"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                className="bg-black/40 border-white/20 text-white text-xs"
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Subtítulo (se houver)</Label>
+              <Label className="text-xs text-slate-200">Subtítulo (se houver)</Label>
               <Input
                 placeholder="Ex: um guia de orientação"
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
+                className="bg-black/40 border-white/20 text-white text-xs"
               />
             </div>
 
-            {type === 'artigo' && (
-              <div className="space-y-2 md:col-span-2">
-                <Label>Nome da Revista / Periódico</Label>
-                <Input
-                  placeholder="Ex: Revista Brasileira de Educação"
-                  value={journal}
-                  onChange={(e) => setJournal(e.target.value)}
-                />
-              </div>
-            )}
-
             <div className="space-y-2">
-              <Label>Cidade de Publicação</Label>
+              <Label className="text-xs text-slate-200">Cidade de Publicação</Label>
               <Input
                 placeholder="Ex: São Paulo"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
+                className="bg-black/40 border-white/20 text-white text-xs"
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Editora</Label>
+              <Label className="text-xs text-slate-200">Ano</Label>
               <Input
-                placeholder="Ex: Editora Acadêmica"
-                value={publisher}
-                onChange={(e) => setPublisher(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label>Ano de Publicação</Label>
-              <Input
-                placeholder="Ex: 2024"
+                placeholder="Ex: 2026"
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
+                className="bg-black/40 border-white/20 text-white text-xs"
               />
             </div>
-
-            <div className="space-y-2">
-              <Label>Edição (opcional)</Label>
-              <Input
-                placeholder="Ex: 2"
-                value={edition}
-                onChange={(e) => setEdition(e.target.value)}
-              />
-            </div>
-
-            {type === 'site' && (
-              <>
-                <div className="space-y-2 md:col-span-2">
-                  <Label>URL de Acesso</Label>
-                  <Input
-                    placeholder="Ex: https://www.exemplo.com.br/artigo"
-                    value={url}
-                    onChange={(e) => setUrl(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-2 md:col-span-2">
-                  <Label>Data de Acesso</Label>
-                  <Input
-                    placeholder="Ex: 10 maio 2025"
-                    value={accessDate}
-                    onChange={(e) => setAccessDate(e.target.value)}
-                  />
-                </div>
-              </>
-            )}
           </div>
         )}
 
         <Button
           onClick={handleAddReference}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white w-full sm:w-auto"
+          className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl"
         >
           <Plus className="w-4 h-4 mr-1" />
           Adicionar Referência
@@ -269,13 +220,13 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
       </div>
 
       {/* List of Added References */}
-      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <h3 className="text-md font-semibold text-slate-800 border-b border-slate-100 pb-2">
+      <div className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 shadow-xl space-y-4">
+        <h3 className="text-md font-bold text-cyan-300 border-b border-white/10 pb-2">
           Referências Cadastradas ({project.references.length})
         </h3>
 
         {project.references.length === 0 ? (
-          <p className="text-sm text-slate-500 py-4 text-center">
+          <p className="text-sm text-slate-300 py-4 text-center">
             Nenhuma referência cadastrada ainda.
           </p>
         ) : (
@@ -283,10 +234,10 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
             {project.references.map((ref, i) => (
               <div
                 key={ref.id}
-                className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-start justify-between gap-4 text-sm font-serif"
+                className="p-3 bg-black/40 border border-white/15 rounded-xl flex items-start justify-between gap-4 text-sm font-serif"
               >
-                <div className="space-y-1">
-                  <span className="text-xs font-mono font-bold text-slate-400 mr-2">
+                <div className="space-y-1 text-slate-100">
+                  <span className="text-xs font-mono font-bold text-cyan-400 mr-2">
                     [{i + 1}]
                   </span>
                   <span
@@ -300,8 +251,7 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
                   variant="ghost"
                   size="icon"
                   onClick={() => handleRemoveReference(ref.id)}
-                  className="text-slate-400 hover:text-red-600 shrink-0"
-                  title="Remover referência"
+                  className="text-slate-400 hover:text-red-400 shrink-0"
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>
@@ -313,15 +263,15 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
 
       {/* Navigation Buttons */}
       <div className="flex justify-between pt-4">
-        <Button variant="outline" onClick={onBack}>
-          ← Voltar para Conteúdo
+        <Button variant="outline" size="sm" onClick={onBack} className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 rounded-xl">
+          ← Conteúdo
         </Button>
 
         <Button
           onClick={onNext}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white px-8"
+          className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs px-6 rounded-xl shadow-lg shadow-cyan-500/20"
         >
-          Avançar para Config. & Validador →
+          Validação & Prévia →
         </Button>
       </div>
     </div>

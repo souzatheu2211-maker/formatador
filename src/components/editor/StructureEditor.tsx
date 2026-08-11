@@ -100,29 +100,29 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-12">
+    <div className="max-w-4xl mx-auto space-y-6 pb-12 text-white">
       {/* Header explanation */}
-      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
-            <ListTree className="w-5 h-5 text-indigo-600" />
+          <h2 className="text-lg sm:text-xl font-bold flex items-center gap-2">
+            <ListTree className="w-5 h-5 text-cyan-400" />
             2. Estrutura e Sumário Automático
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Crie, reordene e organize os capítulos e tópicos do seu trabalho.
+          <p className="text-xs sm:text-sm text-slate-200 mt-1">
+            Crie, reordene e organize os tópicos e subtópicos do seu trabalho.
           </p>
         </div>
       </div>
 
       {/* Add New Section Controls */}
-      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <h3 className="text-sm font-semibold text-slate-800">Adicionar Nova Seção / Tópico</h3>
+      <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl space-y-4">
+        <h3 className="text-sm font-bold text-cyan-300">Adicionar Novo Tópico ou Subtópico</h3>
         <div className="flex flex-col sm:flex-row items-center gap-3">
           <Input
             placeholder="Título do capítulo ou seção (ex: REVISÃO DE LITERATURA)"
             value={newSectionTitle}
             onChange={(e) => setNewSectionTitle(e.target.value)}
-            className="flex-1 text-sm"
+            className="flex-1 text-xs bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleAddSection();
             }}
@@ -132,15 +132,15 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
             value={newSectionType}
             onValueChange={(val: SectionType) => setNewSectionType(val)}
           >
-            <SelectTrigger className="w-full sm:w-48 text-xs">
+            <SelectTrigger className="w-full sm:w-48 text-xs bg-black/40 border-white/20 text-white">
               <SelectValue placeholder="Tipo de seção" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-slate-900 border-white/20 text-white">
               <SelectItem value="introducao">Introdução</SelectItem>
-              <SelectItem value="secao">Seção Principal (Nível 1)</SelectItem>
-              <SelectItem value="subsecao">Subseção (Nível 2)</SelectItem>
-              <SelectItem value="subsubsecao">Subsubseção (Nível 3)</SelectItem>
-              <SelectItem value="conclusao">Conclusão</SelectItem>
+              <SelectItem value="secao">Tópico Principal (Nível 1)</SelectItem>
+              <SelectItem value="subsecao">Subtópico (Nível 2)</SelectItem>
+              <SelectItem value="subsubsecao">Sub-subtópico (Nível 3)</SelectItem>
+              <SelectItem value="conclusao">Considerações Finais</SelectItem>
               <SelectItem value="anexo">Anexo</SelectItem>
               <SelectItem value="apendice">Apêndice</SelectItem>
             </SelectContent>
@@ -148,7 +148,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
 
           <Button
             onClick={handleAddSection}
-            className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white shrink-0 text-xs"
+            className="w-full sm:w-auto bg-cyan-600 hover:bg-cyan-500 text-white shrink-0 text-xs font-bold rounded-xl"
           >
             <Plus className="w-4 h-4 mr-1" />
             Adicionar
@@ -157,12 +157,12 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
       </div>
 
       {/* Sections Tree List */}
-      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-          <h3 className="text-sm font-semibold text-slate-800">
-            Estrutura do Sumário ({project.sections.length} seções)
+      <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl space-y-4">
+        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+          <h3 className="text-sm font-bold text-cyan-300">
+            Estrutura do Sumário ({project.sections.length} tópicos)
           </h3>
-          <span className="text-[11px] text-slate-500 hidden sm:inline-block">
+          <span className="text-[11px] text-slate-300 hidden sm:inline-block">
             Use as setas para reordenar ou alterar recuos
           </span>
         </div>
@@ -171,20 +171,20 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
           {project.sections.map((sec, idx) => {
             const indentClass =
               sec.level === 1
-                ? 'ml-0 font-bold bg-slate-50 border-slate-300'
+                ? 'ml-0 font-bold bg-white/15 border-white/25 text-white'
                 : sec.level === 2
-                ? 'ml-3 sm:ml-6 font-medium bg-white border-slate-200'
-                : 'ml-6 sm:ml-12 font-normal text-slate-700 bg-white border-slate-200';
+                ? 'ml-3 sm:ml-6 font-semibold bg-white/10 border-white/15 text-slate-200'
+                : 'ml-6 sm:ml-12 font-normal bg-white/5 border-white/10 text-slate-300';
 
             return (
               <div
                 key={sec.id}
-                className={`flex items-center justify-between p-2.5 sm:p-3 rounded-lg border transition-all ${indentClass}`}
+                className={`flex items-center justify-between p-2.5 sm:p-3 rounded-xl border transition-all ${indentClass}`}
               >
                 {/* Number & Title */}
                 <div className="flex items-center space-x-2 flex-1 min-w-0 pr-2">
                   {sec.numbering && (
-                    <span className="text-indigo-600 text-xs sm:text-sm font-mono shrink-0">
+                    <span className="text-cyan-400 text-xs sm:text-sm font-mono shrink-0">
                       {sec.numbering}
                     </span>
                   )}
@@ -194,20 +194,20 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
                       <Input
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
-                        className="h-8 text-xs sm:text-sm"
+                        className="h-8 text-xs sm:text-sm bg-black/60 border-white/30 text-white"
                         autoFocus
                       />
                       <Button
                         size="icon"
                         variant="ghost"
                         onClick={() => handleSaveTitle(sec.id)}
-                        className="h-8 w-8 text-emerald-600"
+                        className="h-8 w-8 text-emerald-400"
                       >
                         <Check className="w-4 h-4" />
                       </Button>
                     </div>
                   ) : (
-                    <span className="text-xs sm:text-sm text-slate-900 truncate">
+                    <span className="text-xs sm:text-sm truncate">
                       {sec.level === 1 ? sec.title.toUpperCase() : sec.title}
                     </span>
                   )}
@@ -220,7 +220,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
                     size="icon"
                     onClick={() => handleLevelChange(idx, -1)}
                     disabled={sec.level <= 1}
-                    className="h-7 w-7 text-slate-500 hover:text-slate-800"
+                    className="h-7 w-7 text-slate-300 hover:text-white"
                     title="Diminuir nível"
                   >
                     <Outdent className="w-3.5 h-3.5" />
@@ -231,7 +231,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
                     size="icon"
                     onClick={() => handleLevelChange(idx, 1)}
                     disabled={sec.level >= 3}
-                    className="h-7 w-7 text-slate-500 hover:text-slate-800"
+                    className="h-7 w-7 text-slate-300 hover:text-white"
                     title="Aumentar nível"
                   >
                     <Indent className="w-3.5 h-3.5" />
@@ -242,7 +242,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
                     size="icon"
                     onClick={() => handleMove(idx, 'up')}
                     disabled={idx === 0}
-                    className="h-7 w-7 text-slate-500 hover:text-slate-800"
+                    className="h-7 w-7 text-slate-300 hover:text-white"
                     title="Mover para cima"
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
@@ -253,7 +253,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
                     size="icon"
                     onClick={() => handleMove(idx, 'down')}
                     disabled={idx === project.sections.length - 1}
-                    className="h-7 w-7 text-slate-500 hover:text-slate-800"
+                    className="h-7 w-7 text-slate-300 hover:text-white"
                     title="Mover para baixo"
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
@@ -263,7 +263,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
                     variant="ghost"
                     size="icon"
                     onClick={() => handleStartEditing(sec)}
-                    className="h-7 w-7 text-slate-500 hover:text-slate-800"
+                    className="h-7 w-7 text-slate-300 hover:text-white"
                     title="Editar título"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -273,7 +273,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
                     variant="ghost"
                     size="icon"
                     onClick={() => handleDeleteSection(sec.id)}
-                    className="h-7 w-7 text-slate-400 hover:text-red-600"
+                    className="h-7 w-7 text-slate-400 hover:text-red-400"
                     title="Excluir seção"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -287,14 +287,14 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
 
       {/* Navigation Buttons */}
       <div className="flex justify-between pt-4 gap-2">
-        <Button variant="outline" size="sm" onClick={onBack} className="text-xs">
+        <Button variant="outline" size="sm" onClick={onBack} className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 rounded-xl">
           ← Configuração
         </Button>
 
         <Button
           onClick={onNext}
           size="sm"
-          className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-6 font-semibold"
+          className="bg-cyan-600 hover:bg-cyan-500 text-white text-xs px-6 font-bold rounded-xl shadow-lg shadow-cyan-500/20"
         >
           Escrever Conteúdo →
         </Button>
