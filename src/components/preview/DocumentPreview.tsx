@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { ZoomIn, ZoomOut, ArrowLeft, Printer } from 'lucide-react';
+import { ZoomIn, ZoomOut, ArrowLeft, FileDown, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AbntProject } from '@/types/abnt';
 import { formatAbntReference } from '@/lib/abnt/formatter';
+import { exportDocumentToPdf } from '@/lib/export/pdfExporter';
 
 interface DocumentPreviewProps {
   project: AbntProject;
@@ -14,9 +15,13 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   onBack,
 }) => {
   const [zoom, setZoom] = useState<number>(0.9);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
-  const handleOpenPdfPrintPage = () => {
-    window.print();
+  const handleOpenPdfPage = async () => {
+    setIsGeneratingPdf(true);
+    const title = project.academic.title || project.title || 'Trabalho_ABNT';
+    await exportDocumentToPdf('document-a4-container', title);
+    setIsGeneratingPdf(false);
   };
 
   const formattedYear = project.academic.year || new Date().getFullYear().toString();
@@ -41,7 +46,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           </span>
         </div>
 
-        {/* Zoom Controls & PDF Button ONLY */}
+        {/* Zoom Controls & PDF Button */}
         <div className="flex items-center space-x-2">
           <div className="flex items-center space-x-1 bg-black/40 p-1 rounded-xl border border-white/10">
             <Button
@@ -65,15 +70,25 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </Button>
           </div>
 
-          {/* PDF button only */}
+          {/* PDF Button */}
           <Button
-            onClick={handleOpenPdfPrintPage}
+            onClick={handleOpenPdfPage}
+            disabled={isGeneratingPdf}
             size="sm"
-            className="bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg font-bold text-xs h-8 px-4 rounded-xl"
-            title="Gerar PDF"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg font-bold text-xs h-8 px-4 rounded-xl transition-all"
+            title="Gerar PDF em Nova Aba"
           >
-            <Printer className="w-4 h-4 mr-1.5" />
-            PDF
+            {isGeneratingPdf ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                Gerando PDF...
+              </>
+            ) : (
+              <>
+                <FileDown className="w-4 h-4 mr-1.5" />
+                Abrir PDF
+              </>
+            )}
           </Button>
         </div>
       </div>
