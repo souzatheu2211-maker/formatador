@@ -20,7 +20,8 @@ import {
   Camera,
   Building,
   ShieldAlert,
-  Upload
+  Upload,
+  Check
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -58,16 +59,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [avatarUrl, setAvatarUrl] = useState('');
 
   // Admin Model Form State
-  const [adminInstName, setAdminInstName] = useState('');
+  const [adminInstName, setAdminInstName] = useState('FACULDADE DE TECNOLOGIA DA BAHIA');
   const [adminCourseName, setAdminCourseName] = useState('');
-  const [adminCity, setAdminCity] = useState('Salvador');
+  const [adminCity, setAdminCity] = useState('Alagoinhas');
   const [adminState, setAdminState] = useState('BA');
-  const [adminCategory, setAdminCategory] = useState('Outras Instituições');
+  const [adminCategory, setAdminCategory] = useState('Alagoinhas - BA');
   const [adminLogoUrl, setAdminLogoUrl] = useState('');
   const [adminYear, setAdminYear] = useState('2026');
   const [isSubmittingTemplate, setIsSubmittingTemplate] = useState(false);
 
   const isAdmin = currentUser?.email?.toLowerCase() === 'theu@app.com';
+
+  const presetInstitutions = [
+    'FACULDADE DE TECNOLOGIA DA BAHIA',
+    'CENTRO DE APRENDIZAGEM SRA. SANTANA',
+    'FACULDADE SANTO ANTONIO',
+  ];
 
   useEffect(() => {
     setProjects(getSavedProjects());
@@ -238,6 +245,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     showSuccess('Trabalho removido.');
   };
 
+  const handleSelectPresetInst = (instName: string) => {
+    setAdminInstName(instName);
+    setAdminCity('Alagoinhas');
+    setAdminState('BA');
+    setAdminYear('2026');
+    setAdminCategory('Alagoinhas - BA');
+    showSuccess(`Selecionado: ${instName} (Alagoinhas - BA 2026)`);
+  };
+
   const handleAdminLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -264,10 +280,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         {
           institution_name: adminInstName.trim(),
           institution_course: adminCourseName.trim(),
-          institution_city: adminCity.trim() || 'Salvador',
+          institution_city: adminCity.trim() || 'Alagoinhas',
           institution_state: adminState.trim() || 'BA',
           logo_url: adminLogoUrl,
-          category: adminCategory,
+          category: adminCategory || 'Alagoinhas - BA',
           academic_title: `TÍTULO DO TRABALHO ACADÊMICO - ${adminInstName.trim().toUpperCase()}`,
           year: adminYear || '2026',
         },
@@ -275,10 +291,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
       if (error) throw error;
 
-      showSuccess(`Modelo para "${adminInstName}" criado e publicado com sucesso!`);
-      setAdminInstName('');
+      showSuccess(`Modelo de "${adminCourseName}" para "${adminInstName}" criado com sucesso!`);
       setAdminCourseName('');
-      setAdminLogoUrl('');
       fetchDbCustomTemplates();
     } catch (err: any) {
       console.error(err);
@@ -705,10 +719,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl space-y-1">
               <h2 className="text-base font-black text-white flex items-center gap-2">
                 <Building className="w-5 h-5 text-amber-400" />
-                Modelos de Outras Faculdades & Instituições
+                Modelos de Outras Faculdades & Instituições (Alagoinhas e Região)
               </h2>
               <p className="text-xs text-slate-200">
-                Selecione abaixo o modelo pronto da sua universidade ou curso.
+                Selecione abaixo o modelo da sua faculdade ou crie novos pelo Painel ADM.
               </p>
             </div>
 
@@ -768,9 +782,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             {/* Static Initial Templates */}
             <div className="space-y-2 pt-2">
               <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                Outros Modelos Disponíveis
+                Modelos de Alagoinhas e Região
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {OTHER_INSTITUTION_TEMPLATES.map((tpl) => (
                   <div
                     key={tpl.id}
@@ -817,7 +831,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         {/* TAB 5: PAINEL EXCLUSIVO DO ADMIN (theu@app.com) */}
         {activeTab === 'adm' && isAdmin && (
           <div className="space-y-6 max-w-4xl mx-auto">
-            <div className="bg-white/10 backdrop-blur-md border border-amber-400/40 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-4">
+            <div className="bg-white/10 backdrop-blur-md border border-amber-400/40 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-5">
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div className="flex items-center space-x-2">
                   <ShieldAlert className="w-6 h-6 text-amber-400 animate-pulse" />
@@ -826,42 +840,72 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       Painel do Administrador
                     </h2>
                     <p className="text-xs text-amber-300 font-semibold">
-                      Criar novos modelos para o sistema (theu@app.com)
+                      Cadastrar novos cursos e modelos (Alagoinhas - BA 2026)
                     </p>
                   </div>
                 </div>
               </div>
 
+              {/* Quick Preset Institution Buttons */}
+              <div className="space-y-2">
+                <Label className="text-xs font-bold text-cyan-300 uppercase tracking-wide">
+                  Clique para Selecionar a Instituição (Alagoinhas - BA 2026):
+                </Label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {presetInstitutions.map((inst) => {
+                    const isSelected = adminInstName === inst;
+                    return (
+                      <button
+                        key={inst}
+                        type="button"
+                        onClick={() => handleSelectPresetInst(inst)}
+                        className={`p-3 rounded-2xl text-xs font-extrabold text-left border transition-all flex items-center justify-between ${
+                          isSelected
+                            ? 'bg-amber-500/25 border-amber-400 text-amber-300 shadow-lg'
+                            : 'bg-black/40 border-white/15 text-slate-200 hover:bg-white/10'
+                        }`}
+                      >
+                        <span className="leading-tight">{inst}</span>
+                        {isSelected && <Check className="w-4 h-4 text-amber-400 shrink-0 ml-1" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Form to create new Model */}
-              <form onSubmit={handleCreateAdminTemplate} className="space-y-4">
+              <form onSubmit={handleCreateAdminTemplate} className="space-y-4 pt-2 border-t border-white/10">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-slate-200">Nome da Instituição</Label>
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label className="text-xs font-bold text-slate-200">Nome da Instituição Selecionada</Label>
                     <Input
-                      placeholder="Ex: UNIVERSIDADE FEDERAL DA BAHIA"
+                      placeholder="Ex: FACULDADE DE TECNOLOGIA DA BAHIA"
                       value={adminInstName}
                       onChange={(e) => setAdminInstName(e.target.value)}
-                      className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9"
+                      className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9 font-bold"
                       required
                     />
                   </div>
 
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-slate-200">Nome do Curso</Label>
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label className="text-xs font-bold text-amber-300 uppercase">
+                      Digite Apenas o Nome do Novo Curso:
+                    </Label>
                     <Input
-                      placeholder="Ex: Bacharelado em Medicina"
+                      placeholder="Ex: Enfermagem / Direito / Psicologia / Pedagogia"
                       value={adminCourseName}
                       onChange={(e) => setAdminCourseName(e.target.value)}
-                      className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9"
+                      className="bg-black/60 border-amber-400/50 text-white text-xs rounded-xl h-10 focus:ring-2 focus:ring-amber-400"
                       required
+                      autoFocus
                     />
                   </div>
 
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold text-slate-200">Cidade</Label>
                     <Input
-                      placeholder="Ex: Salvador"
+                      placeholder="Alagoinhas"
                       value={adminCity}
                       onChange={(e) => setAdminCity(e.target.value)}
                       className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9"
@@ -871,7 +915,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold text-slate-200">Estado (UF)</Label>
                     <Input
-                      placeholder="Ex: BA"
+                      placeholder="BA"
                       value={adminState}
                       onChange={(e) => setAdminState(e.target.value)}
                       className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9"
@@ -880,17 +924,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold text-slate-200">Categoria</Label>
-                    <Select value={adminCategory} onValueChange={(val) => setAdminCategory(val)}>
-                      <SelectTrigger className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9">
-                        <SelectValue placeholder="Selecione categoria" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-slate-900 border-white/20 text-white">
-                        <SelectItem value="Federais">Universidades Federais</SelectItem>
-                        <SelectItem value="Estaduais">Universidades Estaduais</SelectItem>
-                        <SelectItem value="Privadas">Faculdades Privadas</SelectItem>
-                        <SelectItem value="Outras Instituições">Outras Instituições</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Input
+                      value={adminCategory}
+                      onChange={(e) => setAdminCategory(e.target.value)}
+                      className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9"
+                    />
                   </div>
 
                   <div className="space-y-1.5">
@@ -942,7 +980,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   disabled={isSubmittingTemplate}
                   className="w-full bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs h-10 rounded-xl shadow-lg shadow-amber-500/20"
                 >
-                  {isSubmittingTemplate ? 'Salvando Modelo...' : 'Publicar Novo Modelo para Todos'}
+                  {isSubmittingTemplate ? 'Salvando Modelo...' : 'Publicar Novo Modelo no Sistema'}
                 </Button>
               </form>
             </div>
