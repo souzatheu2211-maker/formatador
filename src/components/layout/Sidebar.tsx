@@ -9,14 +9,14 @@ import {
   LogOut,
   ChevronRight,
   ShieldAlert,
-  Building,
+  Building2,
   HelpCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface SidebarProps {
-  activeTab: 'dashboard' | 'trabalhos' | 'modelos' | 'outros_modelos' | 'adm' | 'perfil' | 'tutorial';
-  setActiveTab: (tab: 'dashboard' | 'trabalhos' | 'modelos' | 'outros_modelos' | 'adm' | 'perfil' | 'tutorial') => void;
+  activeTab: 'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'adm' | 'perfil' | 'tutorial';
+  setActiveTab: (tab: 'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'adm' | 'perfil' | 'tutorial') => void;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   currentUser: any;
@@ -31,7 +31,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setIsOpen,
   currentUser,
   onLogout,
-  avatarUrl = '',
+  avatarUrl = '',,
 }) => {
   const userNickname = currentUser?.nickname || currentUser?.email?.split('@')[0] || 'Estudante';
   const userInitial = userNickname ? userNickname.charAt(0).toUpperCase() : 'E';
@@ -41,7 +41,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'trabalhos', label: 'Meus Trabalhos', icon: FolderOpen },
     { id: 'modelos', label: 'Modelos FSSS', icon: GraduationCap },
-    { id: 'outros_modelos', label: 'Outras Faculdades', icon: Building },
+    { id: 'cetass', label: 'Modelos CETASS', icon: Building2 },
     { id: 'tutorial', label: 'Tutorial Passo a Passo', icon: HelpCircle },
     { id: 'perfil', label: 'Meu Perfil', icon: User },
   ] as const;

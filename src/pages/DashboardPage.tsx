@@ -14,11 +14,10 @@ import {
   Laptop,
   Cog,
   Briefcase,
-  CheckCircle2,
   Menu,
   Save,
   Camera,
-  Building,
+  Building2,
   ShieldAlert,
   Upload,
   Check,
@@ -26,9 +25,6 @@ import {
   Send,
   MessageCircle,
   UserCheck,
-  Flame,
-  Zap,
-  Target,
   Quote,
   RefreshCw,
   HelpCircle,
@@ -43,7 +39,7 @@ import { Label } from '@/components/ui/label';
 import { AbntProject } from '@/types/abnt';
 import { getSavedProjects, createNewProject, deleteProject, saveActiveProject } from '@/lib/storage/localStorage';
 import { FSSS_TEMPLATES, FsssCourseTemplate } from '@/lib/abnt/fsssTemplates';
-import { OTHER_INSTITUTION_TEMPLATES, OtherCourseTemplate } from '@/lib/abnt/otherTemplates';
+import { CETASS_TEMPLATES, CetassCourseTemplate } from '@/lib/abnt/cetassTemplates';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Footer } from '@/components/layout/Footer';
 import { supabase } from '@/lib/supabase/client';
@@ -92,7 +88,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onOpenProject,
   onLogout,
 }) => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'trabalhos' | 'modelos' | 'outros_modelos' | 'adm' | 'perfil' | 'tutorial'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'adm' | 'perfil' | 'tutorial'>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [projects, setProjects] = useState<AbntProject[]>([]);
   const [dbCustomTemplates, setDbCustomTemplates] = useState<any[]>([]);
@@ -112,21 +108,21 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [avatarUrl, setAvatarUrl] = useState('');
 
   // Admin Model Form State
-  const [adminInstName, setAdminInstName] = useState('FACULDADE DE TECNOLOGIA DA BAHIA');
+  const [adminInstName, setAdminInstName] = useState('CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA');
   const [adminCourseName, setAdminCourseName] = useState('');
   const [adminCity, setAdminCity] = useState('Alagoinhas');
   const [adminState, setAdminState] = useState('BA');
-  const [adminCategory, setAdminCategory] = useState('Alagoinhas - BA');
-  const [adminLogoUrl, setAdminLogoUrl] = useState('');
+  const [adminCategory, setAdminCategory] = useState('CETASS');
+  const [adminLogoUrl, setAdminLogoUrl] = useState('/logo_cetass.png');
   const [adminYear, setAdminYear] = useState('2026');
   const [isSubmittingTemplate, setIsSubmittingTemplate] = useState(false);
 
   const isAdmin = currentUser?.email?.toLowerCase() === 'theu@app.com';
 
   const presetInstitutions = [
+    'CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA',
+    'FACULDADE SANTÍSSIMO SACRAMENTO',
     'FACULDADE DE TECNOLOGIA DA BAHIA',
-    'CENTRO DE APRENDIZAGEM SRA. SANTANA',
-    'FACULDADE SANTO ANTONIO',
   ];
 
   useEffect(() => {
@@ -270,7 +266,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     showSuccess(`Modelo ${template.courseName} (FSSS) salvo e aberto com sucesso!`);
   };
 
-  const handleOpenOtherTemplate = (template: OtherCourseTemplate) => {
+  const handleOpenCetassTemplate = (template: CetassCourseTemplate) => {
     const newProj = {
       ...template.project,
       id: 'proj-' + Date.now(),
@@ -280,7 +276,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     saveActiveProject(newProj);
     setProjects(getSavedProjects());
     onOpenProject(newProj);
-    showSuccess(`Modelo ${template.institutionName} salvo e aberto com sucesso!`);
+    showSuccess(`Modelo ${template.courseName} (CETASS) salvo e aberto com sucesso!`);
   };
 
   const handleOpenDbCustomTemplate = (customTpl: any) => {
@@ -399,7 +395,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           institution_city: adminCity.trim() || 'Alagoinhas',
           institution_state: adminState.trim() || 'BA',
           logo_url: adminLogoUrl,
-          category: adminCategory || 'Alagoinhas - BA',
+          category: adminCategory || 'CETASS',
           academic_title: `TÍTULO DO TRABALHO ACADÊMICO - ${adminInstName.trim().toUpperCase()}`,
           year: adminYear || '2026',
         },
@@ -578,13 +574,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </Button>
 
                   <Button
-                    onClick={() => setActiveTab('outros_modelos')}
+                    onClick={() => setActiveTab('cetass')}
                     variant="outline"
                     size="sm"
                     className="bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 text-xs h-8 px-3.5 rounded-xl"
                   >
-                    <Building className="w-3.5 h-3.5 mr-1 text-amber-400" />
-                    Outras Faculdades
+                    <Building2 className="w-3.5 h-3.5 mr-1 text-emerald-400" />
+                    Modelos CETASS
                   </Button>
                 </div>
               </div>
@@ -872,65 +868,78 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
 
-        {/* TAB 4: OUTRAS FACULDADES & CURSOS */}
-        {activeTab === 'outros_modelos' && (
+        {/* TAB 4: MODELOS CETASS */}
+        {activeTab === 'cetass' && (
           <div className="space-y-4">
-            <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl space-y-1">
-              <h2 className="text-base font-black text-white flex items-center gap-2">
-                <Building className="w-5 h-5 text-amber-400" />
-                Modelos de Outras Faculdades & Instituições (Alagoinhas e Região)
-              </h2>
-              <p className="text-xs text-slate-200">
-                Selecione abaixo o modelo da sua faculdade ou crie novos pelo Painel ADM.
-              </p>
+            
+            {/* Header Box CETASS */}
+            <div className="bg-white/10 backdrop-blur-md border border-emerald-400/30 p-4 sm:p-5 rounded-2xl space-y-3">
+              <div className="flex items-center space-x-3">
+                <img
+                  src="/logo_cetass.png"
+                  alt="Logo CETASS"
+                  className="h-12 w-auto bg-white p-1 rounded-xl shrink-0 shadow-md"
+                />
+                <div>
+                  <h2 className="text-base font-black text-white">
+                    CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA (CETASS)
+                  </h2>
+                  <p className="text-[11px] text-emerald-300 font-bold uppercase tracking-wider">
+                    ALAGOINHAS - BA • MODELOS 2026
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-3 bg-black/40 border border-emerald-500/30 rounded-xl">
+                <p className="text-emerald-300 text-xs sm:text-sm font-black tracking-wide uppercase">
+                  "MODELOS TÉCNICOS E DE ESPECIALIZAÇÃO DO CETASS PRONTOS COM FORMATO OFICIAL ABNT."
+                </p>
+              </div>
             </div>
 
-            {/* Custom Admin Templates from Database */}
+            {/* Custom Admin Templates for CETASS if created */}
             {dbCustomTemplates.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
-                  Modelos Adicionados pelo ADM
+                <h3 className="text-xs font-bold text-emerald-300 uppercase tracking-wider">
+                  Modelos Adicionados no Banco de Dados
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {dbCustomTemplates.map((custom) => (
                     <div
                       key={custom.id}
                       onClick={() => handleOpenDbCustomTemplate(custom)}
-                      className="bg-white/10 backdrop-blur-md border border-white/20 hover:border-amber-400 p-4 rounded-2xl transition-all cursor-pointer flex flex-col justify-between space-y-3 shadow-xl hover:scale-[1.02]"
+                      className="bg-white/10 backdrop-blur-md border border-white/20 hover:border-emerald-400 p-4 rounded-2xl transition-all cursor-pointer flex flex-col justify-between space-y-3 shadow-xl hover:scale-[1.02]"
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           {custom.logo_url ? (
-                            <img src={custom.logo_url} alt="Logo" className="h-8 max-w-[100px] object-contain bg-white p-0.5 rounded" />
+                            <img src={custom.logo_url} alt="Logo" className="h-8 max-w-[120px] object-contain bg-white p-0.5 rounded" />
                           ) : (
-                            <div className="p-2 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-xs">
-                              <Building className="w-4 h-4" />
+                            <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold text-xs">
+                              <Building2 className="w-4 h-4" />
                             </div>
                           )}
-                          <span className="text-[10px] font-bold text-amber-300 bg-amber-500/20 border border-amber-400/30 px-2 py-0.5 rounded">
-                            {custom.category || 'Disponível'}
+                          <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 rounded">
+                            {custom.year || '2026'}
                           </span>
                         </div>
 
                         <div>
                           <h4 className="font-extrabold text-white text-sm">
-                            {custom.institution_name}
-                          </h4>
-                          <p className="text-[11px] text-slate-200 font-semibold">
                             {custom.institution_course}
-                          </p>
-                          <p className="text-[10px] text-slate-400">
-                            {custom.institution_city} - {custom.institution_state}
+                          </h4>
+                          <p className="text-[11px] text-slate-300">
+                            {custom.institution_name}
                           </p>
                         </div>
                       </div>
 
                       <Button
                         size="sm"
-                        className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-xl h-8 shadow-md"
+                        className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl h-8 shadow-md"
                       >
                         <Save className="w-3.5 h-3.5 mr-1" />
-                        Usar Este Modelo →
+                        Usar Modelo →
                       </Button>
                     </div>
                   ))}
@@ -938,47 +947,44 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </div>
             )}
 
-            {/* Static Initial Templates */}
-            <div className="space-y-2 pt-2">
+            {/* List of Official CETASS Courses */}
+            <div className="space-y-2 pt-1">
               <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                Modelos de Alagoinhas e Região
+                Cursos do CETASS (Alagoinhas - BA 2026)
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {OTHER_INSTITUTION_TEMPLATES.map((tpl) => (
+                {CETASS_TEMPLATES.map((tpl) => (
                   <div
                     key={tpl.id}
-                    onClick={() => handleOpenOtherTemplate(tpl)}
-                    className="bg-white/10 backdrop-blur-md border border-white/20 hover:border-cyan-400 p-4 rounded-2xl transition-all cursor-pointer flex flex-col justify-between space-y-3 shadow-xl hover:scale-[1.02]"
+                    onClick={() => handleOpenCetassTemplate(tpl)}
+                    className="bg-white/10 backdrop-blur-md border border-white/20 hover:border-emerald-400 p-4 rounded-2xl transition-all cursor-pointer flex flex-col justify-between space-y-3 shadow-xl hover:scale-[1.02]"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <div className="p-2 rounded-xl bg-white/10 border border-white/15">
-                          <Building className="w-5 h-5 text-cyan-400" />
+                        <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300">
+                          <Building2 className="w-5 h-5" />
                         </div>
-                        <span className="text-[10px] font-bold text-cyan-300 bg-cyan-500/20 border border-cyan-400/30 px-2 py-0.5 rounded">
-                          {tpl.category}
+                        <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 rounded">
+                          CETASS 2026
                         </span>
                       </div>
 
                       <div>
-                        <h4 className="font-extrabold text-white text-xs leading-snug">
-                          {tpl.institutionName}
-                        </h4>
-                        <p className="text-[11px] text-slate-200 font-semibold mt-0.5">
+                        <h4 className="font-extrabold text-white text-xs sm:text-sm leading-snug">
                           {tpl.courseName}
-                        </p>
-                        <p className="text-[10px] text-slate-400">
-                          {tpl.city} - {tpl.state}
+                        </h4>
+                        <p className="text-[10px] text-slate-300 mt-1">
+                          CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA
                         </p>
                       </div>
                     </div>
 
                     <Button
                       size="sm"
-                      className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl h-8 shadow-md"
+                      className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl h-8 shadow-md"
                     >
                       <Save className="w-3.5 h-3.5 mr-1" />
-                      Usar Modelo →
+                      Usar Modelo CETASS →
                     </Button>
                   </div>
                 ))}
@@ -1027,7 +1033,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
                 <div className="text-xs text-slate-200 leading-relaxed space-y-2 pl-2">
                   <p>• <strong>Opção A (Do Zero):</strong> Clique em <strong>"+ Novo Trabalho"</strong> no topo do app para começar um projeto em branco.</p>
-                  <p>• <strong>Opção B (Modelo Pronto):</strong> Acesse as abas <strong>"Modelos FSSS"</strong> ou <strong>"Outras Faculdades"</strong> e selecione o modelo do seu curso para já começar com a instituição e estrutura pré-preenchidas.</p>
+                  <p>• <strong>Opção B (Modelo Pronto):</strong> Acesse as abas <strong>"Modelos FSSS"</strong> ou <strong>"Modelos CETASS"</strong> e selecione o modelo do seu curso para já começar com a instituição e estrutura pré-preenchidas.</p>
                 </div>
               </div>
 
@@ -1039,14 +1045,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </div>
                   <div>
                     <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
-                      <Building className="w-4 h-4 text-cyan-400" />
+                      <Building2 className="w-4 h-4 text-cyan-400" />
                       Passo 2: Configuração Geral do Trabalho (Etapa 1 do Editor)
                     </h3>
                     <p className="text-xs text-cyan-300">Preencha os dados da capa e folha de rosto</p>
                   </div>
                 </div>
                 <div className="text-xs text-slate-200 leading-relaxed space-y-1.5 pl-2">
-                  <p>• Informe o <strong>Nome da Instituição</strong> (Ex: Faculdade Santíssimo Sacramento), Nome do Curso, Cidade e Estado.</p>
+                  <p>• Informe o <strong>Nome da Instituição</strong> (Ex: CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA), Nome do Curso, Cidade e Estado.</p>
                   <p>• Adicione os <strong>Alunos/Autores</strong> do trabalho. Se for em grupo, clique em "+ Aluno".</p>
                   <p>• Digite o <strong>Título</strong> do Trabalho, <strong>Orientador(a)</strong> e personalize a <strong>Natureza do Trabalho</strong> se necessário.</p>
                   <p>• Você também pode enviar a <strong>Logo da Instituição</strong> no formato PNG ou JPG.</p>
@@ -1271,7 +1277,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <div className="space-y-1.5 sm:col-span-2">
                     <Label className="text-xs font-bold text-slate-200">Nome da Instituição Selecionada</Label>
                     <Input
-                      placeholder="Ex: FACULDADE DE TECNOLOGIA DA BAHIA"
+                      placeholder="Ex: CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA"
                       value={adminInstName}
                       onChange={(e) => setAdminInstName(e.target.value)}
                       className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9 font-bold"
@@ -1281,10 +1287,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
                   <div className="space-y-1.5 sm:col-span-2">
                     <Label className="text-xs font-bold text-amber-300 uppercase">
-                      Digite Apenas o Nome do Novo Curso:
+                      Digite o Nome do Novo Curso (Ex: Técnico em Enfermagem):
                     </Label>
                     <Input
-                      placeholder="Ex: Enfermagem / Direito / Psicologia / Pedagogia"
+                      placeholder="Ex: Técnico em Enfermagem"
                       value={adminCourseName}
                       onChange={(e) => setAdminCourseName(e.target.value)}
                       className="bg-black/60 border-amber-400/50 text-white text-xs rounded-xl h-10 focus:ring-2 focus:ring-amber-400"
