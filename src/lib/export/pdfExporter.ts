@@ -17,13 +17,11 @@ function cleanHtmlTags(html: string): string {
   if (!html) return '';
   let cleaned = html;
 
-  // Detecta qualquer div com classe abnt-long-quote independente dos atributos de estilo
   cleaned = cleaned.replace(/<div[^>]*class=["'][^"']*abnt-long-quote[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi, (_, inner) => {
     const cleanQuote = inner.replace(/<[^>]+>/g, '').trim();
     return `\n\n[CITAÇÃO_LONGA: ${cleanQuote}]\n\n`;
   });
 
-  // Detecta formato direto [CITAÇÃO LONGA: ...] ou [CITAÇÃO_LONGA: ...]
   cleaned = cleaned.replace(/\[CITAÇÃO\s+LONGA:\s*([\s\S]*?)\]/gi, (_, inner) => {
     return `\n\n[CITAÇÃO_LONGA: ${inner.trim()}]\n\n`;
   });
@@ -101,14 +99,13 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       paragraphs.forEach((pText) => {
         if (!pText.trim()) return;
 
-        // Citação Longa na simulação (recuo 4cm, fonte 10pt, espaçamento 1.0)
         if (pText.startsWith('[CITAÇÃO_LONGA:')) {
           let quoteStr = pText.replace(/^\[CITAÇÃO_LONGA:\s*/i, '').replace(/\]$/, '').trim();
           doc.setFont(fontName, 'normal');
           doc.setFontSize(10);
-          const quoteWidth = printableWidth - 40; // 120mm
+          const quoteWidth = printableWidth - 40;
           const quoteLines = doc.splitTextToSize(quoteStr, quoteWidth);
-          const quoteLineHeight = 10 * 0.3527 * 1.15; // ~4.05mm
+          const quoteLineHeight = 10 * 0.3527 * 1.15;
 
           quoteLines.forEach(() => {
             if (currentY + quoteLineHeight > maxY) {
@@ -119,7 +116,6 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
           });
           currentY += 4;
         } else {
-          // Parágrafo Padrão na simulação
           doc.setFont(fontName, 'normal');
           doc.setFontSize(12);
 
@@ -396,17 +392,25 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
     // === PÁGINAS TEXTUAIS (PÁGINA 4 EM DIANTE) ===
     let currentPageNum = 4;
 
+    // Função isolada de cabeçalho que PRESERVA e RESTAURA rigorosamente a fonte do texto
     const printHeaderPageNum = () => {
+      const savedFont = doc.getFont();
+      const savedFontSize = doc.getFontSize();
+
       doc.setFont('courier', 'bold');
       doc.setFontSize(10);
       doc.text(String(currentPageNum), rightBoundary, 15, { align: 'right' });
+
+      // Restaura exatamente a fonte e tamanho do corpo/citação
+      doc.setFont(savedFont.fontName, savedFont.fontStyle);
+      doc.setFontSize(savedFontSize);
     };
 
     doc.addPage();
     printHeaderPageNum();
     y = topMargin;
 
-    // Helper para renderizar parágrafos e citações
+    // Helper para renderizar parágrafos e citações garantindo consistência de fonte
     const renderParagraphOrQuote = (pText: string) => {
       if (!pText.trim()) return;
 
@@ -430,6 +434,9 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
             doc.addPage();
             currentPageNum++;
             printHeaderPageNum();
+            // Reafirma a fonte de citação
+            doc.setFont(fontName, 'normal');
+            doc.setFontSize(10);
             y = topMargin;
           }
 
@@ -459,6 +466,9 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
             doc.addPage();
             currentPageNum++;
             printHeaderPageNum();
+            // Reafirma estritamente a fonte do corpo
+            doc.setFont(fontName, 'normal');
+            doc.setFontSize(12);
             y = topMargin;
           }
 
@@ -494,6 +504,8 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
         doc.addPage();
         currentPageNum++;
         printHeaderPageNum();
+        doc.setFont(fontName, 'bold');
+        doc.setFontSize(12);
         y = topMargin;
       }
 
@@ -559,6 +571,8 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
           doc.addPage();
           currentPageNum++;
           printHeaderPageNum();
+          doc.setFont(fontName, 'normal');
+          doc.setFontSize(12);
           y = topMargin;
         }
 

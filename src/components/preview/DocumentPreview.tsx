@@ -46,6 +46,8 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   const bodySections = project.sections.filter((s) => s.type !== 'conclusao' && s.type !== 'referencias');
   const conclusionSections = project.sections.filter((s) => s.type === 'conclusao');
 
+  const selectedFont = project.settings.fontFamily || 'Times New Roman';
+
   return (
     <div className="max-w-7xl mx-auto space-y-4 pb-16">
       {/* Top action bar */}
@@ -61,7 +63,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             Voltar
           </Button>
           <span className="text-xs text-slate-200 hidden sm:inline-block">
-            Folha A4 | Margens {project.settings.marginTopCm}cm / {project.settings.marginLeftCm}cm
+            Folha A4 | Margens {project.settings.marginTopCm}cm / {project.settings.marginLeftCm}cm | Fonte: {selectedFont}
           </span>
         </div>
 
@@ -129,7 +131,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               paddingBottom: `${project.settings.marginBottomCm}cm`,
               paddingLeft: `${project.settings.marginLeftCm}cm`,
               paddingRight: `${project.settings.marginRightCm}cm`,
-              fontFamily: project.settings.fontFamily,
+              fontFamily: selectedFont,
               fontSize: '12pt',
               boxSizing: 'border-box',
             }}
@@ -179,7 +181,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               paddingBottom: `${project.settings.marginBottomCm}cm`,
               paddingLeft: `${project.settings.marginLeftCm}cm`,
               paddingRight: `${project.settings.marginRightCm}cm`,
-              fontFamily: project.settings.fontFamily,
+              fontFamily: selectedFont,
               fontSize: '12pt',
               boxSizing: 'border-box',
             }}
@@ -202,7 +204,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             <div className="flex justify-end my-auto">
               <div
                 className="w-1/2 text-justify space-y-2"
-                style={{ fontSize: '10pt', lineHeight: '1.2' }}
+                style={{ fontSize: '10pt', lineHeight: '1.2', fontFamily: selectedFont }}
               >
                 <p>{project.settings.natureText}</p>
                 <p className="font-semibold pt-2">
@@ -227,7 +229,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               paddingBottom: `${project.settings.marginBottomCm}cm`,
               paddingLeft: `${project.settings.marginLeftCm}cm`,
               paddingRight: `${project.settings.marginRightCm}cm`,
-              fontFamily: project.settings.fontFamily,
+              fontFamily: selectedFont,
               fontSize: '12pt',
               boxSizing: 'border-box',
             }}
@@ -237,7 +239,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               
               <div className="space-y-3.5 text-[12pt]">
                 {project.sections.map((sec, idx) => (
-                  <div key={sec.id} className="flex items-end justify-between w-full font-serif my-1">
+                  <div key={sec.id} className="flex items-end justify-between w-full my-1">
                     <span
                       className={`shrink-0 max-w-[70%] leading-snug pr-1 ${
                         sec.level === 1
@@ -246,6 +248,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                           ? 'pl-4 font-semibold'
                           : 'pl-8 font-normal'
                       }`}
+                      style={{ fontFamily: selectedFont }}
                     >
                       {sec.numbering ? `${sec.numbering} ` : ''}
                       {sec.title}
@@ -260,8 +263,8 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 ))}
 
                 {project.references.length > 0 && (
-                  <div className="flex items-end justify-between w-full font-serif pt-2 my-1">
-                    <span className="shrink-0 font-bold uppercase text-[12pt] pr-1">
+                  <div className="flex items-end justify-between w-full pt-2 my-1">
+                    <span className="shrink-0 font-bold uppercase text-[12pt] pr-1" style={{ fontFamily: selectedFont }}>
                       REFERÊNCIAS
                     </span>
                     
@@ -286,7 +289,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               paddingBottom: `${project.settings.marginBottomCm}cm`,
               paddingLeft: `${project.settings.marginLeftCm}cm`,
               paddingRight: `${project.settings.marginRightCm}cm`,
-              fontFamily: project.settings.fontFamily,
+              fontFamily: selectedFont,
               fontSize: '12pt',
               lineHeight: project.settings.lineSpacing,
               boxSizing: 'border-box',
@@ -306,6 +309,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                     className={`font-bold uppercase tracking-wide text-[12pt] ${
                       sec.level === 1 ? 'font-bold mt-6' : 'mt-4'
                     }`}
+                    style={{ fontFamily: selectedFont }}
                   >
                     {sec.numbering ? `${sec.numbering} ` : ''}
                     {sec.title}
@@ -313,7 +317,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
                   <div
                     className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
-                    style={{ textIndent: `${project.settings.firstLineIndentCm}cm` }}
+                    style={{ textIndent: `${project.settings.firstLineIndentCm}cm`, fontFamily: selectedFont }}
                     dangerouslySetInnerHTML={{ __html: sec.content }}
                   />
                 </div>
@@ -333,7 +337,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 paddingBottom: `${project.settings.marginBottomCm}cm`,
                 paddingLeft: `${project.settings.marginLeftCm}cm`,
                 paddingRight: `${project.settings.marginRightCm}cm`,
-                fontFamily: project.settings.fontFamily,
+                fontFamily: selectedFont,
                 fontSize: '12pt',
                 lineHeight: project.settings.lineSpacing,
                 boxSizing: 'border-box',
@@ -347,14 +351,14 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               </div>
 
               <div className="space-y-4">
-                <h2 className="font-bold uppercase tracking-wide text-[12pt] mb-4">
+                <h2 className="font-bold uppercase tracking-wide text-[12pt] mb-4" style={{ fontFamily: selectedFont }}>
                   {sec.numbering ? `${sec.numbering} ` : ''}
                   {sec.title}
                 </h2>
 
                 <div
                   className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
-                  style={{ textIndent: `${project.settings.firstLineIndentCm}cm` }}
+                  style={{ textIndent: `${project.settings.firstLineIndentCm}cm`, fontFamily: selectedFont }}
                   dangerouslySetInnerHTML={{ __html: sec.content }}
                 />
               </div>
@@ -372,7 +376,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 paddingBottom: `${project.settings.marginBottomCm}cm`,
                 paddingLeft: `${project.settings.marginLeftCm}cm`,
                 paddingRight: `${project.settings.marginRightCm}cm`,
-                fontFamily: project.settings.fontFamily,
+                fontFamily: selectedFont,
                 fontSize: '12pt',
                 boxSizing: 'border-box',
               }}
@@ -385,15 +389,16 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               </div>
 
               <div>
-                <h2 className="font-bold uppercase tracking-wide text-[12pt] mb-6">
+                <h2 className="font-bold uppercase tracking-wide text-[12pt] mb-6" style={{ fontFamily: selectedFont }}>
                   REFERÊNCIAS
                 </h2>
 
-                <div className="space-y-4 text-justify text-[12pt] leading-normal">
+                <div className="space-y-4 text-justify text-[12pt] leading-normal" style={{ fontFamily: selectedFont }}>
                   {sortedReferences.map((ref) => (
                     <p
                       key={ref.id}
                       className="leading-snug"
+                      style={{ fontFamily: selectedFont }}
                       dangerouslySetInnerHTML={{
                         __html: formatAbntReference(ref).replace(/\*\*(.*?)\*\*/g, '<b>$1</b>'),
                       }}
