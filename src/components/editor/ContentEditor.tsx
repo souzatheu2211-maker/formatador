@@ -263,6 +263,8 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   const wordCount = popupText.trim() ? popupText.trim().split(/\s+/).length : 0;
   const charCount = popupText.length;
 
+  const dynamicPlaceholder = `Digite ou cole o texto do capítulo "${currentSection.title}" aqui...\n\nExemplo:\nApresente neste espaço a fundamentação teórica, argumentos e parágrafos do seu trabalho. Use o botão "Colar Texto" acima para colar trechos rapidamente.`;
+
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-12 text-white">
       {/* Header */}
@@ -421,7 +423,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               value={localText}
               onChange={handleTextareaChange}
               onBlur={handleTextareaBlur}
-              placeholder="Digite ou cole seu texto livremente aqui..."
+              placeholder={dynamicPlaceholder}
             />
           </div>
         </div>
@@ -519,7 +521,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               ref={popupTextareaRef}
               value={popupText}
               onChange={(e) => setPopupText(e.target.value)}
-              placeholder="Digite ou cole aqui todo o texto do capítulo livremente..."
+              placeholder={`Digite ou cole aqui todo o texto do capítulo "${currentSection.title}" livremente...\n\nExemplo: Cole parágrafos ou rascunhos sem se preocupar com formatação, pois ela será ajustada no padrão ABNT automaticamente.`}
               className="w-full flex-1 h-full p-4 font-serif text-sm sm:text-base bg-slate-950/90 border border-white/20 text-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400 shadow-inner resize-none overflow-y-auto"
               autoFocus
             />

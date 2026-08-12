@@ -22,12 +22,12 @@ const createFsssProject = (courseName: string, idSuffix: string): AbntProject =>
     state: 'BA',
     logoUrl: FSSS_LOGO,
   },
-  students: [{ id: 'st-fsss-1', name: 'NOME DO ESTUDANTE' }],
+  students: [{ id: 'st-fsss-1', name: '' }],
   academic: {
     discipline: 'Metodologia do Trabalho Científico',
-    advisor: 'Prof. Dr. Orientador FSSS',
-    title: `TÍTULO DO TRABALHO ACADÊMICO - ${courseName.toUpperCase()}`,
-    subtitle: 'Subtítulo explicativo sobre a pesquisa realizada na FSSS',
+    advisor: '',
+    title: '',
+    subtitle: '',
     workType: 'Trabalho acadêmico',
     year: '2026',
     useOnlyYear: true,
@@ -40,7 +40,7 @@ const createFsssProject = (courseName: string, idSuffix: string): AbntProject =>
       level: 1,
       type: 'introducao',
       order: 1,
-      content: `<p>Este trabalho acadêmico insere-se no contexto dos estudos do Curso de Bacharelado em ${courseName} da Faculdade Santíssimo Sacramento (FSSS).</p><p>Apresentam-se aqui os aspectos gerais da pesquisa, contextualizando o problema de estudo e a importância científica para a formação profissional.</p>`,
+      content: '',
     },
     {
       id: `sec-fsss-obj-${idSuffix}`,
@@ -48,7 +48,7 @@ const createFsssProject = (courseName: string, idSuffix: string): AbntProject =>
       level: 1,
       type: 'secao',
       order: 2,
-      content: '<p>Apresentam-se a seguir o objetivo geral e os objetivos específicos deste estudo.</p>',
+      content: '',
     },
     {
       id: `sec-fsss-objg-${idSuffix}`,
@@ -56,7 +56,7 @@ const createFsssProject = (courseName: string, idSuffix: string): AbntProject =>
       level: 2,
       type: 'subsecao',
       order: 3,
-      content: `<p>Analisar as principais fundamentações teóricas e práticas relativas ao curso de ${courseName} no âmbito científico contemporâneo.</p>`,
+      content: '',
     },
     {
       id: `sec-fsss-obje-${idSuffix}`,
@@ -64,7 +64,7 @@ const createFsssProject = (courseName: string, idSuffix: string): AbntProject =>
       level: 2,
       type: 'subsecao',
       order: 4,
-      content: '<p>• Identificar as diretrizes metodológicas aplicadas ao tema.<br/>• Investigar os impactos sociais e acadêmicos do objeto de estudo.<br/>• Propor recomendações para futuras pesquisas na área.</p>',
+      content: '',
     },
     {
       id: `sec-fsss-met-${idSuffix}`,
@@ -72,7 +72,7 @@ const createFsssProject = (courseName: string, idSuffix: string): AbntProject =>
       level: 1,
       type: 'secao',
       order: 5,
-      content: '<p>A pesquisa classifica-se como um estudo bibliográfico e descritivo, baseado na análise fundamentada de livros, artigos científicos e normativas oficiais pertinentes à temática abordada.</p>',
+      content: '',
     },
     {
       id: `sec-fsss-des-${idSuffix}`,
@@ -80,7 +80,7 @@ const createFsssProject = (courseName: string, idSuffix: string): AbntProject =>
       level: 1,
       type: 'secao',
       order: 6,
-      content: '<p>Nesta seção são expostos os dados teóricos essenciais, correlacionando os referenciais teóricos e os conceitos fundamentais para a solução da problemática investigada.</p>',
+      content: '',
     },
     {
       id: `sec-fsss-con-${idSuffix}`,
@@ -88,21 +88,10 @@ const createFsssProject = (courseName: string, idSuffix: string): AbntProject =>
       level: 1,
       type: 'conclusao',
       order: 7,
-      content: '<p>Com base na investigação desenvolvida, conclui-se que o aprofundamento técnico e o rigor normativo na Faculdade Santíssimo Sacramento asseguram elevado nível científico às produções acadêmicas.</p>',
+      content: '',
     },
   ],
-  references: [
-    {
-      id: `ref-fsss-1-${idSuffix}`,
-      type: 'livro',
-      author: 'SILVA, Antônio Carlos da',
-      title: 'Metodologia da Pesquisa e Redação Acadêmica',
-      edition: '2',
-      city: 'Alagoinhas',
-      publisher: 'Editora FSSS',
-      year: '2026',
-    },
-  ],
+  references: [],
 });
 
 export const FSSS_TEMPLATES: FsssCourseTemplate[] = [

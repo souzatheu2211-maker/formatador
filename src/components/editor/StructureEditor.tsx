@@ -55,7 +55,7 @@ export const StructureEditor: React.FC<StructureEditorProps> = ({
       level: level,
       type: type,
       order: project.sections.length + 1,
-      content: `<p>Conteúdo da seção ${titleToAdd.trim()}...</p>`,
+      content: '',
     };
 
     const newSections = [...project.sections, newSec];

@@ -17,7 +17,7 @@ export const DEFAULT_ABNT_SETTINGS: DocumentSettings = {
 
 export const INITIAL_EMPTY_PROJECT: AbntProject = {
   id: 'proj-' + Date.now(),
-  title: 'Meu Trabalho Acadêmico',
+  title: '',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   institution: {
@@ -44,7 +44,7 @@ export const INITIAL_EMPTY_PROJECT: AbntProject = {
       level: 1,
       type: 'introducao',
       order: 1,
-      content: '<p>Escreva aqui a introdução do seu trabalho...</p>',
+      content: '',
     },
     {
       id: 'sec-obj',
@@ -52,7 +52,7 @@ export const INITIAL_EMPTY_PROJECT: AbntProject = {
       level: 1,
       type: 'secao',
       order: 2,
-      content: '<p>Apresente os objetivos gerais e específicos deste estudo...</p>',
+      content: '',
     },
     {
       id: 'sec-metodo',
@@ -60,7 +60,7 @@ export const INITIAL_EMPTY_PROJECT: AbntProject = {
       level: 1,
       type: 'secao',
       order: 3,
-      content: '<p>Descreva os procedimentos metodológicos utilizados...</p>',
+      content: '',
     },
     {
       id: 'sec-concl',
@@ -68,7 +68,7 @@ export const INITIAL_EMPTY_PROJECT: AbntProject = {
       level: 1,
       type: 'conclusao',
       order: 4,
-      content: '<p>Síntese das considerações finais do seu trabalho...</p>',
+      content: '',
     },
   ],
   references: [],

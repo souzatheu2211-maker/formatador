@@ -23,12 +23,12 @@ const createCetassProject = (courseName: string, idSuffix: string): AbntProject 
       state: 'BA',
       logoUrl: CETASS_LOGO,
     },
-    students: [{ id: 'st-cetass-1', name: 'NOME DO ESTUDANTE' }],
+    students: [{ id: 'st-cetass-1', name: '' }],
     academic: {
       discipline: 'Formação Técnica e Profissional',
-      advisor: 'Prof. Dr. Orientador CETASS',
-      title: `TÍTULO DO TRABALHO ACADÊMICO - ${fullCourseName}`,
-      subtitle: 'Subtítulo explicativo sobre a pesquisa realizada no CETASS',
+      advisor: '',
+      title: '',
+      subtitle: '',
       workType: 'Trabalho acadêmico',
       year: '2026',
       useOnlyYear: true,
@@ -41,7 +41,7 @@ const createCetassProject = (courseName: string, idSuffix: string): AbntProject 
         level: 1,
         type: 'introducao',
         order: 1,
-        content: `<p>Este trabalho acadêmico insere-se no âmbito do ${fullCourseName} do Centro Tecnológico de Aprendizagem Sra. Santana (CETASS).</p><p>Apresentam-se a contextualização do tema, a justificativa e a relevância prática para o exercício profissional na área técnica.</p>`,
+        content: '',
       },
       {
         id: `sec-cetass-obj-${idSuffix}`,
@@ -49,7 +49,7 @@ const createCetassProject = (courseName: string, idSuffix: string): AbntProject 
         level: 1,
         type: 'secao',
         order: 2,
-        content: '<p>Apresentam-se a seguir o objetivo geral e os objetivos específicos deste estudo técnico.</p>',
+        content: '',
       },
       {
         id: `sec-cetass-objg-${idSuffix}`,
@@ -57,7 +57,7 @@ const createCetassProject = (courseName: string, idSuffix: string): AbntProject 
         level: 2,
         type: 'subsecao',
         order: 3,
-        content: `<p>Analisar as rotinas práticas e a fundamentação teórica aplicada às atividades do ${fullCourseName}.</p>`,
+        content: '',
       },
       {
         id: `sec-cetass-obje-${idSuffix}`,
@@ -65,7 +65,7 @@ const createCetassProject = (courseName: string, idSuffix: string): AbntProject 
         level: 2,
         type: 'subsecao',
         order: 4,
-        content: '<p>• Mapear os procedimentos operacionais padrão da área.<br/>• Investigar as normativas de segurança e qualidade.<br/>• Propor melhorias aplicáveis ao ambiente profissional.</p>',
+        content: '',
       },
       {
         id: `sec-cetass-met-${idSuffix}`,
@@ -73,7 +73,7 @@ const createCetassProject = (courseName: string, idSuffix: string): AbntProject 
         level: 1,
         type: 'secao',
         order: 5,
-        content: '<p>O estudo caracteriza-se como uma pesquisa descritiva de abordagem bibliográfica e aplicada, embasada na legislação profissional técnica e manuais operacionais vigentes.</p>',
+        content: '',
       },
       {
         id: `sec-cetass-des-${idSuffix}`,
@@ -81,7 +81,7 @@ const createCetassProject = (courseName: string, idSuffix: string): AbntProject 
         level: 1,
         type: 'secao',
         order: 6,
-        content: '<p>Exposição fundamentada dos conceitos, estudo de casos práticos e análise técnica relevante para a formação profissional.</p>',
+        content: '',
       },
       {
         id: `sec-cetass-con-${idSuffix}`,
@@ -89,21 +89,10 @@ const createCetassProject = (courseName: string, idSuffix: string): AbntProject 
         level: 1,
         type: 'conclusao',
         order: 7,
-        content: '<p>Conclui-se que o rigor normativo e o conhecimento técnico adquiridos no CETASS fortalecem a empregabilidade e a atuação de excelência do estudante.</p>',
+        content: '',
       },
     ],
-    references: [
-      {
-        id: `ref-cetass-1-${idSuffix}`,
-        type: 'livro',
-        author: 'SANTOS, Carlos Eduardo',
-        title: 'Manual Prático de Formação Técnica e Profissional',
-        edition: '1',
-        city: 'Alagoinhas',
-        publisher: 'Editora CETASS',
-        year: '2026',
-      },
-    ],
+    references: [],
   };
 };
 
