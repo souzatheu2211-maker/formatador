@@ -28,7 +28,9 @@ import {
   Quote,
   RefreshCw,
   HelpCircle,
-  Award
+  Award,
+  BookMarked,
+  ArrowRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,6 +40,7 @@ import { getSavedProjects, createNewProject, deleteProject, saveActiveProject } 
 import { FSSS_TEMPLATES, FsssCourseTemplate } from '@/lib/abnt/fsssTemplates';
 import { CETASS_TEMPLATES, CetassCourseTemplate } from '@/lib/abnt/cetassTemplates';
 import { FATEC_TEMPLATES, FatecCourseTemplate } from '@/lib/abnt/fatecTemplates';
+import { FSAA_TEMPLATES, FsaaCourseTemplate } from '@/lib/abnt/fsaaTemplates';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Footer } from '@/components/layout/Footer';
 import { supabase } from '@/lib/supabase/client';
@@ -86,7 +89,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onOpenProject,
   onLogout,
 }) => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'fatec' | 'adm' | 'perfil' | 'tutorial'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'fatec' | 'fsaa' | 'adm' | 'perfil' | 'tutorial'>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [projects, setProjects] = useState<AbntProject[]>([]);
   const [dbCustomTemplates, setDbCustomTemplates] = useState<any[]>([]);
@@ -106,18 +109,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [avatarUrl, setAvatarUrl] = useState('');
 
   // Admin Model Form State
-  const [adminInstName, setAdminInstName] = useState('FACULDADE DE TECNOLOGIA E CIÊNCIAS DA BAHIA');
+  const [adminInstName, setAdminInstName] = useState('FACULDADE SANTO ANTÔNIO');
   const [adminCourseName, setAdminCourseName] = useState('');
   const [adminCity, setAdminCity] = useState('Alagoinhas');
   const [adminState, setAdminState] = useState('BA');
-  const [adminCategory, setAdminCategory] = useState('FATEC');
-  const [adminLogoUrl, setAdminLogoUrl] = useState('/logo_fatec.png');
+  const [adminCategory, setAdminCategory] = useState('FSAA');
+  const [adminLogoUrl, setAdminLogoUrl] = useState('/logo_fsaa.png');
   const [adminYear, setAdminYear] = useState('2026');
   const [isSubmittingTemplate, setIsSubmittingTemplate] = useState(false);
 
   const isAdmin = currentUser?.email?.toLowerCase() === 'theu@app.com';
 
   const presetInstitutions = [
+    'FACULDADE SANTO ANTÔNIO',
     'FACULDADE DE TECNOLOGIA E CIÊNCIAS DA BAHIA',
     'CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA',
     'FACULDADE SANTÍSSIMO SACRAMENTO',
@@ -290,76 +294,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     showSuccess(`Modelo ${template.courseName} (FATEC) salvo e aberto com sucesso!`);
   };
 
-  const handleOpenDbCustomTemplate = (customTpl: any) => {
-    const newProj: AbntProject = {
+  const handleOpenFsaaTemplate = (template: FsaaCourseTemplate) => {
+    const newProj = {
+      ...template.project,
       id: 'proj-' + Date.now(),
-      title: `Trabalho Acadêmico - ${customTpl.institution_name}`,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      institution: {
-        name: customTpl.institution_name.toUpperCase(),
-        course: `CURSO DE ${customTpl.institution_course.toUpperCase()}`,
-        city: customTpl.institution_city.toUpperCase(),
-        state: customTpl.institution_state.toUpperCase(),
-        logoUrl: customTpl.logo_url || '',
-      },
-      students: [{ id: 'st-custom-1', name: '' }],
-      academic: {
-        discipline: 'Metodologia Científica',
-        advisor: '',
-        title: '',
-        subtitle: '',
-        workType: (customTpl.work_type as any) || 'Trabalho acadêmico',
-        year: customTpl.year || '2026',
-        useOnlyYear: true,
-      },
-      settings: {
-        paperSize: 'A4',
-        marginTopCm: 3,
-        marginBottomCm: 2,
-        marginLeftCm: 3,
-        marginRightCm: 2,
-        fontFamily: 'Times New Roman',
-        fontSizePt: 12,
-        lineSpacing: '1.5',
-        firstLineIndentCm: 1.25,
-        pageNumberPosition: 'top-right',
-        showPageNumbersOnPreTextual: false,
-        natureText: 'Trabalho acadêmico apresentado como requisito parcial para obtenção de nota na disciplina.',
-      },
-      sections: customTpl.sections && customTpl.sections.length > 0 ? customTpl.sections : [
-        {
-          id: 'sec-custom-intro',
-          title: 'INTRODUÇÃO',
-          level: 1,
-          type: 'introducao',
-          order: 1,
-          content: `<p>Este trabalho é desenvolvido no âmbito do ${customTpl.institution_course} da ${customTpl.institution_name}.</p>`,
-        },
-        {
-          id: 'sec-custom-obj',
-          title: 'OBJETIVOS',
-          level: 1,
-          type: 'secao',
-          order: 2,
-          content: '<p>Apresentam-se a seguir os objetivos deste estudo.</p>',
-        },
-        {
-          id: 'sec-custom-concl',
-          title: 'CONSIDERAÇÕES FINAIS',
-          level: 1,
-          type: 'conclusao',
-          order: 3,
-          content: '<p>Síntese das considerações finais do trabalho.</p>',
-        },
-      ],
-      references: customTpl.reference_items || customTpl.references || [],
     };
-
     saveActiveProject(newProj);
     setProjects(getSavedProjects());
     onOpenProject(newProj);
-    showSuccess(`Modelo ${customTpl.institution_name} carregado e aberto com sucesso!`);
+    showSuccess(`Modelo ${template.courseName} (FSAA) salvo e aberto com sucesso!`);
   };
 
   const handleDelete = (id: string) => {
@@ -375,18 +320,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     setAdminYear('2026');
     setAdminCategory('Alagoinhas - BA');
     showSuccess(`Selecionado: ${instName} (Alagoinhas - BA 2026)`);
-  };
-
-  const handleAdminLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setAdminLogoUrl(event.target?.result as string);
-        showSuccess('Logo da instituição carregada!');
-      };
-      reader.readAsDataURL(file);
-    }
   };
 
   const handleCreateAdminTemplate = async (e: React.FormEvent) => {
@@ -406,7 +339,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           institution_city: adminCity.trim() || 'Alagoinhas',
           institution_state: adminState.trim() || 'BA',
           logo_url: adminLogoUrl,
-          category: adminCategory || 'FATEC',
+          category: adminCategory || 'FSAA',
           academic_title: `TÍTULO DO TRABALHO ACADÊMICO - ${adminInstName.trim().toUpperCase()}`,
           year: adminYear || '2026',
         },
@@ -422,22 +355,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       showError(err.message || 'Erro ao criar modelo no banco de dados.');
     } finally {
       setIsSubmittingTemplate(false);
-    }
-  };
-
-  const handleDeleteCustomTemplate = async (templateId: string) => {
-    try {
-      const { error } = await supabase
-        .from('custom_templates')
-        .delete()
-        .eq('id', templateId);
-
-      if (error) throw error;
-
-      showSuccess('Modelo removido do sistema.');
-      fetchDbCustomTemplates();
-    } catch (err: any) {
-      showError('Falha ao deletar modelo.');
     }
   };
 
@@ -575,12 +492,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </Button>
 
                   <Button
+                    onClick={() => setActiveTab('fsaa')}
+                    variant="outline"
+                    size="sm"
+                    className="bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 text-xs h-8 px-3.5 rounded-xl"
+                  >
+                    <BookMarked className="w-3.5 h-3.5 mr-1 text-cyan-400" />
+                    Modelos FSAA
+                  </Button>
+
+                  <Button
                     onClick={() => setActiveTab('modelos')}
                     variant="outline"
                     size="sm"
                     className="bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 text-xs h-8 px-3.5 rounded-xl"
                   >
-                    <GraduationCap className="w-3.5 h-3.5 mr-1 text-cyan-400" />
+                    <GraduationCap className="w-3.5 h-3.5 mr-1 text-cyan-300" />
                     Modelos FSSS
                   </Button>
 
@@ -1039,7 +966,82 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
 
-        {/* TAB 6: TUTORIAL PASSO A PASSO */}
+        {/* TAB 6: MODELOS FSAA (FACULDADE SANTO ANTÔNIO) */}
+        {activeTab === 'fsaa' && (
+          <div className="space-y-4">
+            
+            {/* Header Box FSAA */}
+            <div className="bg-white/10 backdrop-blur-md border border-cyan-400/30 p-4 sm:p-5 rounded-2xl space-y-3">
+              <div className="flex items-center space-x-3">
+                <img
+                  src="/logo_fsaa.png"
+                  alt="Logo FSAA"
+                  className="h-12 w-auto bg-white p-1.5 rounded-xl shrink-0 shadow-md"
+                />
+                <div>
+                  <h2 className="text-base font-black text-white">
+                    FACULDADE SANTO ANTÔNIO (FSAA)
+                  </h2>
+                  <p className="text-[11px] text-cyan-300 font-bold uppercase tracking-wider">
+                    ALAGOINHAS - BA • MODELOS 2026
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-3 bg-black/40 border border-cyan-500/30 rounded-xl">
+                <p className="text-cyan-300 text-xs sm:text-sm font-black tracking-wide uppercase">
+                  "MODELOS DA FACULDADE SANTO ANTÔNIO COM PREFIXOS OFICIAIS DE BACHARELADO, LICENCIATURA E CST PRONTOS PARA USO."
+                </p>
+              </div>
+            </div>
+
+            {/* List of Official FSAA Courses */}
+            <div className="space-y-2 pt-1">
+              <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                Cursos da Faculdade Santo Antônio (Alagoinhas - BA 2026)
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {FSAA_TEMPLATES.map((tpl) => (
+                  <div
+                    key={tpl.id}
+                    onClick={() => handleOpenFsaaTemplate(tpl)}
+                    className="bg-white/10 backdrop-blur-md border border-white/20 hover:border-cyan-400 p-4 rounded-2xl transition-all cursor-pointer flex flex-col justify-between space-y-3 shadow-xl hover:scale-[1.02]"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="p-2 rounded-xl bg-cyan-500/20 border border-cyan-400/30 text-cyan-300">
+                          <BookMarked className="w-5 h-5" />
+                        </div>
+                        <span className="text-[10px] font-bold text-cyan-300 bg-cyan-500/20 border border-cyan-400/30 px-2 py-0.5 rounded">
+                          FSAA 2026
+                        </span>
+                      </div>
+
+                      <div>
+                        <h4 className="font-extrabold text-white text-xs sm:text-sm leading-snug">
+                          {tpl.courseName}
+                        </h4>
+                        <p className="text-[10px] text-slate-300 mt-1">
+                          FACULDADE SANTO ANTÔNIO - ALAGOINHAS/BA
+                        </p>
+                      </div>
+                    </div>
+
+                    <Button
+                      size="sm"
+                      className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl h-8 shadow-md"
+                    >
+                      <Save className="w-3.5 h-3.5 mr-1" />
+                      Usar Modelo FSAA →
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 7: TUTORIAL PASSO A PASSO */}
         {activeTab === 'tutorial' && (
           <div className="space-y-6 max-w-4xl mx-auto animate-fadeIn">
             
@@ -1079,7 +1081,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
                 <div className="text-xs text-slate-200 leading-relaxed space-y-2 pl-2">
                   <p>• <strong>Opção A (Do Zero):</strong> Clique em <strong>"+ Novo Trabalho"</strong> no topo do app para começar um projeto em branco.</p>
-                  <p>• <strong>Opção B (Modelo Pronto):</strong> Acesse as abas <strong>"Modelos FSSS"</strong>, <strong>"Modelos CETASS"</strong> ou <strong>"Modelos FATEC"</strong> e selecione o modelo do seu curso.</p>
+                  <p>• <strong>Opção B (Modelo Pronto):</strong> Acesse as abas <strong>"Modelos FSAA"</strong>, <strong>"Modelos FSSS"</strong>, <strong>"Modelos CETASS"</strong> ou <strong>"Modelos FATEC"</strong> e selecione o modelo do seu curso.</p>
                 </div>
               </div>
 
@@ -1140,7 +1142,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
 
-        {/* TAB 7: PAINEL EXCLUSIVO DO ADMIN (theu@app.com) */}
+        {/* TAB 8: PAINEL EXCLUSIVO DO ADMIN (theu@app.com) */}
         {activeTab === 'adm' && isAdmin && (
           <div className="space-y-6 max-w-4xl mx-auto">
             
@@ -1230,7 +1232,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 <Label className="text-xs font-bold text-cyan-300 uppercase tracking-wide">
                   Clique para Selecionar a Instituição (Alagoinhas - BA 2026):
                 </Label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {presetInstitutions.map((inst) => {
                     const isSelected = adminInstName === inst;
                     return (
@@ -1259,7 +1261,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <div className="space-y-1.5 sm:col-span-2">
                     <Label className="text-xs font-bold text-slate-200">Nome da Instituição Selecionada</Label>
                     <Input
-                      placeholder="Ex: FACULDADE DE TECNOLOGIA E CIÊNCIAS DA BAHIA"
+                      placeholder="Ex: FACULDADE SANTO ANTÔNIO"
                       value={adminInstName}
                       onChange={(e) => setAdminInstName(e.target.value)}
                       className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9 font-bold"
@@ -1332,7 +1334,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
 
-        {/* TAB 8: MEU PERFIL */}
+        {/* TAB 9: MEU PERFIL */}
         {activeTab === 'perfil' && (
           <div className="max-w-md mx-auto space-y-4">
             <div className="bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-5">
