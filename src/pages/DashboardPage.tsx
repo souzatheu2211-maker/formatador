@@ -31,7 +31,8 @@ import {
   ListTree,
   BookMarked,
   FileDown,
-  ArrowRight
+  ArrowRight,
+  Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +41,7 @@ import { AbntProject } from '@/types/abnt';
 import { getSavedProjects, createNewProject, deleteProject, saveActiveProject } from '@/lib/storage/localStorage';
 import { FSSS_TEMPLATES, FsssCourseTemplate } from '@/lib/abnt/fsssTemplates';
 import { CETASS_TEMPLATES, CetassCourseTemplate } from '@/lib/abnt/cetassTemplates';
+import { FATEC_TEMPLATES, FatecCourseTemplate } from '@/lib/abnt/fatecTemplates';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Footer } from '@/components/layout/Footer';
 import { supabase } from '@/lib/supabase/client';
@@ -88,7 +90,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   onOpenProject,
   onLogout,
 }) => {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'adm' | 'perfil' | 'tutorial'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'fatec' | 'adm' | 'perfil' | 'tutorial'>('dashboard');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [projects, setProjects] = useState<AbntProject[]>([]);
   const [dbCustomTemplates, setDbCustomTemplates] = useState<any[]>([]);
@@ -96,7 +98,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   // Sistema de Frase do Dia
   const [quoteIndex, setQuoteIndex] = useState<number>(getQuoteIndexForToday());
 
-  // Sugestões enviadas pelos estudantes (para visualização do ADM)
+  // Sugestões enviadas pelos estudantes
   const [suggestionsList, setSuggestionsList] = useState<any[]>([]);
   const [userSuggestionText, setUserSuggestionText] = useState('');
   const [isSendingSuggestion, setIsSendingSuggestion] = useState(false);
@@ -108,21 +110,21 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [avatarUrl, setAvatarUrl] = useState('');
 
   // Admin Model Form State
-  const [adminInstName, setAdminInstName] = useState('CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA');
+  const [adminInstName, setAdminInstName] = useState('FACULDADE DE TECNOLOGIA E CIÊNCIAS DA BAHIA');
   const [adminCourseName, setAdminCourseName] = useState('');
   const [adminCity, setAdminCity] = useState('Alagoinhas');
   const [adminState, setAdminState] = useState('BA');
-  const [adminCategory, setAdminCategory] = useState('CETASS');
-  const [adminLogoUrl, setAdminLogoUrl] = useState('/logo_cetass.png');
+  const [adminCategory, setAdminCategory] = useState('FATEC');
+  const [adminLogoUrl, setAdminLogoUrl] = useState('/logo_fatec.png');
   const [adminYear, setAdminYear] = useState('2026');
   const [isSubmittingTemplate, setIsSubmittingTemplate] = useState(false);
 
   const isAdmin = currentUser?.email?.toLowerCase() === 'theu@app.com';
 
   const presetInstitutions = [
+    'FACULDADE DE TECNOLOGIA E CIÊNCIAS DA BAHIA',
     'CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA',
     'FACULDADE SANTÍSSIMO SACRAMENTO',
-    'FACULDADE DE TECNOLOGIA DA BAHIA',
   ];
 
   useEffect(() => {
@@ -279,6 +281,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     showSuccess(`Modelo ${template.courseName} (CETASS) salvo e aberto com sucesso!`);
   };
 
+  const handleOpenFatecTemplate = (template: FatecCourseTemplate) => {
+    const newProj = {
+      ...template.project,
+      id: 'proj-' + Date.now(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    saveActiveProject(newProj);
+    setProjects(getSavedProjects());
+    onOpenProject(newProj);
+    showSuccess(`Modelo ${template.courseName} (FATEC) salvo e aberto com sucesso!`);
+  };
+
   const handleOpenDbCustomTemplate = (customTpl: any) => {
     const newProj: AbntProject = {
       id: 'proj-' + Date.now(),
@@ -292,12 +307,340 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         state: customTpl.institution_state.toUpperCase(),
         logoUrl: customTpl.logo_url || '',
       },
-      students: [{ id: 'st-custom-1', name: 'NOME DO ESTUDANTE' }],
+      students: [{ id: 'st-custom-1', name: '' }],
       academic: {
         discipline: 'Metodologia Científica',
-        advisor: 'Prof. Dr. Orientador',
-        title: customTpl.academic_title || `TÍTULO DO TRABALHO ACADÊMICO - ${customTpl.institution_name.toUpperCase()}`,
-        subtitle: customTpl.academic_subtitle || 'Subtítulo explicativo do trabalho',
+        advisor: '',
+        title: '',
+        subtitle: '',
+        workType: (customTpl.work_type as any) || 'Trabalho acadêmico',
+        year: customTpl.year || '2026',
+        useOnlyYear: true,
+      },
+      settings: {
+        paperSize: 'A4',
+        marginTopCm: 3,
+        marginBottomCm: 2,
+        marginLeftCm: 3,
+        marginRightCm: 2,
+        fontFamily: 'Times New Roman',
+        fontSizePt: 12,
+        lineSpacing: '1.5',
+        firstLineIndentCm: 1.25,
+        pageNumberPosition: 'top-right',
+        showPageNumbersOnPreTextual: false,
+        natureText: 'Trabalho acadêmico apresentado como requisito parcial<dyad-write path="src/pages/DashboardPage.tsx" description="Atualizando a Dashboard com a nova aba de Modelos FATEC e ajustando o carregamento dos projetos sem textos pré-preenchidos">
+import React, { useState, useEffect } from 'react';
+import {
+  Plus,
+  FolderOpen,
+  FileText,
+  Trash2,
+  Edit3,
+  GraduationCap,
+  Sparkles,
+  HeartPulse,
+  Scale,
+  Calculator,
+  Brain,
+  Laptop,
+  Cog,
+  Briefcase,
+  Menu,
+  Save,
+  Camera,
+  Building2,
+  ShieldAlert,
+  Upload,
+  Check,
+  MessageSquarePlus,
+  Send,
+  MessageCircle,
+  UserCheck,
+  Quote,
+  RefreshCw,
+  HelpCircle,
+  Award
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { AbntProject } from '@/types/abnt';
+import { getSavedProjects, createNewProject, deleteProject, saveActiveProject } from '@/lib/storage/localStorage';
+import { FSSS_TEMPLATES, FsssCourseTemplate } from '@/lib/abnt/fsssTemplates';
+import { CETASS_TEMPLATES, CetassCourseTemplate } from '@/lib/abnt/cetassTemplates';
+import { FATEC_TEMPLATES, FatecCourseTemplate } from '@/lib/abnt/fatecTemplates';
+import { Sidebar } from '@/components/layout/Sidebar';
+import { Footer } from '@/components/layout/Footer';
+import { supabase } from '@/lib/supabase/client';
+import { showSuccess, showError } from '@/utils/toast';
+
+const DAILY_QUOTES = [
+  "Respira. O trabalho não vai se fazer sozinho… ou vai?",
+  "Menos sofrimento, mais trabalho pronto.",
+  "Seu professor pediu ABNT. Você pediu socorro.",
+  "Calma, ainda dá tempo de entregar.",
+  "Mais um trabalho salvo da formatação.",
+  "O conteúdo é seu. A formatação é comigo.",
+  "Seu trabalho merece mais que 2h da manhã.",
+  "Café na mão, trabalho na tela.",
+  "Hoje você entrega. Amanhã você dorme.",
+  "A missão: tirar esse trabalho da sua cabeça.",
+  "Seu TCC agradece. Seu sono também.",
+  "Porque formatar trabalho não deveria ser matéria da faculdade.",
+  "Professor: ‘Está nas normas?’ Você: ‘Claro.’",
+  "Mais organização, menos desespero.",
+  "Um trabalho por vez. Um surto por semestre.",
+  "Aquele trabalho que você deixou pra última hora?",
+  "Não prometemos nota 10. Mas a formatação vai.",
+  "Seu trabalho, agora com cara de trabalho sério.",
+  "Chega de brigar com margem, recuo e sumário.",
+  "Você escreve. A gente deixa bonito.",
+];
+
+function getQuoteIndexForToday(): number {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const diff = now.getTime() - start.getTime();
+  const oneDay = 1000 * 60 * 60 * 24;
+  const dayOfYear = Math.floor(diff / oneDay);
+  return dayOfYear % DAILY_QUOTES.length;
+}
+
+interface DashboardPageProps {
+  currentUser: any;
+  onOpenProject: (project: AbntProject) => void;
+  onLogout: () => void;
+}
+
+export const DashboardPage: React.FC<DashboardPageProps> = ({
+  currentUser,
+  onOpenProject,
+  onLogout,
+}) => {
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'fatec' | 'adm' | 'perfil' | 'tutorial'>('dashboard');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [projects, setProjects] = useState<AbntProject[]>([]);
+  const [dbCustomTemplates, setDbCustomTemplates] = useState<any[]>([]);
+
+  // Sistema de Frase do Dia
+  const [quoteIndex, setQuoteIndex] = useState<number>(getQuoteIndexForToday());
+
+  // Sugestões enviadas pelos estudantes
+  const [suggestionsList, setSuggestionsList] = useState<any[]>([]);
+  const [userSuggestionText, setUserSuggestionText] = useState('');
+  const [isSendingSuggestion, setIsSendingSuggestion] = useState(false);
+
+  // Profile Edit State
+  const [nickname, setNickname] = useState(
+    currentUser?.user_metadata?.nickname || currentUser?.email?.split('@')[0] || 'Estudante'
+  );
+  const [avatarUrl, setAvatarUrl] = useState('');
+
+  // Admin Model Form State
+  const [adminInstName, setAdminInstName] = useState('FACULDADE DE TECNOLOGIA E CIÊNCIAS DA BAHIA');
+  const [adminCourseName, setAdminCourseName] = useState('');
+  const [adminCity, setAdminCity] = useState('Alagoinhas');
+  const [adminState, setAdminState] = useState('BA');
+  const [adminCategory, setAdminCategory] = useState('FATEC');
+  const [adminLogoUrl, setAdminLogoUrl] = useState('/logo_fatec.png');
+  const [adminYear, setAdminYear] = useState('2026');
+  const [isSubmittingTemplate, setIsSubmittingTemplate] = useState(false);
+
+  const isAdmin = currentUser?.email?.toLowerCase() === 'theu@app.com';
+
+  const presetInstitutions = [
+    'FACULDADE DE TECNOLOGIA E CIÊNCIAS DA BAHIA',
+    'CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA',
+    'FACULDADE SANTÍSSIMO SACRAMENTO',
+  ];
+
+  useEffect(() => {
+    setProjects(getSavedProjects());
+    fetchDbCustomTemplates();
+    loadUserProfile();
+    fetchSuggestions();
+  }, [currentUser]);
+
+  const loadUserProfile = async () => {
+    if (!currentUser?.id) return;
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', currentUser.id)
+        .single();
+
+      if (!error && data) {
+        if (data.nickname) setNickname(data.nickname);
+        if (data.avatar_url) setAvatarUrl(data.avatar_url);
+      }
+    } catch (err) {
+      console.error('Error fetching profile from Supabase', err);
+    }
+  };
+
+  const saveUserProfileToDb = async (newNickname: string, newAvatarUrl: string) => {
+    if (!currentUser?.id) return;
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .upsert({
+          id: currentUser.id,
+          email: currentUser.email,
+          nickname: newNickname,
+          avatar_url: newAvatarUrl,
+          updated_at: new Date().toISOString(),
+        });
+
+      if (error) throw error;
+      showSuccess('Perfil salvo e sincronizado com sucesso!');
+    } catch (err: any) {
+      console.error('Failed to sync profile with DB', err);
+      showError('Erro ao salvar perfil no banco de dados.');
+    }
+  };
+
+  const fetchDbCustomTemplates = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('custom_templates')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!error && data) {
+        setDbCustomTemplates(data);
+      }
+    } catch (err) {
+      console.error('Failed to load custom templates from Supabase', err);
+    }
+  };
+
+  const fetchSuggestions = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('suggestions')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!error && data) {
+        setSuggestionsList(data);
+      }
+    } catch (err) {
+      console.error('Failed to load suggestions from Supabase', err);
+    }
+  };
+
+  const handleNextQuote = () => {
+    setQuoteIndex((prev) => (prev + 1) % DAILY_QUOTES.length);
+  };
+
+  const handleSendSuggestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userSuggestionText.trim()) {
+      showError('Escreva a sua sugestão antes de enviar.');
+      return;
+    }
+
+    setIsSendingSuggestion(true);
+
+    try {
+      const { error } = await supabase.from('suggestions').insert([
+        {
+          user_id: currentUser?.id || null,
+          user_name: nickname || 'Estudante Anônimo',
+          user_email: currentUser?.email || 'Sem e-mail',
+          content: userSuggestionText.trim(),
+        },
+      ]);
+
+      if (error) throw error;
+
+      showSuccess('Obrigado! Sua sugestão foi enviada diretamente para o Matheus Souza.');
+      setUserSuggestionText('');
+      fetchSuggestions();
+    } catch (err: any) {
+      console.error(err);
+      showError('Erro ao enviar sugestão. Tente novamente.');
+    } finally {
+      setIsSendingSuggestion(false);
+    }
+  };
+
+  const handleDeleteSuggestion = async (id: string) => {
+    try {
+      const { error } = await supabase.from('suggestions').delete().eq('id', id);
+      if (error) throw error;
+      showSuccess('Sugestão apagada.');
+      fetchSuggestions();
+    } catch (err) {
+      showError('Erro ao deletar mensagem.');
+    }
+  };
+
+  const handleCreateNew = () => {
+    const proj = createNewProject('Novo Trabalho Acadêmico');
+    onOpenProject(proj);
+  };
+
+  const handleOpenTemplate = (template: FsssCourseTemplate) => {
+    const newProj = {
+      ...template.project,
+      id: 'proj-' + Date.now(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    saveActiveProject(newProj);
+    setProjects(getSavedProjects());
+    onOpenProject(newProj);
+    showSuccess(`Modelo ${template.courseName} (FSSS) salvo e aberto com sucesso!`);
+  };
+
+  const handleOpenCetassTemplate = (template: CetassCourseTemplate) => {
+    const newProj = {
+      ...template.project,
+      id: 'proj-' + Date.now(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    saveActiveProject(newProj);
+    setProjects(getSavedProjects());
+    onOpenProject(newProj);
+    showSuccess(`Modelo ${template.courseName} (CETASS) salvo e aberto com sucesso!`);
+  };
+
+  const handleOpenFatecTemplate = (template: FatecCourseTemplate) => {
+    const newProj = {
+      ...template.project,
+      id: 'proj-' + Date.now(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    saveActiveProject(newProj);
+    setProjects(getSavedProjects());
+    onOpenProject(newProj);
+    showSuccess(`Modelo ${template.courseName} (FATEC) salvo e aberto com sucesso!`);
+  };
+
+  const handleOpenDbCustomTemplate = (customTpl: any) => {
+    const newProj: AbntProject = {
+      id: 'proj-' + Date.now(),
+      title: `Trabalho Acadêmico - ${customTpl.institution_name}`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      institution: {
+        name: customTpl.institution_name.toUpperCase(),
+        course: `CURSO DE ${customTpl.institution_course.toUpperCase()}`,
+        city: customTpl.institution_city.toUpperCase(),
+        state: customTpl.institution_state.toUpperCase(),
+        logoUrl: customTpl.logo_url || '',
+      },
+      students: [{ id: 'st-custom-1', name: '' }],
+      academic: {
+        discipline: 'Metodologia Científica',
+        advisor: '',
+        title: '',
+        subtitle: '',
         workType: (customTpl.work_type as any) || 'Trabalho acadêmico',
         year: customTpl.year || '2026',
         useOnlyYear: true,
@@ -395,7 +738,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           institution_city: adminCity.trim() || 'Alagoinhas',
           institution_state: adminState.trim() || 'BA',
           logo_url: adminLogoUrl,
-          category: adminCategory || 'CETASS',
+          category: adminCategory || 'FATEC',
           academic_title: `TÍTULO DO TRABALHO ACADÊMICO - ${adminInstName.trim().toUpperCase()}`,
           year: adminYear || '2026',
         },
@@ -581,6 +924,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   >
                     <Building2 className="w-3.5 h-3.5 mr-1 text-emerald-400" />
                     Modelos CETASS
+                  </Button>
+
+                  <Button
+                    onClick={() => setActiveTab('fatec')}
+                    variant="outline"
+                    size="sm"
+                    className="bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 text-xs h-8 px-3.5 rounded-xl"
+                  >
+                    <Award className="w-3.5 h-3.5 mr-1 text-blue-400" />
+                    Modelos FATEC
                   </Button>
                 </div>
               </div>
@@ -897,56 +1250,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </div>
             </div>
 
-            {/* Custom Admin Templates for CETASS if created */}
-            {dbCustomTemplates.length > 0 && (
-              <div className="space-y-2">
-                <h3 className="text-xs font-bold text-emerald-300 uppercase tracking-wider">
-                  Modelos Adicionados no Banco de Dados
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {dbCustomTemplates.map((custom) => (
-                    <div
-                      key={custom.id}
-                      onClick={() => handleOpenDbCustomTemplate(custom)}
-                      className="bg-white/10 backdrop-blur-md border border-white/20 hover:border-emerald-400 p-4 rounded-2xl transition-all cursor-pointer flex flex-col justify-between space-y-3 shadow-xl hover:scale-[1.02]"
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          {custom.logo_url ? (
-                            <img src={custom.logo_url} alt="Logo" className="h-8 max-w-[120px] object-contain bg-white p-0.5 rounded" />
-                          ) : (
-                            <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold text-xs">
-                              <Building2 className="w-4 h-4" />
-                            </div>
-                          )}
-                          <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 rounded">
-                            {custom.year || '2026'}
-                          </span>
-                        </div>
-
-                        <div>
-                          <h4 className="font-extrabold text-white text-sm">
-                            {custom.institution_course}
-                          </h4>
-                          <p className="text-[11px] text-slate-300">
-                            {custom.institution_name}
-                          </p>
-                        </div>
-                      </div>
-
-                      <Button
-                        size="sm"
-                        className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl h-8 shadow-md"
-                      >
-                        <Save className="w-3.5 h-3.5 mr-1" />
-                        Usar Modelo →
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* List of Official CETASS Courses */}
             <div className="space-y-2 pt-1">
               <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
@@ -993,7 +1296,82 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
 
-        {/* TAB 5: TUTORIAL PASSO A PASSO */}
+        {/* TAB 5: MODELOS FATEC */}
+        {activeTab === 'fatec' && (
+          <div className="space-y-4">
+            
+            {/* Header Box FATEC */}
+            <div className="bg-white/10 backdrop-blur-md border border-blue-400/30 p-4 sm:p-5 rounded-2xl space-y-3">
+              <div className="flex items-center space-x-3">
+                <img
+                  src="/logo_fatec.png"
+                  alt="Logo FATEC"
+                  className="h-12 w-auto bg-white p-1 rounded-xl shrink-0 shadow-md"
+                />
+                <div>
+                  <h2 className="text-base font-black text-white">
+                    FACULDADE DE TECNOLOGIA E CIÊNCIAS DA BAHIA (FATEC)
+                  </h2>
+                  <p className="text-[11px] text-blue-300 font-bold uppercase tracking-wider">
+                    ALAGOINHAS - BA • MODELOS 2026
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-3 bg-black/40 border border-blue-500/30 rounded-xl">
+                <p className="text-blue-300 text-xs sm:text-sm font-black tracking-wide uppercase">
+                  "MODELOS DE GRADUAÇÃO E BACHARELADO DA FATEC PRONTOS COM NORMATIVA ABNT VIGENTE."
+                </p>
+              </div>
+            </div>
+
+            {/* List of Official FATEC Courses */}
+            <div className="space-y-2 pt-1">
+              <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                Cursos de Bacharelado da FATEC (Alagoinhas - BA 2026)
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {FATEC_TEMPLATES.map((tpl) => (
+                  <div
+                    key={tpl.id}
+                    onClick={() => handleOpenFatecTemplate(tpl)}
+                    className="bg-white/10 backdrop-blur-md border border-white/20 hover:border-blue-400 p-4 rounded-2xl transition-all cursor-pointer flex flex-col justify-between space-y-3 shadow-xl hover:scale-[1.02]"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="p-2 rounded-xl bg-blue-500/20 border border-blue-400/30 text-blue-300">
+                          <Award className="w-5 h-5" />
+                        </div>
+                        <span className="text-[10px] font-bold text-blue-300 bg-blue-500/20 border border-blue-400/30 px-2 py-0.5 rounded">
+                          FATEC 2026
+                        </span>
+                      </div>
+
+                      <div>
+                        <h4 className="font-extrabold text-white text-xs sm:text-sm leading-snug">
+                          {tpl.courseName}
+                        </h4>
+                        <p className="text-[10px] text-slate-300 mt-1">
+                          FACULDADE DE TECNOLOGIA E CIÊNCIAS DA BAHIA
+                        </p>
+                      </div>
+                    </div>
+
+                    <Button
+                      size="sm"
+                      className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl h-8 shadow-md"
+                    >
+                      <Save className="w-3.5 h-3.5 mr-1" />
+                      Usar Modelo FATEC →
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 6: TUTORIAL PASSO A PASSO */}
         {activeTab === 'tutorial' && (
           <div className="space-y-6 max-w-4xl mx-auto animate-fadeIn">
             
@@ -1033,7 +1411,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
                 <div className="text-xs text-slate-200 leading-relaxed space-y-2 pl-2">
                   <p>• <strong>Opção A (Do Zero):</strong> Clique em <strong>"+ Novo Trabalho"</strong> no topo do app para começar um projeto em branco.</p>
-                  <p>• <strong>Opção B (Modelo Pronto):</strong> Acesse as abas <strong>"Modelos FSSS"</strong> ou <strong>"Modelos CETASS"</strong> e selecione o modelo do seu curso para já começar com a instituição e estrutura pré-preenchidas.</p>
+                  <p>• <strong>Opção B (Modelo Pronto):</strong> Acesse as abas <strong>"Modelos FSSS"</strong>, <strong>"Modelos CETASS"</strong> ou <strong>"Modelos FATEC"</strong> e selecione o modelo do seu curso.</p>
                 </div>
               </div>
 
@@ -1052,10 +1430,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </div>
                 </div>
                 <div className="text-xs text-slate-200 leading-relaxed space-y-1.5 pl-2">
-                  <p>• Informe o <strong>Nome da Instituição</strong> (Ex: CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA), Nome do Curso, Cidade e Estado.</p>
-                  <p>• Adicione os <strong>Alunos/Autores</strong> do trabalho. Se for em grupo, clique em "+ Aluno".</p>
-                  <p>• Digite o <strong>Título</strong> do Trabalho, <strong>Orientador(a)</strong> e personalize a <strong>Natureza do Trabalho</strong> se necessário.</p>
-                  <p>• Você também pode enviar a <strong>Logo da Instituição</strong> no formato PNG ou JPG.</p>
+                  <p>• Os campos iniciam limpos com sugestões no placeholder para você digitar diretamente sem precisar apagar nada.</p>
+                  <p>• Digite os nomes dos autores, título, professor orientador e personalize o texto da folha de rosto.</p>
                 </div>
               </div>
 
@@ -1067,77 +1443,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </div>
                   <div>
                     <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
-                      <ListTree className="w-4 h-4 text-cyan-400" />
-                      Passo 3: Estrutura e Sumário Automático (Etapa 2 do Editor)
-                    </h3>
-                    <p className="text-xs text-cyan-300">Organize os capítulos e subseções</p>
-                  </div>
-                </div>
-                <div className="text-xs text-slate-200 leading-relaxed space-y-1.5 pl-2">
-                  <p>• Use os <strong>Atalhos Rápidos</strong> (+ INTRODUÇÃO, + OBJETIVOS, + METODOLOGIA) para montar seu sumário em 1 clique.</p>
-                  <p>• Defina a hierarquia escolhendo <strong>Nível 1</strong> (Capítulo Principal Ex: 1. INTRODUÇÃO) ou <strong>Nível 2</strong> (Subtópico Ex: 1.1 Objetivo Geral).</p>
-                  <p>• <strong>Dica com IA:</strong> Clique no botão <strong>"Organizar com IA"</strong> para colar o texto do seu trabalho e deixar o sistema gerar o sumário sozinho!</p>
-                </div>
-              </div>
-
-              {/* Passo 4 */}
-              <div className="bg-[#0b162b]/85 backdrop-blur-md border border-cyan-500/30 p-5 rounded-3xl shadow-xl space-y-3">
-                <div className="flex items-center space-x-3 border-b border-white/10 pb-3">
-                  <div className="w-8 h-8 rounded-2xl bg-cyan-500 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-md">
-                    4
-                  </div>
-                  <div>
-                    <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
                       <FileText className="w-4 h-4 text-cyan-400" />
-                      Passo 4: Redação dos Capítulos e Citações (Etapa 3 do Editor)
+                      Passo 3: Redação, Botão de Colar e Navegação pelos Capítulos
                     </h3>
-                    <p className="text-xs text-cyan-300">Escreva livremente o seu conteúdo</p>
+                    <p className="text-xs text-cyan-300">Escreva e navegue entre as seções</p>
                   </div>
                 </div>
                 <div className="text-xs text-slate-200 leading-relaxed space-y-1.5 pl-2">
-                  <p>• Selecione o capítulo no menu à esquerda e digite ou cole seu texto normalmente.</p>
-                  <p>• Clique em <strong>"Expandir (Pop-Up)"</strong> para abrir um editor em tela cheia super espaçoso para escrever com conforto.</p>
-                  <p>• <strong>Citações Longas (+3 linhas):</strong> Clique no botão <strong>"+ Citação Longa (4cm)"</strong> para inserir trechos que exigem recuo oficial ABNT de 4cm da margem e fonte menor (10pt).</p>
-                </div>
-              </div>
-
-              {/* Passo 5 */}
-              <div className="bg-[#0b162b]/85 backdrop-blur-md border border-cyan-500/30 p-5 rounded-3xl shadow-xl space-y-3">
-                <div className="flex items-center space-x-3 border-b border-white/10 pb-3">
-                  <div className="w-8 h-8 rounded-2xl bg-cyan-500 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-md">
-                    5
-                  </div>
-                  <div>
-                    <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
-                      <BookMarked className="w-4 h-4 text-cyan-400" />
-                      Passo 5: Referências Bibliográficas (Etapa 4 do Editor)
-                    </h3>
-                    <p className="text-xs text-cyan-300">Norma NBR 6023 em ordem alfabética</p>
-                  </div>
-                </div>
-                <div className="text-xs text-slate-200 leading-relaxed space-y-1.5 pl-2">
-                  <p>• Cadastre os Livros, Artigos e Sites consultados preenchendo o formulário guiado ou colando a referência pronta em modo manual.</p>
-                  <p>• O sistema ordena automaticamente todas as referências em ordem alfabética no final do seu documento conforme a norma oficial.</p>
-                </div>
-              </div>
-
-              {/* Passo 6 */}
-              <div className="bg-[#0b162b]/85 backdrop-blur-md border border-cyan-500/30 p-5 rounded-3xl shadow-xl space-y-3">
-                <div className="flex items-center space-x-3 border-b border-white/10 pb-3">
-                  <div className="w-8 h-8 rounded-2xl bg-cyan-500 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-md">
-                    6
-                  </div>
-                  <div>
-                    <h3 className="font-extrabold text-white text-sm sm:text-base flex items-center gap-2">
-                      <FileDown className="w-4 h-4 text-cyan-400" />
-                      Passo 6: Validação & Download do PDF Vetorial (Etapas 5 e 6)
-                    </h3>
-                    <p className="text-xs text-cyan-300">Gere e baixe seu trabalho finalizado</p>
-                  </div>
-                </div>
-                <div className="text-xs text-slate-200 leading-relaxed space-y-1.5 pl-2">
-                  <p>• Na etapa de Validação, o app verifica as margens (3cm superior/esquerda e 2cm inferior/direita) e font-family (Times New Roman / Arial).</p>
-                  <p>• Na etapa de Prévia, confira as folhas A4 e clique no botão <strong>"Gerar e Baixar PDF"</strong> para baixar o documento vetorial com texto pesquisável e perfeito para impressão e envio ao professor!</p>
+                  <p>• Use o botão <strong>"Colar Texto"</strong> para transferir rapidamente textos copiados da web ou documentos.</p>
+                  <p>• Pule de capítulo facilmente clicando nos botões <strong>"Próximo Capítulo"</strong> e <strong>"Capítulo Anterior"</strong>.</p>
                 </div>
               </div>
 
@@ -1158,7 +1472,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
 
-        {/* TAB 6: PAINEL EXCLUSIVO DO ADMIN (theu@app.com) */}
+        {/* TAB 7: PAINEL EXCLUSIVO DO ADMIN (theu@app.com) */}
         {activeTab === 'adm' && isAdmin && (
           <div className="space-y-6 max-w-4xl mx-auto">
             
@@ -1277,7 +1591,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <div className="space-y-1.5 sm:col-span-2">
                     <Label className="text-xs font-bold text-slate-200">Nome da Instituição Selecionada</Label>
                     <Input
-                      placeholder="Ex: CENTRO TECNOLÓGICO DE APRENDIZAGEM SRA. SANTANA"
+                      placeholder="Ex: FACULDADE DE TECNOLOGIA E CIÊNCIAS DA BAHIA"
                       value={adminInstName}
                       onChange={(e) => setAdminInstName(e.target.value)}
                       className="bg-black/40 border-white/20 text-white text-xs rounded-xl h-9 font-bold"
@@ -1287,10 +1601,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
                   <div className="space-y-1.5 sm:col-span-2">
                     <Label className="text-xs font-bold text-amber-300 uppercase">
-                      Digite o Nome do Novo Curso (Ex: Técnico em Enfermagem):
+                      Digite o Nome do Novo Curso:
                     </Label>
                     <Input
-                      placeholder="Ex: Técnico em Enfermagem"
+                      placeholder="Ex: Direito"
                       value={adminCourseName}
                       onChange={(e) => setAdminCourseName(e.target.value)}
                       className="bg-black/60 border-amber-400/50 text-white text-xs rounded-xl h-10 focus:ring-2 focus:ring-amber-400"
@@ -1338,39 +1652,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </div>
                 </div>
 
-                {/* Logo Upload for Admin Model */}
-                <div className="pt-2">
-                  <Label className="text-xs font-bold text-slate-200 block mb-1.5">Logo da Instituição (Opcional)</Label>
-                  {adminLogoUrl ? (
-                    <div className="flex items-center space-x-3 p-2 bg-black/40 border border-white/20 rounded-xl">
-                      <img src={adminLogoUrl} alt="Logo" className="h-10 w-auto bg-white p-1 rounded" />
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => setAdminLogoUrl('')}
-                        className="text-[10px] h-7 px-2"
-                      >
-                        Remover Logo
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="border border-dashed border-white/20 rounded-xl p-3 text-center bg-black/30">
-                      <label htmlFor="admin-logo-file" className="cursor-pointer inline-flex items-center space-x-2 text-xs text-amber-300 font-bold hover:underline">
-                        <Upload className="w-4 h-4" />
-                        <span>Carregar Imagem da Logo</span>
-                        <input
-                          id="admin-logo-file"
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={handleAdminLogoUpload}
-                        />
-                      </label>
-                    </div>
-                  )}
-                </div>
-
                 <Button
                   type="submit"
                   disabled={isSubmittingTemplate}
@@ -1380,39 +1661,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </Button>
               </form>
             </div>
-
-            {/* List of Models created by Admin */}
-            {dbCustomTemplates.length > 0 && (
-              <div className="bg-white/10 backdrop-blur-md border border-white/20 p-5 rounded-3xl space-y-3">
-                <h3 className="text-sm font-bold text-amber-300 border-b border-white/10 pb-2">
-                  Modelos Publicados ({dbCustomTemplates.length})
-                </h3>
-
-                <div className="space-y-2">
-                  {dbCustomTemplates.map((custom) => (
-                    <div key={custom.id} className="p-3 bg-black/40 border border-white/15 rounded-2xl flex items-center justify-between">
-                      <div>
-                        <p className="font-extrabold text-white text-xs">{custom.institution_name}</p>
-                        <p className="text-[11px] text-slate-300">{custom.institution_course} • {custom.institution_city}/{custom.institution_state}</p>
-                      </div>
-
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDeleteCustomTemplate(custom.id)}
-                        className="text-red-400 hover:bg-red-500/20 h-8 w-8 p-0 rounded-xl"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         )}
 
-        {/* TAB 7: MEU PERFIL */}
+        {/* TAB 8: MEU PERFIL */}
         {activeTab === 'perfil' && (
           <div className="max-w-md mx-auto space-y-4">
             <div className="bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-5">

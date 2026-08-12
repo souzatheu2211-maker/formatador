@@ -14,7 +14,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   project,
   onBack,
 }) => {
-  // Zoom inicial em 40% (0.4) para telas mobile/celulares e 90% (0.9) para desktop
   const [zoom, setZoom] = useState<number>(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 640) {
       return 0.4;
@@ -25,7 +24,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   useEffect(() => {
-    // Garante o ajuste de zoom para 40% caso abra em mobile
     if (typeof window !== 'undefined' && window.innerWidth < 640) {
       setZoom(0.4);
     }
@@ -47,6 +45,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   const conclusionSections = project.sections.filter((s) => s.type === 'conclusao');
 
   const selectedFont = project.settings.fontFamily || 'Times New Roman';
+  const refSectionNumber = project.sections.filter((s) => s.level === 1).length + 1;
 
   return (
     <div className="max-w-7xl mx-auto space-y-4 pb-16">
@@ -91,7 +90,6 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </Button>
           </div>
 
-          {/* PDF Vetorial Direct Button */}
           <Button
             onClick={handleOpenPdfPage}
             disabled={isGeneratingPdf}
@@ -265,7 +263,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 {project.references.length > 0 && (
                   <div className="flex items-end justify-between w-full pt-2 my-1">
                     <span className="shrink-0 font-bold uppercase text-[12pt] pr-1" style={{ fontFamily: selectedFont }}>
-                      REFERÊNCIAS
+                      {refSectionNumber} REFERÊNCIAS
                     </span>
                     
                     <span className="flex-1 border-b-2 border-dotted border-slate-800 mb-[4px] mx-1" />
@@ -390,7 +388,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
               <div>
                 <h2 className="font-bold uppercase tracking-wide text-[12pt] mb-6" style={{ fontFamily: selectedFont }}>
-                  REFERÊNCIAS
+                  {refSectionNumber} REFERÊNCIAS
                 </h2>
 
                 <div className="space-y-4 text-justify text-[12pt] leading-normal" style={{ fontFamily: selectedFont }}>

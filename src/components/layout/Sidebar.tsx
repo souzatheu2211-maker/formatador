@@ -10,13 +10,14 @@ import {
   ChevronRight,
   ShieldAlert,
   Building2,
-  HelpCircle
+  HelpCircle,
+  Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface SidebarProps {
-  activeTab: 'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'adm' | 'perfil' | 'tutorial';
-  setActiveTab: (tab: 'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'adm' | 'perfil' | 'tutorial') => void;
+  activeTab: 'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'fatec' | 'adm' | 'perfil' | 'tutorial';
+  setActiveTab: (tab: 'dashboard' | 'trabalhos' | 'modelos' | 'cetass' | 'fatec' | 'adm' | 'perfil' | 'tutorial') => void;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   currentUser: any;
@@ -42,6 +43,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'trabalhos', label: 'Meus Trabalhos', icon: FolderOpen },
     { id: 'modelos', label: 'Modelos FSSS', icon: GraduationCap },
     { id: 'cetass', label: 'Modelos CETASS', icon: Building2 },
+    { id: 'fatec', label: 'Modelos FATEC', icon: Award },
     { id: 'tutorial', label: 'Tutorial Passo a Passo', icon: HelpCircle },
     { id: 'perfil', label: 'Meu Perfil', icon: User },
   ] as const;

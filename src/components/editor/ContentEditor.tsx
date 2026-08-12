@@ -6,7 +6,10 @@ import {
   Type,
   Maximize2,
   Check,
-  X
+  X,
+  Clipboard,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
@@ -81,8 +84,8 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   const [isExpandedModalOpen, setIsExpandedModalOpen] = useState(false);
   const [popupText, setPopupText] = useState('');
 
-  const currentSection =
-    project.sections.find((s) => s.id === selectedSectionId) || project.sections[0];
+  const currentSectionIndex = project.sections.findIndex((s) => s.id === selectedSectionId);
+  const currentSection = project.sections[currentSectionIndex >= 0 ? currentSectionIndex : 0];
 
   // Estado local para digitação fluida sem latência de re-renderização global
   const [localText, setLocalText] = useState<string>('');
@@ -127,6 +130,30 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
       clearTimeout(debounceTimerRef.current);
     }
     syncToParent(localText);
+  };
+
+  // Navegar entre capítulos
+  const handleNavigateSection = (direction: 'prev' | 'next') => {
+    syncToParent(localText);
+    const targetIndex = direction === 'prev' ? currentSectionIndex - 1 : currentSectionIndex + 1;
+    if (targetIndex >= 0 && targetIndex < project.sections.length) {
+      setSelectedSectionId(project.sections[targetIndex].id);
+    }
+  };
+
+  // Botão de Colar do Clipboard
+  const handlePasteFromClipboard = async (target: 'main' | 'popup' = 'main') => {
+    try {
+      const textFromClipboard = await navigator.clipboard.readText();
+      if (textFromClipboard) {
+        insertTextAtCursor(textFromClipboard, target);
+        showSuccess('Texto colado da área de transferência!');
+      } else {
+        showError('A área de transferência está vazia.');
+      }
+    } catch (err) {
+      showError('Use Ctrl+V para colar diretamente no campo de texto.');
+    }
   };
 
   // Handler para abrir o Pop Up de escrita livre
@@ -245,7 +272,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
           3. Redação e Conteúdo dos Capítulos
         </h2>
         <p className="text-xs sm:text-sm text-slate-200 mt-1">
-          Escreva livremente o texto do seu trabalho. Use o botão de Pop-Up de Escrita Expandida para visualizar e digitar grandes blocos com conforto.
+          Escreva ou cole o texto do seu trabalho. Você pode usar os botões para navegar facilmente pelos capítulos.
         </p>
       </div>
 
@@ -285,31 +312,69 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
         {/* Right Panel: Section Content Editor */}
         <div className="lg:col-span-3 bg-[#0b1528]/80 backdrop-blur-sm rounded-2xl border border-white/15 shadow-xl flex flex-col min-h-[480px]">
           
-          <div className="p-3.5 sm:p-4 border-b border-white/10 flex items-center justify-between">
+          <div className="p-3.5 sm:p-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center space-x-2">
               <span className="font-mono text-xs font-bold text-cyan-400">
                 {currentSection.numbering || 'Seção'}
               </span>
-              <h3 className="text-sm sm:text-md font-bold text-white truncate">
+              <h3 className="text-sm sm:text-md font-bold text-white truncate max-w-[200px] sm:max-w-md">
                 {currentSection.title}
               </h3>
             </div>
 
-            {/* BOTÃO DE ABRIR O POP-UP DE ESCRITA EXPANDIDA */}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleOpenExpandedModal}
-              className="text-xs bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-400/40 h-8 px-3 rounded-xl font-bold flex items-center gap-1.5 shadow-md"
-              title="Abrir Pop-Up de escrita expandida em tela cheia"
-            >
-              <Maximize2 className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Expandir (Pop-Up)</span>
-            </Button>
+            {/* Quick Chapter Nav + Pop-Up Button */}
+            <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-1 bg-black/40 p-1 rounded-xl border border-white/10">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  disabled={currentSectionIndex <= 0}
+                  onClick={() => handleNavigateSection('prev')}
+                  className="h-7 w-7 text-slate-200 hover:text-white disabled:opacity-30"
+                  title="Capítulo Anterior"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </Button>
+                <span className="text-[10px] text-slate-300 font-mono px-1">
+                  {currentSectionIndex + 1}/{project.sections.length}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  disabled={currentSectionIndex >= project.sections.length - 1}
+                  onClick={() => handleNavigateSection('next')}
+                  className="h-7 w-7 text-slate-200 hover:text-white disabled:opacity-30"
+                  title="Próximo Capítulo"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </div>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleOpenExpandedModal}
+                className="text-xs bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-400/40 h-8 px-2.5 rounded-xl font-bold flex items-center gap-1 shadow-md"
+                title="Abrir Pop-Up de escrita em tela cheia"
+              >
+                <Maximize2 className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Expandir</span>
+              </Button>
+            </div>
           </div>
 
           {/* Editor Formatting Toolbar */}
           <div className="p-2.5 bg-black/40 border-b border-white/10 flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handlePasteFromClipboard('main')}
+              className="text-xs bg-cyan-600/30 text-cyan-200 border-cyan-400/40 hover:bg-cyan-500/40 font-bold"
+            >
+              <Clipboard className="w-3.5 h-3.5 mr-1 text-cyan-300" />
+              Colar Texto
+            </Button>
+
             <Button
               variant="outline"
               size="sm"
@@ -327,7 +392,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               className="text-xs bg-cyan-500/20 text-cyan-300 border-cyan-400/40 hover:bg-cyan-500/30 font-bold"
             >
               <Quote className="w-3.5 h-3.5 mr-1 text-cyan-400" />
-              + Citação Longa (4cm)
+              + Citação (4cm)
             </Button>
 
             <div className="ml-auto flex items-center space-x-1">
@@ -356,28 +421,41 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               value={localText}
               onChange={handleTextareaChange}
               onBlur={handleTextareaBlur}
-              placeholder="Digite seu texto livremente aqui...\n\nPressione Enter para mudar de linha ou pular parágrafos."
+              placeholder="Digite ou cole seu texto livremente aqui..."
             />
           </div>
         </div>
       </div>
 
-      {/* Navigation Buttons */}
-      <div className="flex justify-between pt-4 gap-2">
+      {/* Navigation Buttons between Steps */}
+      <div className="flex justify-between items-center pt-4 gap-2">
         <Button variant="outline" size="sm" onClick={onBack} className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 rounded-xl">
           ← Estrutura
         </Button>
 
-        <Button
-          onClick={() => {
-            syncToParent(localText);
-            onNext();
-          }}
-          size="sm"
-          className="bg-cyan-600 hover:bg-cyan-500 text-white text-xs px-6 font-bold rounded-xl shadow-lg shadow-cyan-500/20"
-        >
-          Referências →
-        </Button>
+        <div className="flex items-center space-x-2">
+          {currentSectionIndex < project.sections.length - 1 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleNavigateSection('next')}
+              className="text-xs bg-white/10 border-white/20 text-cyan-300 hover:bg-cyan-500/20 rounded-xl font-bold"
+            >
+              Próximo Capítulo →
+            </Button>
+          )}
+
+          <Button
+            onClick={() => {
+              syncToParent(localText);
+              onNext();
+            }}
+            size="sm"
+            className="bg-cyan-600 hover:bg-cyan-500 text-white text-xs px-6 font-bold rounded-xl shadow-lg shadow-cyan-500/20"
+          >
+            Ir para Referências →
+          </Button>
+        </div>
       </div>
 
       {/* POP-UP DE ESCRITA EXPANDIDA / TELA CHEIA */}
@@ -407,6 +485,16 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
             <Button
               variant="outline"
               size="sm"
+              onClick={() => handlePasteFromClipboard('popup')}
+              className="text-xs bg-cyan-600/30 text-cyan-200 border-cyan-400/40 hover:bg-cyan-500/40 font-bold h-8"
+            >
+              <Clipboard className="w-3.5 h-3.5 mr-1 text-cyan-300" />
+              Colar Texto
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => handleApplyBold('popup')}
               className="text-xs bg-white/10 text-white border-white/20 hover:bg-white/20 font-bold h-8"
             >
@@ -421,7 +509,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               className="text-xs bg-cyan-500/20 text-cyan-300 border-cyan-400/40 hover:bg-cyan-500/30 font-bold h-8"
             >
               <Quote className="w-3.5 h-3.5 mr-1 text-cyan-400" />
-              + Citação Longa (4cm)
+              + Citação (4cm)
             </Button>
           </div>
 
@@ -468,7 +556,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL 1: CITAÇÃO LONGA (4cm) */}
+      {/* MODAL: CITAÇÃO LONGA (4cm) */}
       <Dialog open={isQuoteModalOpen} onOpenChange={setIsQuoteModalOpen}>
         <DialogContent className="bg-[#0f1d36] border-white/20 text-white rounded-2xl max-w-md">
           <DialogHeader>
@@ -477,7 +565,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               Inserir Citação Longa (ABNT 4cm)
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-300">
-              Citações diretas com mais de 3 linhas devem ter recuo de 4cm da margem esquerda, fonte tamanho 10pt e espaçamento simples.
+              Citações diretas com mais de 3 linhas devem ter recuo de 4cm da margem esquerda e fonte 10pt.
             </DialogDescription>
           </DialogHeader>
 
@@ -488,7 +576,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
                 value={quoteText}
                 onChange={(e) => setQuoteText(e.target.value)}
                 rows={4}
-                placeholder="Digite ou cole aqui o trecho exato do livro ou artigo..."
+                placeholder="Digite ou cole aqui o trecho exato..."
                 className="w-full p-2.5 text-xs bg-black/50 border border-white/20 text-white rounded-xl focus:ring-2 focus:ring-cyan-400 focus:outline-none"
               />
             </div>

@@ -196,6 +196,10 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       refPageNum = simulatedPage;
     }
 
+    // Calcula numeração das Referências
+    const level1Count = project.sections.filter((s) => s.level === 1).length;
+    const refNumStr = `${level1Count + 1} `;
+
     // --- SEGUNDO PASSO: CONSTRUÇÃO REAL DO PDF VETORIAL ---
 
     // === PÁGINA 1: CAPA ===
@@ -363,7 +367,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
     if (project.references.length > 0) {
       doc.setFont(fontName, 'bold');
       doc.setFontSize(12);
-      const refLabel = 'REFERÊNCIAS';
+      const refLabel = `${refNumStr}REFERÊNCIAS`;
       const refLabelWidth = doc.getTextWidth(refLabel);
       const pageNumStr = String(refPageNum);
       const pageNumWidth = doc.getTextWidth(pageNumStr);
@@ -392,7 +396,6 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
     // === PÁGINAS TEXTUAIS (PÁGINA 4 EM DIANTE) ===
     let currentPageNum = 4;
 
-    // Função isolada de cabeçalho que PRESERVA e RESTAURA rigorosamente a fonte do texto
     const printHeaderPageNum = () => {
       const savedFont = doc.getFont();
       const savedFontSize = doc.getFontSize();
@@ -401,7 +404,6 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       doc.setFontSize(10);
       doc.text(String(currentPageNum), rightBoundary, 15, { align: 'right' });
 
-      // Restaura exatamente a fonte e tamanho do corpo/citação
       doc.setFont(savedFont.fontName, savedFont.fontStyle);
       doc.setFontSize(savedFontSize);
     };
@@ -410,11 +412,9 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
     printHeaderPageNum();
     y = topMargin;
 
-    // Helper para renderizar parágrafos e citações garantindo consistência de fonte
     const renderParagraphOrQuote = (pText: string) => {
       if (!pText.trim()) return;
 
-      // CITAÇÃO LONGA (Recuo 4,0 cm, Fonte 10pt, Espaçamento simples 1,0)
       if (pText.startsWith('[CITAÇÃO_LONGA:')) {
         let quoteStr = pText.replace(/^\[CITAÇÃO_LONGA:\s*/i, '').replace(/\]$/, '').trim();
         if (quoteStr.startsWith('"') && quoteStr.endsWith('"')) {
@@ -422,19 +422,18 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
         }
 
         doc.setFont(fontName, 'normal');
-        doc.setFontSize(10); // Fonte 10pt ABNT NBR 10520
+        doc.setFontSize(10);
 
-        const quoteX = leftMargin + 40; // Recuo exato de 4,0 cm (40 mm)
-        const quoteWidth = printableWidth - 40; // 120 mm
+        const quoteX = leftMargin + 40;
+        const quoteWidth = printableWidth - 40;
         const quoteLines = doc.splitTextToSize(quoteStr, quoteWidth);
-        const quoteLineHeight = 10 * 0.3527 * 1.15; // Espaçamento simples (1,0)
+        const quoteLineHeight = 10 * 0.3527 * 1.15;
 
         quoteLines.forEach((qLine: string, qIdx: number) => {
           if (y + quoteLineHeight > maxY) {
             doc.addPage();
             currentPageNum++;
             printHeaderPageNum();
-            // Reafirma a fonte de citação
             doc.setFont(fontName, 'normal');
             doc.setFontSize(10);
             y = topMargin;
@@ -450,7 +449,6 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
         });
         y += 4;
       } else {
-        // PARÁGRAFO PADRÃO DO CORPO DO TRABALHO (Fonte 12pt, Recuo 1,25cm na 1ª linha)
         doc.setFont(fontName, 'normal');
         doc.setFontSize(12);
 
@@ -466,7 +464,6 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
             doc.addPage();
             currentPageNum++;
             printHeaderPageNum();
-            // Reafirma estritamente a fonte do corpo
             doc.setFont(fontName, 'normal');
             doc.setFontSize(12);
             y = topMargin;
@@ -520,7 +517,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       });
     });
 
-    // Conclusão (Folha Própria)
+    // Conclusão
     conclusionSections.forEach((sec) => {
       doc.addPage();
       currentPageNum++;
@@ -543,7 +540,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       });
     });
 
-    // Referências (Folha Própria)
+    // Referências (com o número sequencial no lado esquerdo)
     if (project.references.length > 0) {
       doc.addPage();
       currentPageNum++;
@@ -552,7 +549,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
 
       doc.setFont(fontName, 'bold');
       doc.setFontSize(12);
-      doc.text('REFERÊNCIAS', leftMargin, y);
+      doc.text(`${refNumStr}REFERÊNCIAS`, leftMargin, y);
       y += standardLineHeight + 4;
 
       const sortedReferences = [...project.references].sort((a, b) =>
@@ -581,7 +578,6 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       });
     }
 
-    // DOWNLOAD DIRETO DO ARQUIVO .PDF
     const safeFilename = (filename || 'Trabalho_ABNT').replace(/[^a-zA-Z0-9_-]/g, '_');
     doc.save(`${safeFilename}.pdf`);
 

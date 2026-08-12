@@ -224,10 +224,10 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
                 {idx + 1}.
               </span>
               <Input
-                placeholder="Nome completo do aluno"
+                placeholder="Digite o nome completo do aluno aqui..."
                 value={student.name}
                 onChange={(e) => handleStudentNameChange(student.id, e.target.value)}
-                className="flex-1 text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
+                className="flex-1 text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400 font-medium"
               />
               {project.students.length > 1 && (
                 <Button
@@ -255,7 +255,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             <Label htmlFor="work-title" className="text-xs text-slate-200 font-semibold">Título do Trabalho</Label>
             <Input
               id="work-title"
-              placeholder="Ex: TÍTULO DO TRABALHO ACADÊMICO"
+              placeholder="Digite o título principal do trabalho em maiúsculas..."
               value={project.academic.title}
               onChange={(e) => handleAcademicChange('title', e.target.value)}
               className="font-bold uppercase text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
@@ -266,7 +266,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             <Label htmlFor="work-subtitle" className="text-xs text-slate-200 font-semibold">Subtítulo (se houver)</Label>
             <Input
               id="work-subtitle"
-              placeholder="Ex: Subtítulo explicativo"
+              placeholder="Digite o subtítulo do trabalho..."
               value={project.academic.subtitle || ''}
               onChange={(e) => handleAcademicChange('subtitle', e.target.value)}
               className="text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
@@ -298,7 +298,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             <Label htmlFor="work-advisor" className="text-xs text-slate-200 font-semibold">Professor / Orientador</Label>
             <Input
               id="work-advisor"
-              placeholder="Ex: Prof. Dr. Orientador"
+              placeholder="Ex: Prof. Dr. Nome do Orientador"
               value={project.academic.advisor}
               onChange={(e) => handleAcademicChange('advisor', e.target.value)}
               className="text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
@@ -316,7 +316,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
               rows={3}
               value={project.settings.natureText}
               onChange={(e) => handleSettingChange('natureText', e.target.value)}
-              placeholder="Ex: Trabalho acadêmico apresentado como requisito parcial para obtenção de nota na disciplina X..."
+              placeholder="Ex: Trabalho acadêmico apresentado como requisito parcial para obtenção de nota..."
               className="w-full p-2.5 text-xs bg-black/40 border border-white/20 text-white rounded-xl focus:ring-2 focus:ring-cyan-400 focus:outline-none"
             />
           </div>
