@@ -31,7 +31,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setIsOpen,
   currentUser,
   onLogout,
-  avatarUrl = '',,
+  avatarUrl = '',
 }) => {
   const userNickname = currentUser?.nickname || currentUser?.email?.split('@')[0] || 'Estudante';
   const userInitial = userNickname ? userNickname.charAt(0).toUpperCase() : 'E';
