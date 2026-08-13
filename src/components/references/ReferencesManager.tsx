@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
-import { BookMarked, Plus, Trash2 } from 'lucide-react';
+import { BookMarked, Plus, Trash2, Clipboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { AbntProject, ReferenceItem, ReferenceType } from '@/types/abnt';
+import { AbntProject, ReferenceItem } from '@/types/abnt';
 import { formatAbntReference } from '@/lib/abnt/formatter';
-import { showSuccess } from '@/utils/toast';
+import { showSuccess, showError } from '@/utils/toast';
 
 interface ReferencesManagerProps {
   project: AbntProject;
@@ -21,59 +19,22 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
   onNext,
   onBack,
 }) => {
-  const [type, setType] = useState<ReferenceType>('livro');
-  const [author, setAuthor] = useState('');
-  const [title, setTitle] = useState('');
-  const [subtitle, setSubtitle] = useState('');
-  const [city, setCity] = useState('');
-  const [publisher, setPublisher] = useState('');
-  const [year, setYear] = useState('');
-  const [edition, setEdition] = useState('');
-  const [url, setUrl] = useState('');
-  const [accessDate, setAccessDate] = useState('');
-  const [journal, setJournal] = useState('');
-
   const [manualInput, setManualInput] = useState('');
-  const [isManualMode, setIsManualMode] = useState(false);
 
   const handleAddReference = () => {
-    if (isManualMode) {
-      if (!manualInput.trim()) return;
-      const newRef: ReferenceItem = {
-        id: 'ref-' + Date.now(),
-        type: 'outro',
-        author: '',
-        title: '',
-        city: '',
-        year: '',
-        manualReference: manualInput.trim(),
-      };
-      onChange({
-        ...project,
-        references: [...project.references, newRef],
-      });
-      setManualInput('');
-      showSuccess('Referência manual adicionada!');
-      return;
-    }
-
-    if (!author.trim() || !title.trim()) {
+    if (!manualInput.trim()) {
+      showError('Digite ou cole o texto da referência antes de adicionar.');
       return;
     }
 
     const newRef: ReferenceItem = {
       id: 'ref-' + Date.now(),
-      type,
-      author,
-      title,
-      subtitle,
-      city,
-      publisher,
-      year,
-      edition,
-      url,
-      accessDate,
-      journal,
+      type: 'outro',
+      author: '',
+      title: '',
+      city: '',
+      year: '',
+      manualReference: manualInput.trim(),
     };
 
     onChange({
@@ -81,16 +42,22 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
       references: [...project.references, newRef],
     });
 
-    setAuthor('');
-    setTitle('');
-    setSubtitle('');
-    setCity('');
-    setPublisher('');
-    setYear('');
-    setEdition('');
-    setUrl('');
-    setJournal('');
+    setManualInput('');
     showSuccess('Referência bibliográfica adicionada!');
+  };
+
+  const handlePasteFromClipboard = async () => {
+    try {
+      const textFromClipboard = await navigator.clipboard.readText();
+      if (textFromClipboard) {
+        setManualInput((prev) => (prev ? `${prev}\n${textFromClipboard}` : textFromClipboard));
+        showSuccess('Texto da referência colado!');
+      } else {
+        showError('A área de transferência está vazia.');
+      }
+    } catch (err) {
+      showError('Use Ctrl+V para colar na caixa de texto.');
+    }
   };
 
   const handleRemoveReference = (id: string) => {
@@ -102,141 +69,76 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-12 text-white">
+    <div className="max-w-4xl mx-auto space-y-6 pb-12 text-white">
       {/* Header */}
-      <div className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 shadow-xl">
-        <h2 className="text-xl font-bold flex items-center gap-2">
+      <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl">
+        <h2 className="text-lg sm:text-xl font-bold flex items-center gap-2">
           <BookMarked className="w-5 h-5 text-cyan-400" />
           4. Referências Bibliográficas (NBR 6023)
         </h2>
-        <p className="text-sm text-slate-200 mt-1">
-          Cadastre os livros, artigos e sites consultados.
+        <p className="text-xs sm:text-sm text-slate-200 mt-1">
+          Digite ou cole suas referências já formatadas ou copiadas dos sites/livros.
         </p>
       </div>
 
-      {/* Add Reference Form */}
-      <div className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 shadow-xl space-y-6">
+      {/* Add Reference Form - Simplified Direct Manual Input */}
+      <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl space-y-4">
         <div className="flex items-center justify-between border-b border-white/10 pb-2">
-          <h3 className="text-md font-bold text-cyan-300">
+          <h3 className="text-sm font-bold text-cyan-300">
             Adicionar Nova Referência
           </h3>
+
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
-            onClick={() => setIsManualMode(!isManualMode)}
-            className="text-xs text-cyan-300 hover:bg-white/10 font-bold"
+            onClick={handlePasteFromClipboard}
+            className="text-xs bg-gradient-to-r from-cyan-600/40 to-blue-600/40 text-cyan-200 border-cyan-400/50 hover:from-cyan-500/50 font-extrabold h-8 px-3 rounded-xl shadow-md"
           >
-            {isManualMode ? 'Usar Formulário Guiado' : 'Inserir Pronta (Manual)'}
+            <Clipboard className="w-3.5 h-3.5 mr-1.5 text-cyan-300" />
+            Colar Texto
           </Button>
         </div>
 
-        {isManualMode ? (
-          <div className="space-y-3">
-            <Label className="text-xs text-slate-200">Digite a referência pronta em padrão ABNT</Label>
-            <textarea
-              className="w-full p-3 text-sm bg-black/40 border border-white/20 text-white rounded-xl focus:ring-2 focus:ring-cyan-400"
-              rows={3}
-              placeholder="Ex: SILVA, João. Metodologia Científica. São Paulo: Editora X, 2024."
-              value={manualInput}
-              onChange={(e) => setManualInput(e.target.value)}
-            />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2 md:col-span-2">
-              <Label className="text-xs text-slate-200">Tipo de Documento</Label>
-              <Select value={type} onValueChange={(val: ReferenceType) => setType(val)}>
-                <SelectTrigger className="bg-black/40 border-white/20 text-white text-xs">
-                  <SelectValue placeholder="Selecione o tipo" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-white/20 text-white">
-                  <SelectItem value="livro">Livro</SelectItem>
-                  <SelectItem value="artigo">Artigo de Revista / Periódico</SelectItem>
-                  <SelectItem value="site">Site / Página da Web</SelectItem>
-                  <SelectItem value="tese">Tese / Dissertação / Monografia</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2 md:col-span-2">
-              <Label className="text-xs text-slate-200">Autor(es)</Label>
-              <Input
-                placeholder="Ex: SILVA, João Paulo da"
-                value={author}
-                onChange={(e) => setAuthor(e.target.value)}
-                className="bg-black/40 border-white/20 text-white text-xs"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-xs text-slate-200">Título Principal</Label>
-              <Input
-                placeholder="Ex: Metodologia da Pesquisa Científica"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="bg-black/40 border-white/20 text-white text-xs"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-xs text-slate-200">Subtítulo (se houver)</Label>
-              <Input
-                placeholder="Ex: um guia de orientação"
-                value={subtitle}
-                onChange={(e) => setSubtitle(e.target.value)}
-                className="bg-black/40 border-white/20 text-white text-xs"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-xs text-slate-200">Cidade de Publicação</Label>
-              <Input
-                placeholder="Ex: São Paulo"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="bg-black/40 border-white/20 text-white text-xs"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-xs text-slate-200">Ano</Label>
-              <Input
-                placeholder="Ex: 2026"
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-                className="bg-black/40 border-white/20 text-white text-xs"
-              />
-            </div>
-          </div>
-        )}
+        <div className="space-y-2">
+          <Label className="text-xs text-slate-200 font-semibold">
+            Digite ou cole a referência pronta:
+          </Label>
+          <textarea
+            className="w-full p-3 text-xs sm:text-sm bg-black/50 border border-white/20 text-white rounded-xl focus:ring-2 focus:ring-cyan-400 focus:outline-none placeholder-slate-400 font-serif leading-relaxed"
+            rows={3}
+            placeholder="Ex: SILVA, João Paulo da. Metodologia Científica Aplicada à Saúde. 2. ed. São Paulo: Editora Acadêmica, 2024."
+            value={manualInput}
+            onChange={(e) => setManualInput(e.target.value)}
+          />
+        </div>
 
         <Button
           onClick={handleAddReference}
-          className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl"
+          className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl h-9 px-4 shadow-lg shadow-cyan-500/20"
         >
-          <Plus className="w-4 h-4 mr-1" />
-          Adicionar Referência
+          <Plus className="w-4 h-4 mr-1.5" />
+          Adicionar Referência à Lista
         </Button>
       </div>
 
       {/* List of Added References */}
-      <div className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 shadow-xl space-y-4">
-        <h3 className="text-md font-bold text-cyan-300 border-b border-white/10 pb-2">
+      <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl space-y-4">
+        <h3 className="text-sm font-bold text-cyan-300 border-b border-white/10 pb-2">
           Referências Cadastradas ({project.references.length})
         </h3>
 
         {project.references.length === 0 ? (
-          <p className="text-sm text-slate-300 py-4 text-center">
-            Nenhuma referência cadastrada ainda.
+          <p className="text-xs text-slate-300 py-6 text-center italic">
+            Nenhuma referência cadastrada no momento.
           </p>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {project.references.map((ref, i) => (
               <div
                 key={ref.id}
-                className="p-3 bg-black/40 border border-white/15 rounded-xl flex items-start justify-between gap-4 text-sm font-serif"
+                className="p-3 bg-black/40 border border-white/15 rounded-xl flex items-start justify-between gap-4 text-xs sm:text-sm font-serif"
               >
-                <div className="space-y-1 text-slate-100">
+                <div className="space-y-1 text-slate-100 flex-1">
                   <span className="text-xs font-mono font-bold text-cyan-400 mr-2">
                     [{i + 1}]
                   </span>
@@ -251,7 +153,8 @@ export const ReferencesManager: React.FC<ReferencesManagerProps> = ({
                   variant="ghost"
                   size="icon"
                   onClick={() => handleRemoveReference(ref.id)}
-                  className="text-slate-400 hover:text-red-400 shrink-0"
+                  className="text-slate-400 hover:text-red-400 shrink-0 h-8 w-8"
+                  title="Excluir referência"
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>

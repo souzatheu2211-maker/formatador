@@ -9,6 +9,7 @@ export interface FsssCourseTemplate {
 }
 
 const FSSS_LOGO = '/logo_fsss.png';
+const ENFERMAGEM_LOGO = '/logo_enfermagem.png';
 
 export const FSSS_ENFERMAGEM_ADVISORS = [
   'Ms. Edlam de Souza Santos',
@@ -118,7 +119,7 @@ const createFsssProject = (courseName: string, idSuffix: string): AbntProject =>
       course: `CURSO DE BACHARELADO EM ${courseName.toUpperCase()}`,
       city: 'ALAGOINHAS',
       state: 'BA',
-      logoUrl: FSSS_LOGO,
+      logoUrl: isEnfermagem ? ENFERMAGEM_LOGO : FSSS_LOGO,
     },
     students: [{ id: 'st-fsss-1', name: '' }],
     academic: {
