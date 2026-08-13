@@ -1,16 +1,11 @@
 import React from 'react';
 import {
-  GraduationCap,
   ArrowRight,
   Sparkles,
   Flame,
   Building2,
-  Award,
-  BookMarked,
-  CheckCircle2,
   Instagram,
   Code2,
-  Zap,
   BookOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -20,57 +15,6 @@ interface HomeProps {
 }
 
 export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
-  const institutionCards = [
-    {
-      id: 'fsaa',
-      name: 'FACULDADE SANTO ANTÔNIO',
-      acronym: 'FSAA',
-      city: 'Alagoinhas - BA',
-      logo: '/logo_fsaa.png',
-      badge: 'FSAA 2026',
-      colorBorder: 'border-cyan-500/40 hover:border-cyan-400',
-      badgeBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
-      courses: 'Direito, Enfermagem, Odontologia, ADS, Administração +9 cursos',
-      icon: BookMarked,
-    },
-    {
-      id: 'fsss',
-      name: 'FACULDADE SANTÍSSIMO SACRAMENTO',
-      acronym: 'FSSS',
-      city: 'Alagoinhas - BA',
-      logo: '/logo_fsss.png',
-      badge: 'FSSS 2026',
-      colorBorder: 'border-cyan-500/40 hover:border-cyan-400',
-      badgeBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
-      courses: 'Enfermagem, Direito, Psicologia, SI, Contábeis +4 cursos',
-      icon: GraduationCap,
-    },
-    {
-      id: 'cetass',
-      name: 'CENTRO TECNOLÓGICO SRA. SANTANA',
-      acronym: 'CETASS',
-      city: 'Alagoinhas - BA',
-      logo: '/logo_cetass.png',
-      badge: 'CETASS 2026',
-      colorBorder: 'border-emerald-500/40 hover:border-emerald-400',
-      badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
-      courses: 'Técnico em Enfermagem, Radiologia, Nutrição +13 cursos',
-      icon: Building2,
-    },
-    {
-      id: 'fatec',
-      name: 'FACULDADE DE TECNOLOGIA DA BAHIA',
-      acronym: 'FATEC',
-      city: 'Alagoinhas - BA',
-      logo: '/logo_fatec.png',
-      badge: 'FATEC 2026',
-      colorBorder: 'border-blue-500/40 hover:border-blue-400',
-      badgeBg: 'bg-blue-500/20 text-blue-300 border-blue-400/40',
-      courses: 'Engenharias, Direito, Administração, Odonto +8 cursos',
-      icon: Award,
-    },
-  ];
-
   return (
     <div
       className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-white relative bg-cover bg-center bg-fixed overflow-y-auto"
@@ -85,9 +29,7 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
           
           {/* Logo & App Title */}
           <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-cyan-400 via-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/30">
-              <GraduationCap className="w-5 h-5" />
-            </div>
+            <img src="/app_icon.png" alt="THEU FORMATA PRA VC" className="w-9 h-9 rounded-2xl object-cover shadow-lg border border-cyan-400/30" />
             <div>
               <h1 className="text-base sm:text-lg font-black text-white tracking-tight uppercase">
                 THEU FORMATA PRA VC
@@ -109,10 +51,10 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
       </header>
 
       {/* Hero Body Content */}
-      <main className="flex-1 max-w-5xl mx-auto w-full p-4 sm:p-6 lg:p-8 space-y-8 z-10 my-auto">
+      <main className="flex-1 max-w-4xl mx-auto w-full p-4 sm:p-6 space-y-6 z-10 my-auto">
         
-        {/* Main Hero Card */}
-        <div className="bg-[#081224]/85 backdrop-blur-xl border border-cyan-500/30 p-6 sm:p-8 rounded-3xl shadow-2xl text-center space-y-5 relative overflow-hidden">
+        {/* Main Hero Card Central */}
+        <div className="bg-[#081224]/85 backdrop-blur-xl border border-cyan-500/30 p-5 sm:p-8 rounded-3xl shadow-2xl text-center space-y-5 relative overflow-hidden">
           
           <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-32 bg-cyan-500/15 blur-3xl rounded-full pointer-events-none" />
 
@@ -126,7 +68,7 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
 
           {/* Title */}
           <div className="space-y-2">
-            <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight uppercase drop-shadow-md">
+            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight uppercase drop-shadow-md">
               SEU TRABALHO PRONTO SEM ESTRESSE DA ABNT
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 font-medium max-w-xl mx-auto">
@@ -144,92 +86,96 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
             </p>
           </div>
 
+          {/* MODELOS DE FACULDADE DE FORMA REDUZIDA E COMPACTA DENTRO DA CAIXA CENTRAL */}
+          <div className="pt-2 space-y-2.5 max-w-xl mx-auto text-left">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black text-cyan-300 uppercase tracking-tight flex items-center gap-1.5">
+                <Building2 className="w-4 h-4 text-cyan-400" />
+                MODELOS POR FACULDADE (CLIQUE PARA ACESSAR)
+              </span>
+              <span className="text-[10px] text-slate-400 font-semibold hidden sm:inline">
+                Modelos 2026
+              </span>
+            </div>
+
+            {/* GRID COMPACTO DAS FACULDADES */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              
+              {/* FSAA COMPACTO */}
+              <button
+                type="button"
+                onClick={onGoToAuth}
+                className="bg-[#0b1832] hover:bg-[#0d2242] border border-cyan-500/30 hover:border-cyan-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
+              >
+                <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
+                  <img src="/logo_fsaa.png" alt="FSAA" className="max-h-6 w-auto object-contain" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="font-extrabold text-white text-xs truncate group-hover:text-cyan-300">FSAA</h4>
+                  <p className="text-[10px] text-cyan-300/80 font-bold truncate">Santo Antônio</p>
+                </div>
+              </button>
+
+              {/* FSSS COMPACTO */}
+              <button
+                type="button"
+                onClick={onGoToAuth}
+                className="bg-[#0b1832] hover:bg-[#0d2242] border border-cyan-500/30 hover:border-cyan-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
+              >
+                <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
+                  <img src="/logo_fsss.png" alt="FSSS" className="max-h-6 w-auto object-contain" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="font-extrabold text-white text-xs truncate group-hover:text-cyan-300">FSSS</h4>
+                  <p className="text-[10px] text-cyan-300/80 font-bold truncate">Santíssimo Sacr.</p>
+                </div>
+              </button>
+
+              {/* CETASS COMPACTO */}
+              <button
+                type="button"
+                onClick={onGoToAuth}
+                className="bg-[#0b1832] hover:bg-[#0a2838] border border-emerald-500/30 hover:border-emerald-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
+              >
+                <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
+                  <img src="/logo_cetass.png" alt="CETASS" className="max-h-6 w-auto object-contain" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="font-extrabold text-white text-xs truncate group-hover:text-emerald-300">CETASS</h4>
+                  <p className="text-[10px] text-emerald-300/80 font-bold truncate">Sra. Santana</p>
+                </div>
+              </button>
+
+              {/* FATEC COMPACTO */}
+              <button
+                type="button"
+                onClick={onGoToAuth}
+                className="bg-[#0b1832] hover:bg-[#0c1f48] border border-blue-500/30 hover:border-blue-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
+              >
+                <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
+                  <img src="/logo_fatec.png" alt="FATEC" className="max-h-6 w-auto object-contain" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="font-extrabold text-white text-xs truncate group-hover:text-blue-300">FATEC</h4>
+                  <p className="text-[10px] text-blue-300/80 font-bold truncate">Tecnologia BA</p>
+                </div>
+              </button>
+
+            </div>
+          </div>
+
           {/* Action Button */}
-          <div className="pt-2 max-w-md mx-auto">
+          <div className="pt-3 max-w-md mx-auto">
             <Button
               size="lg"
               onClick={onGoToAuth}
-              className="w-full bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-black px-6 py-5 rounded-2xl shadow-xl shadow-cyan-500/30 text-xs sm:text-sm border border-cyan-300/30 transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              className="w-full bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-black px-6 py-4.5 rounded-2xl shadow-xl shadow-cyan-500/30 text-xs sm:text-sm border border-cyan-300/30 transition-transform hover:scale-[1.02] active:scale-[0.98]"
             >
               Começar Meu Trabalho Agora
               <ArrowRight className="w-4 h-4 ml-2 animate-pulse" />
             </Button>
           </div>
 
-        </div>
-
-        {/* CARDS DOS MODELOS DE FACULDADES NA PÁGINA INICIAL */}
-        <div className="space-y-4">
-          <div className="text-center space-y-1">
-            <div className="inline-flex items-center space-x-1.5 bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 px-3 py-0.5 rounded-full text-xs font-bold">
-              <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Modelos Prontos 2026</span>
-            </div>
-            <h3 className="text-lg sm:text-2xl font-black text-white uppercase tracking-tight">
-              Modelos de Capa e Folha de Rosto das Faculdades
-            </h3>
-            <p className="text-xs text-slate-300">
-              Clique no modelo da sua faculdade para acessar e formatar direto:
-            </p>
-          </div>
-
-          {/* GRID COM OS CARDS DAS FACULDADES */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {institutionCards.map((inst) => {
-              const IconComponent = inst.icon;
-              return (
-                <div
-                  key={inst.id}
-                  onClick={onGoToAuth}
-                  className={`bg-[#081224]/90 backdrop-blur-xl border ${inst.colorBorder} p-5 rounded-3xl transition-all cursor-pointer shadow-xl hover:scale-[1.03] flex flex-col justify-between space-y-4 group relative overflow-hidden`}
-                >
-                  <div className="space-y-3">
-                    {/* Badge e Ícone */}
-                    <div className="flex items-center justify-between">
-                      <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${inst.badgeBg}`}>
-                        {inst.badge}
-                      </span>
-                      <IconComponent className="w-4 h-4 text-slate-400 group-hover:text-cyan-300 transition-colors" />
-                    </div>
-
-                    {/* Logo Box */}
-                    <div className="bg-white p-3 rounded-2xl border border-white/20 shadow-md flex items-center justify-center h-20">
-                      <img
-                        src={inst.logo}
-                        alt={`Logo ${inst.acronym}`}
-                        className="max-h-14 w-auto object-contain group-hover:scale-105 transition-transform"
-                      />
-                    </div>
-
-                    {/* Nome e Cidade */}
-                    <div>
-                      <h4 className="font-extrabold text-white text-xs sm:text-sm leading-tight uppercase group-hover:text-cyan-300 transition-colors">
-                        {inst.name}
-                      </h4>
-                      <p className="text-[10px] text-cyan-300/80 font-bold mt-1">
-                        {inst.city}
-                      </p>
-                    </div>
-
-                    {/* Descrição dos Cursos */}
-                    <div className="pt-1 border-t border-white/10 flex items-start space-x-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                      <p className="text-[10px] text-slate-300 leading-snug">
-                        {inst.courses}
-                      </p>
-                    </div>
-                  </div>
-
-                  <Button
-                    size="sm"
-                    className="w-full bg-cyan-600/90 hover:bg-cyan-500 text-white font-extrabold text-xs rounded-xl h-8.5 shadow-md mt-2"
-                  >
-                    Usar Modelo {inst.acronym} →
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
         </div>
 
         {/* Developer Credits Box Aligned Vertically Below */}
