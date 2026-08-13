@@ -73,6 +73,9 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   const popupTextareaRef = useRef<HTMLTextAreaElement>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Guarda a posição do cursor/seleção na caixa de texto
+  const savedSelectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
+
   // Pop-Up de Escrita Expandida State
   const [isExpandedModalOpen, setIsExpandedModalOpen] = useState(false);
   const [popupText, setPopupText] = useState('');
@@ -92,8 +95,20 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
       const textVal = htmlToPlainText(currentSection.content || '');
       setLocalText(textVal);
       setPopupText(textVal);
+      savedSelectionRef.current = { start: textVal.length, end: textVal.length };
     }
   }, [selectedSectionId]);
+
+  // Atualiza e salva a posição do cursor sempre que o usuário clica ou digita
+  const updateCursorPosition = (isPopup = false) => {
+    const ref = isPopup ? popupTextareaRef.current : textareaRef.current;
+    if (ref) {
+      savedSelectionRef.current = {
+        start: ref.selectionStart ?? 0,
+        end: ref.selectionEnd ?? 0,
+      };
+    }
+  };
 
   // Função para salvar alterações no pai
   const syncToParent = (textValue: string, targetSectionId = currentSection?.id) => {
@@ -110,6 +125,8 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
 
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>, isPopup = false) => {
     const val = e.target.value;
+    updateCursorPosition(isPopup);
+
     if (isPopup) {
       setPopupText(val);
       setLocalText(val);
@@ -126,11 +143,12 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     }, 350);
   };
 
-  const handleTextareaBlur = () => {
+  const handleTextareaBlur = (isPopup = false) => {
+    updateCursorPosition(isPopup);
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
     }
-    syncToParent(localText);
+    syncToParent(isPopup ? popupText : localText);
   };
 
   // Navegar entre capítulos
@@ -142,6 +160,41 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     if (targetIndex >= 0 && targetIndex < project.sections.length) {
       setSelectedSectionId(project.sections[targetIndex].id);
     }
+  };
+
+  const insertTextAtCursor = (textToInsert: string, targetTextarea: 'main' | 'popup' = 'main') => {
+    const isPopup = targetTextarea === 'popup';
+    const textarea = isPopup ? popupTextareaRef.current : textareaRef.current;
+    const currentVal = isPopup ? popupText : localText;
+
+    let start = savedSelectionRef.current.start;
+    let end = savedSelectionRef.current.end;
+
+    // Se a posição salva for inválida, coloca no final
+    if (start < 0 || start > currentVal.length) start = currentVal.length;
+    if (end < 0 || end > currentVal.length) end = currentVal.length;
+
+    const newText = currentVal.substring(0, start) + textToInsert + currentVal.substring(end);
+
+    if (isPopup) {
+      setPopupText(newText);
+      setLocalText(newText);
+      syncToParent(newText);
+    } else {
+      setLocalText(newText);
+      setPopupText(newText);
+      syncToParent(newText);
+    }
+
+    const newCursorPos = start + textToInsert.length;
+    savedSelectionRef.current = { start: newCursorPos, end: newCursorPos };
+
+    setTimeout(() => {
+      if (textarea) {
+        textarea.focus();
+        textarea.setSelectionRange(newCursorPos, newCursorPos);
+      }
+    }, 50);
   };
 
   // Botão de Colar do Clipboard
@@ -177,39 +230,9 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const [quoteText, setQuoteText] = useState('');
 
-  const insertTextAtCursor = (textToInsert: string, targetTextarea: 'main' | 'popup' = 'main') => {
-    if (targetTextarea === 'popup') {
-      const textarea = popupTextareaRef.current;
-      const start = textarea?.selectionStart ?? popupText.length;
-      const end = textarea?.selectionEnd ?? popupText.length;
-      const newText = popupText.substring(0, start) + textToInsert + popupText.substring(end);
-      setPopupText(newText);
-      setLocalText(newText);
-      syncToParent(newText);
-      setTimeout(() => {
-        if (textarea) {
-          textarea.focus();
-          textarea.setSelectionRange(start + textToInsert.length, start + textToInsert.length);
-        }
-      }, 50);
-      return;
-    }
-
-    const textarea = textareaRef.current;
-    const start = textarea?.selectionStart ?? localText.length;
-    const end = textarea?.selectionEnd ?? localText.length;
-
-    const newText = localText.substring(0, start) + textToInsert + localText.substring(end);
-    setLocalText(newText);
-    setPopupText(newText);
-    syncToParent(newText);
-
-    setTimeout(() => {
-      if (textarea) {
-        textarea.focus();
-        textarea.setSelectionRange(start + textToInsert.length, start + textToInsert.length);
-      }
-    }, 50);
+  const handleOpenQuoteModal = (isPopup = false) => {
+    updateCursorPosition(isPopup);
+    setIsQuoteModalOpen(true);
   };
 
   const handlePasteQuoteModal = async () => {
@@ -317,7 +340,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               </h3>
             </div>
 
-            {/* Grupo de Navegação entre Capítulos Arrumado */}
+            {/* Grupo de Navegação entre Capítulos */}
             <div className="flex items-center space-x-1 shrink-0 bg-black/40 p-1 rounded-xl border border-white/10">
               <Button
                 variant="ghost"
@@ -363,7 +386,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setIsQuoteModalOpen(true)}
+                onClick={() => handleOpenQuoteModal(false)}
                 className="text-xs bg-cyan-500/20 text-cyan-300 border-cyan-400/40 hover:bg-cyan-500/30 font-bold h-8 px-3 rounded-xl"
               >
                 <Quote className="w-3.5 h-3.5 mr-1 text-cyan-400" />
@@ -390,7 +413,10 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               className="w-full flex-1 min-h-[340px] p-4 font-serif text-sm sm:text-base bg-slate-950/80 border border-white/20 text-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400 shadow-inner"
               value={localText}
               onChange={(e) => handleTextareaChange(e, false)}
-              onBlur={handleTextareaBlur}
+              onBlur={() => handleTextareaBlur(false)}
+              onClick={() => updateCursorPosition(false)}
+              onKeyUp={() => updateCursorPosition(false)}
+              onSelect={() => updateCursorPosition(false)}
               placeholder={dynamicPlaceholder}
             />
           </div>
@@ -481,7 +507,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setIsQuoteModalOpen(true)}
+                onClick={() => handleOpenQuoteModal(true)}
                 className="text-xs bg-cyan-500/20 text-cyan-300 border-cyan-400/40 hover:bg-cyan-500/30 font-bold h-8 px-3 rounded-xl"
               >
                 <Quote className="w-3.5 h-3.5 mr-1 text-cyan-400" />
@@ -500,6 +526,10 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               ref={popupTextareaRef}
               value={popupText}
               onChange={(e) => handleTextareaChange(e, true)}
+              onBlur={() => handleTextareaBlur(true)}
+              onClick={() => updateCursorPosition(true)}
+              onKeyUp={() => updateCursorPosition(true)}
+              onSelect={() => updateCursorPosition(true)}
               placeholder={`Digite ou cole aqui todo o texto do capítulo "${currentSection.title}" livremente...\n\nO conteúdo é salvo automaticamente ao mudar de capítulo ou fechar.`}
               className="w-full flex-1 h-full p-4 font-serif text-sm sm:text-base bg-slate-950/90 border border-white/20 text-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-cyan-400 leading-relaxed whitespace-pre-wrap placeholder-slate-400 shadow-inner resize-none overflow-y-auto"
               autoFocus
