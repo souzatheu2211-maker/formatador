@@ -1,11 +1,12 @@
 import React from 'react';
-import { Building2, UserPlus, Trash2, Upload, Image as ImageIcon, Calendar, FileText } from 'lucide-react';
+import { Building2, UserPlus, Trash2, Upload, Image as ImageIcon, Calendar, FileText, GraduationCap, UserCheck, BookOpen } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AbntProject } from '@/types/abnt';
 import { showSuccess } from '@/utils/toast';
+import { FSSS_ENFERMAGEM_ADVISORS, FSSS_ENFERMAGEM_DISCIPLINES, buildFsssEnfermagemNatureText } from '@/lib/abnt/fsssTemplates';
 
 interface ConfigurationFormProps {
   project: AbntProject;
@@ -18,6 +19,10 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
   onChange,
   onNext,
 }) => {
+  const isEnfermagemFsss =
+    project.institution.name.toUpperCase().includes('SANTÍSSIMO') ||
+    project.institution.course.toUpperCase().includes('ENFERMAGEM');
+
   const handleInstitutionChange = (field: string, value: string) => {
     onChange({
       ...project,
@@ -29,11 +34,22 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
   };
 
   const handleAcademicChange = (field: string, value: any) => {
+    let updatedNatureText = project.settings.natureText;
+
+    // Se for Enfermagem FSSS e alterar a disciplina, atualiza o texto de natureza automaticamente
+    if (field === 'discipline' && isEnfermagemFsss) {
+      updatedNatureText = buildFsssEnfermagemNatureText(value);
+    }
+
     onChange({
       ...project,
       academic: {
         ...project.academic,
         [field]: value,
+      },
+      settings: {
+        ...project.settings,
+        natureText: updatedNatureText,
       },
     });
   };
@@ -98,7 +114,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
           1. Configuração Geral do Trabalho
         </h2>
         <p className="text-xs text-slate-200 mt-1">
-          Informe a instituição, autores, natureza do trabalho e orientador.
+          Informe a instituição, autores, disciplina, orientador e natureza do trabalho.
         </p>
       </div>
 
@@ -294,30 +310,125 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             </Select>
           </div>
 
+          {/* Seleção e Edição de Disciplina */}
           <div className="space-y-1.5">
-            <Label htmlFor="work-advisor" className="text-xs text-slate-200 font-semibold">Professor / Orientador</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="work-discipline" className="text-xs text-slate-200 font-semibold flex items-center gap-1">
+                <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
+                Disciplina
+              </Label>
+              {isEnfermagemFsss && (
+                <span className="text-[10px] text-cyan-300 font-bold">FSSS Enfermagem</span>
+              )}
+            </div>
+
             <Input
-              id="work-advisor"
-              placeholder="Ex: Prof. Dr. Nome do Orientador"
-              value={project.academic.advisor}
-              onChange={(e) => handleAcademicChange('advisor', e.target.value)}
-              className="text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400"
+              id="work-discipline"
+              list="fsss-disciplines-list"
+              placeholder="Ex: Anatomia Humana"
+              value={project.academic.discipline}
+              onChange={(e) => handleAcademicChange('discipline', e.target.value)}
+              className="text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400 font-medium"
             />
+
+            {/* Datalist para autocomplete das disciplinas */}
+            <datalist id="fsss-disciplines-list">
+              {FSSS_ENFERMAGEM_DISCIPLINES.map((disc) => (
+                <option key={disc} value={disc} />
+              ))}
+            </datalist>
+
+            {isEnfermagemFsss && (
+              <Select
+                onValueChange={(val) => handleAcademicChange('discipline', val)}
+              >
+                <SelectTrigger className="h-7 text-[11px] bg-cyan-950/60 border-cyan-500/30 text-cyan-200 font-semibold">
+                  <SelectValue placeholder="Ou escolha da lista de Disciplinas FSSS Enfermagem..." />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-white/20 text-white max-h-60">
+                  {FSSS_ENFERMAGEM_DISCIPLINES.map((disc) => (
+                    <SelectItem key={disc} value={disc} className="text-xs">
+                      {disc}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
-          {/* Nature Text for Folha de Rosto directly here */}
+          {/* Seleção e Edição do Orientador */}
+          <div className="space-y-1.5 sm:col-span-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="work-advisor" className="text-xs text-slate-200 font-semibold flex items-center gap-1">
+                <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
+                Professor / Orientador
+              </Label>
+              <span className="text-[10px] text-slate-300">Caixa aberta para digitação livre</span>
+            </div>
+
+            <Input
+              id="work-advisor"
+              list="fsss-advisors-list"
+              placeholder="Ex: Ms. Edlam de Souza Santos ou digite qualquer outro nome..."
+              value={project.academic.advisor}
+              onChange={(e) => handleAcademicChange('advisor', e.target.value)}
+              className="text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400 font-medium"
+            />
+
+            {/* Datalist para autocomplete dos orientadores FSSS */}
+            <datalist id="fsss-advisors-list">
+              {FSSS_ENFERMAGEM_ADVISORS.map((adv) => (
+                <option key={adv} value={adv} />
+              ))}
+            </datalist>
+
+            {/* Seletor Rápido de Orientadores FSSS */}
+            <Select
+              onValueChange={(val) => handleAcademicChange('advisor', val)}
+            >
+              <SelectTrigger className="h-7 text-[11px] bg-cyan-950/60 border-cyan-500/30 text-cyan-200 font-semibold">
+                <SelectValue placeholder="Ou escolha um dos Professores/Orientadores da FSSS Enfermagem..." />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-900 border-white/20 text-white max-h-60">
+                {FSSS_ENFERMAGEM_ADVISORS.map((adv) => (
+                  <SelectItem key={adv} value={adv} className="text-xs">
+                    {adv}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Nature Text for Folha de Rosto */}
           <div className="space-y-1.5 sm:col-span-2 pt-2">
-            <Label htmlFor="nature-text" className="text-xs font-semibold text-cyan-300 flex items-center gap-1">
-              <FileText className="w-3.5 h-3.5 text-cyan-400" />
-              Texto de Natureza do Trabalho (Folha de Rosto)
-            </Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="nature-text" className="text-xs font-semibold text-cyan-300 flex items-center gap-1">
+                <FileText className="w-3.5 h-3.5 text-cyan-400" />
+                Texto de Natureza do Trabalho (Folha de Rosto)
+              </Label>
+
+              {isEnfermagemFsss && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const updated = buildFsssEnfermagemNatureText(project.academic.discipline || 'Anatomia Humana');
+                    handleSettingChange('natureText', updated);
+                    showSuccess('Texto de natureza atualizado para o padrão Enfermagem FSSS!');
+                  }}
+                  className="text-[10px] font-bold text-cyan-400 hover:underline"
+                >
+                  Restaurar Padrão FSSS
+                </button>
+              )}
+            </div>
+
             <textarea
               id="nature-text"
               rows={3}
               value={project.settings.natureText}
               onChange={(e) => handleSettingChange('natureText', e.target.value)}
-              placeholder="Ex: Trabalho acadêmico apresentado como requisito parcial para obtenção de nota..."
-              className="w-full p-2.5 text-xs bg-black/40 border border-white/20 text-white rounded-xl focus:ring-2 focus:ring-cyan-400 focus:outline-none"
+              placeholder="Ex: Trabalho acadêmico apresentado à Faculdade Santíssimo Sacramento – FSSS..."
+              className="w-full p-2.5 text-xs bg-black/40 border border-white/20 text-white rounded-xl focus:ring-2 focus:ring-cyan-400 focus:outline-none leading-relaxed"
             />
           </div>
         </div>
