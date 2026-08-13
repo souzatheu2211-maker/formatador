@@ -98,7 +98,7 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
 
         </div>
 
-        {/* Developer Credits Box posicionado mais acima e mais compacto */}
+        {/* Developer Credits Box */}
         <div className="bg-[#040810]/85 backdrop-blur-xl border border-white/20 p-3 rounded-2xl shadow-xl flex flex-col items-center justify-center text-center space-y-1.5 max-w-xs mx-auto">
           <div className="space-y-0.5">
             <p className="text-[10px] font-black text-indigo-300 uppercase tracking-widest flex items-center justify-center gap-1">
@@ -107,6 +107,9 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
             </p>
             <p className="text-[9px] text-slate-300 font-medium">
               DESENVOLVEDOR DE SISTEMAS
+            </p>
+            <p className="text-[8px] text-slate-400 uppercase font-bold tracking-wider pt-0.5">
+              2026 TODOS OS DIREITOS RESERVADOS
             </p>
           </div>
 
