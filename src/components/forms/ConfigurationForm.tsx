@@ -1,10 +1,10 @@
 import React from 'react';
-import { Building2, UserPlus, Trash2, Upload, Image as ImageIcon, Calendar, FileText, UserCheck, BookOpen } from 'lucide-react';
+import { Building2, UserPlus, Trash2, Upload, Image as ImageIcon, Calendar, FileText, UserCheck, BookOpen, ArrowUpDown } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { AbntProject } from '@/types/abnt';
+import { AbntProject, Student } from '@/types/abnt';
 import { showSuccess } from '@/utils/toast';
 import { FSSS_ENFERMAGEM_ADVISORS, FSSS_ENFERMAGEM_DISCIPLINES, buildFsssEnfermagemNatureText } from '@/lib/abnt/fsssTemplates';
 
@@ -89,6 +89,35 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
       ...project,
       students: project.students.filter((st) => st.id !== id),
     });
+  };
+
+  const handleSortStudentsAlphabetically = () => {
+    const sorted = [...project.students].sort((a, b) => {
+      if (!a.name.trim()) return 1;
+      if (!b.name.trim()) return -1;
+      return a.name.trim().localeCompare(b.name.trim(), 'pt-BR', { sensitivity: 'base' });
+    });
+
+    onChange({
+      ...project,
+      students: sorted,
+    });
+    showSuccess('Nomes dos alunos organizados em ordem alfabética!');
+  };
+
+  const handleNextStep = () => {
+    const sortedStudents = [...project.students].sort((a, b) => {
+      if (!a.name.trim()) return 1;
+      if (!b.name.trim()) return -1;
+      return a.name.trim().localeCompare(b.name.trim(), 'pt-BR', { sensitivity: 'base' });
+    });
+
+    onChange({
+      ...project,
+      students: sortedStudents,
+    });
+
+    onNext();
   };
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -223,18 +252,39 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
       {/* Autores / Alunos */}
       <div className="bg-white/10 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/20 shadow-xl space-y-4 text-white">
         <div className="flex items-center justify-between border-b border-white/10 pb-2">
-          <h3 className="text-sm font-bold text-cyan-300">
-            Alunos / Autores
-          </h3>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleAddStudent}
-            className="text-xs bg-cyan-500/20 text-cyan-300 border-cyan-400/40 hover:bg-cyan-500/30 h-7 px-2.5 rounded-lg font-bold"
-          >
-            <UserPlus className="w-3.5 h-3.5 mr-1" />
-            + Aluno
-          </Button>
+          <div>
+            <h3 className="text-sm font-bold text-cyan-300">
+              Alunos / Autores
+            </h3>
+            <p className="text-[11px] text-slate-300">
+              Conforme a norma ABNT, os nomes dos autores devem ser apresentados em ordem alfabética.
+            </p>
+          </div>
+
+          <div className="flex items-center space-x-2">
+            {project.students.length > 1 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSortStudentsAlphabetically}
+                className="text-xs bg-white/10 text-cyan-300 border-white/20 hover:bg-white/20 h-7 px-2.5 rounded-lg font-bold"
+                title="Ordenar nomes em ordem alfabética"
+              >
+                <ArrowUpDown className="w-3.5 h-3.5 mr-1 text-cyan-400" />
+                A-Z
+              </Button>
+            )}
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleAddStudent}
+              className="text-xs bg-cyan-500/20 text-cyan-300 border-cyan-400/40 hover:bg-cyan-500/30 h-7 px-2.5 rounded-lg font-bold"
+            >
+              <UserPlus className="w-3.5 h-3.5 mr-1" />
+              + Aluno
+            </Button>
+          </div>
         </div>
 
         <div className="space-y-2">
@@ -247,6 +297,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
                 placeholder="Digite o nome completo do aluno aqui..."
                 value={student.name}
                 onChange={(e) => handleStudentNameChange(student.id, e.target.value)}
+                onBlur={() => handleSortStudentsAlphabetically()}
                 className="flex-1 text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400 font-medium"
               />
               {project.students.length > 1 && (
@@ -463,7 +514,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
       {/* Button to Next Step */}
       <div className="flex justify-end pt-2">
         <Button
-          onClick={onNext}
+          onClick={handleNextStep}
           className="bg-cyan-600 hover:bg-cyan-500 text-white px-5 h-9 text-xs font-bold rounded-xl shadow-lg shadow-cyan-500/20"
         >
           Estrutura & Sumário →

@@ -68,6 +68,12 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
     const standardLineHeight = 12 * 0.3527 * lineSpacingFactor;
     const firstLineIndentMm = (project.settings.firstLineIndentCm || 1.25) * 10; // 12.5mm
 
+    const sortedStudents = [...project.students].sort((a, b) => {
+      if (!a.name.trim()) return 1;
+      if (!b.name.trim()) return -1;
+      return a.name.trim().localeCompare(b.name.trim(), 'pt-BR', { sensitivity: 'base' });
+    });
+
     // --- PRIMEIRO PASSO: CÁLCULO EXATO DAS PÁGINAS DE CADA TÓPICO DO SUMÁRIO ---
     const sectionPageMap = new Map<string, number>();
     let simulatedPage = 4; // Páginas 1, 2 e 3 reservadas para Capa, Folha de Rosto e Sumário
@@ -241,7 +247,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
     }
 
     y = 110;
-    project.students.forEach((st) => {
+    sortedStudents.forEach((st) => {
       if (st.name) {
         doc.text(st.name.toUpperCase(), pageWidth / 2, y, { align: 'center' });
         y += 6;
@@ -274,7 +280,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
 
     doc.setFont(fontName, 'bold');
     doc.setFontSize(12);
-    project.students.forEach((st) => {
+    sortedStudents.forEach((st) => {
       if (st.name) {
         doc.text(st.name.toUpperCase(), pageWidth / 2, y, { align: 'center' });
         y += 6;

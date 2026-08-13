@@ -41,6 +41,12 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     (a.author || '').localeCompare(b.author || '')
   );
 
+  const sortedStudents = [...project.students].sort((a, b) => {
+    if (!a.name.trim()) return 1;
+    if (!b.name.trim()) return -1;
+    return a.name.trim().localeCompare(b.name.trim(), 'pt-BR', { sensitivity: 'base' });
+  });
+
   const bodySections = project.sections.filter((s) => s.type !== 'conclusao' && s.type !== 'referencias');
   const conclusionSections = project.sections.filter((s) => s.type === 'conclusao');
 
@@ -147,7 +153,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             </div>
 
             <div className="text-center font-bold text-[12pt] space-y-1.5 uppercase my-auto py-4">
-              {project.students.map((st) => (
+              {sortedStudents.map((st) => (
                 <p key={st.id}>{st.name || 'NOME DO ESTUDANTE'}</p>
               ))}
             </div>
@@ -185,7 +191,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             }}
           >
             <div className="text-center font-bold text-[12pt] uppercase space-y-1">
-              {project.students.map((st) => (
+              {sortedStudents.map((st) => (
                 <p key={st.id}>{st.name}</p>
               ))}
             </div>
