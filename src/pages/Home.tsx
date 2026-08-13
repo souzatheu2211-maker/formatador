@@ -3,10 +3,8 @@ import {
   ArrowRight,
   Sparkles,
   Flame,
-  Building2,
   Instagram,
-  Code2,
-  BookOpen
+  Code2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -51,10 +49,10 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
       </header>
 
       {/* Hero Body Content */}
-      <main className="flex-1 max-w-4xl mx-auto w-full p-4 sm:p-6 space-y-6 z-10 my-auto">
+      <main className="flex-1 max-w-3xl mx-auto w-full p-4 sm:p-6 space-y-6 z-10 my-auto">
         
         {/* Main Hero Card Central */}
-        <div className="bg-[#081224]/85 backdrop-blur-xl border border-cyan-500/30 p-5 sm:p-8 rounded-3xl shadow-2xl text-center space-y-5 relative overflow-hidden">
+        <div className="bg-[#081224]/85 backdrop-blur-xl border border-cyan-500/30 p-6 sm:p-10 rounded-3xl shadow-2xl text-center space-y-6 relative overflow-hidden">
           
           <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-32 bg-cyan-500/15 blur-3xl rounded-full pointer-events-none" />
 
@@ -68,16 +66,16 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
 
           {/* Title */}
           <div className="space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight uppercase drop-shadow-md">
+            <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight uppercase drop-shadow-md">
               SEU TRABALHO PRONTO SEM ESTRESSE DA ABNT
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 font-medium max-w-xl mx-auto">
+            <p className="text-xs sm:text-sm text-slate-300 font-medium max-w-lg mx-auto leading-relaxed">
               Capa, folha de rosto, sumário e referências gerados e formatados em PDF vetorial nítido em poucos cliques!
             </p>
           </div>
 
           {/* Main Phrase Box */}
-          <div className="p-4 bg-black/60 border border-cyan-500/30 rounded-2xl shadow-inner max-w-xl mx-auto space-y-1">
+          <div className="p-4 bg-black/60 border border-cyan-500/30 rounded-2xl shadow-inner max-w-lg mx-auto space-y-1">
             <p className="text-cyan-300 text-xs sm:text-sm font-black tracking-wide uppercase">
               "CRIADO PARA VC QUE COMO EU TB TEM PREGUIÇA DE DIGITAR."
             </p>
@@ -86,86 +84,8 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
             </p>
           </div>
 
-          {/* MODELOS DE FACULDADE DE FORMA REDUZIDA E COMPACTA DENTRO DA CAIXA CENTRAL */}
-          <div className="pt-2 space-y-2.5 max-w-xl mx-auto text-left">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-cyan-300 uppercase tracking-tight flex items-center gap-1.5">
-                <Building2 className="w-4 h-4 text-cyan-400" />
-                MODELOS POR FACULDADE (CLIQUE PARA ACESSAR)
-              </span>
-              <span className="text-[10px] text-slate-400 font-semibold hidden sm:inline">
-                Modelos 2026
-              </span>
-            </div>
-
-            {/* GRID COMPACTO DAS FACULDADES */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              
-              {/* FSAA COMPACTO */}
-              <button
-                type="button"
-                onClick={onGoToAuth}
-                className="bg-[#0b1832] hover:bg-[#0d2242] border border-cyan-500/30 hover:border-cyan-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
-              >
-                <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
-                  <img src="/logo_fsaa.png" alt="FSAA" className="max-h-6 w-auto object-contain" />
-                </div>
-                <div className="min-w-0">
-                  <h4 className="font-extrabold text-white text-xs truncate group-hover:text-cyan-300">FSAA</h4>
-                  <p className="text-[10px] text-cyan-300/80 font-bold truncate">Santo Antônio</p>
-                </div>
-              </button>
-
-              {/* FSSS COMPACTO */}
-              <button
-                type="button"
-                onClick={onGoToAuth}
-                className="bg-[#0b1832] hover:bg-[#0d2242] border border-cyan-500/30 hover:border-cyan-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
-              >
-                <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
-                  <img src="/logo_fsss.png" alt="FSSS" className="max-h-6 w-auto object-contain" />
-                </div>
-                <div className="min-w-0">
-                  <h4 className="font-extrabold text-white text-xs truncate group-hover:text-cyan-300">FSSS</h4>
-                  <p className="text-[10px] text-cyan-300/80 font-bold truncate">Santíssimo Sacr.</p>
-                </div>
-              </button>
-
-              {/* CETASS COMPACTO */}
-              <button
-                type="button"
-                onClick={onGoToAuth}
-                className="bg-[#0b1832] hover:bg-[#0a2838] border border-emerald-500/30 hover:border-emerald-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
-              >
-                <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
-                  <img src="/logo_cetass.png" alt="CETASS" className="max-h-6 w-auto object-contain" />
-                </div>
-                <div className="min-w-0">
-                  <h4 className="font-extrabold text-white text-xs truncate group-hover:text-emerald-300">CETASS</h4>
-                  <p className="text-[10px] text-emerald-300/80 font-bold truncate">Sra. Santana</p>
-                </div>
-              </button>
-
-              {/* FATEC COMPACTO */}
-              <button
-                type="button"
-                onClick={onGoToAuth}
-                className="bg-[#0b1832] hover:bg-[#0c1f48] border border-blue-500/30 hover:border-blue-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
-              >
-                <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
-                  <img src="/logo_fatec.png" alt="FATEC" className="max-h-6 w-auto object-contain" />
-                </div>
-                <div className="min-w-0">
-                  <h4 className="font-extrabold text-white text-xs truncate group-hover:text-blue-300">FATEC</h4>
-                  <p className="text-[10px] text-blue-300/80 font-bold truncate">Tecnologia BA</p>
-                </div>
-              </button>
-
-            </div>
-          </div>
-
           {/* Action Button */}
-          <div className="pt-3 max-w-md mx-auto">
+          <div className="pt-2 max-w-md mx-auto">
             <Button
               size="lg"
               onClick={onGoToAuth}
@@ -178,8 +98,8 @@ export const Home: React.FC<HomeProps> = ({ onGoToAuth }) => {
 
         </div>
 
-        {/* Developer Credits Box Aligned Vertically Below */}
-        <div className="bg-[#040810]/85 backdrop-blur-xl border border-white/20 p-4 rounded-2xl shadow-xl flex flex-col items-center justify-center text-center space-y-2">
+        {/* Developer Credits Box */}
+        <div className="bg-[#040810]/85 backdrop-blur-xl border border-white/20 p-4 rounded-2xl shadow-xl flex flex-col items-center justify-center text-center space-y-2 max-w-md mx-auto">
           <div className="space-y-0.5">
             <p className="text-[11px] font-black text-indigo-300 uppercase tracking-widest flex items-center justify-center gap-1.5">
               <Code2 className="w-3.5 h-3.5 text-indigo-400" />
