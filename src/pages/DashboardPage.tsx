@@ -29,11 +29,14 @@ import {
   BookMarked,
   ArrowRight,
   MessageSquarePlus,
-  Check
+  Check,
+  Layers,
+  FilePlus2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AbntProject } from '@/types/abnt';
 import { getSavedProjects, createNewProject, deleteProject, saveActiveProject } from '@/lib/storage/localStorage';
 import { FSSS_TEMPLATES, FsssCourseTemplate } from '@/lib/abnt/fsssTemplates';
@@ -117,6 +120,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [projects, setProjects] = useState<AbntProject[]>([]);
   const [dbCustomTemplates, setDbCustomTemplates] = useState<any[]>([]);
+
+  // Modal para perguntar se quer criar do zero ou usar modelo
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   // Sistema de Frase do Dia
   const [quoteIndex, setQuoteIndex] = useState<number>(getQuoteIndexForToday());
@@ -274,7 +280,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     }
   };
 
-  const handleCreateNew = () => {
+  const handleCreateDirectNew = () => {
+    setIsCreateModalOpen(false);
     const proj = createNewProject('Novo Trabalho Acadêmico');
     onOpenProject(proj);
   };
@@ -461,12 +468,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
 
         <Button
-          onClick={handleCreateNew}
+          onClick={() => setIsCreateModalOpen(true)}
           size="sm"
           className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-xs h-8 px-3.5 rounded-xl shrink-0 shadow-lg shadow-cyan-500/20 border border-cyan-300/30"
         >
           <Plus className="w-3.5 h-3.5 mr-1" />
-          + Trabalho
+          CRIAR TRABALHO
         </Button>
       </header>
 
@@ -508,12 +515,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
 
                 <Button
-                  onClick={handleCreateNew}
+                  onClick={() => setIsCreateModalOpen(true)}
                   size="sm"
                   className="bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-black text-xs sm:text-sm h-10 px-5 rounded-2xl shadow-xl shadow-cyan-500/25 border border-cyan-300/30"
                 >
                   <Plus className="w-4 h-4 mr-1.5" />
-                  Criar Trabalho do Zero
+                  CRIAR TRABALHO
                 </Button>
               </div>
 
@@ -528,142 +535,82 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </div>
             </div>
 
-            {/* SEÇÃO PRINCIPAL DE MODELOS COM AS LOGOS DAS FACULDADES */}
+            {/* CAIXINHAS COMPACTAS DOS MODELOS DE FACULDADE COM LOGOS PEQUENAS */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base sm:text-lg font-black text-white uppercase tracking-tight flex items-center gap-2">
-                    <Building2 className="w-5 h-5 text-cyan-400" />
-                    Modelos Prontos por Faculdade (Clique para Acessar)
+                  <h3 className="text-xs sm:text-sm font-black text-white uppercase tracking-tight flex items-center gap-1.5">
+                    <Building2 className="w-4 h-4 text-cyan-400" />
+                    MODELOS POR FACULDADE
                   </h3>
-                  <p className="text-xs text-slate-300">
-                    Selecione a sua faculdade abaixo para ver a lista completa de cursos com formatação 100% ABNT
+                  <p className="text-[11px] text-slate-300">
+                    Selecione a sua faculdade abaixo para ver a lista de cursos cadastrados
                   </p>
                 </div>
               </div>
 
-              {/* GRID COM AS LOGOS OFICIAIS DO TAMANHO DAS CAIXINHAS */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* GRID COMPACTO DO TAMANHO DAS ANTIGAS CAIXINHAS "MODELOS" */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 
-                {/* CARTÃO FSAA */}
-                <div
+                {/* FSAA COMPACTO */}
+                <button
+                  type="button"
                   onClick={() => setActiveTab('fsaa')}
-                  className="bg-gradient-to-b from-[#0b1b36]/90 to-[#060f1e]/90 hover:from-cyan-950/90 hover:to-[#091b36]/90 border border-cyan-500/30 hover:border-cyan-400 p-5 rounded-3xl transition-all cursor-pointer shadow-xl hover:scale-[1.03] flex flex-col justify-between space-y-4 group"
+                  className="bg-[#081326]/90 hover:bg-[#0d2242] border border-cyan-500/30 hover:border-cyan-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
                 >
-                  <div className="bg-white p-3 rounded-2xl border border-white/20 shadow-md flex items-center justify-center min-h-[90px]">
-                    <img
-                      src="/logo_fsaa.png"
-                      alt="Logo FSAA"
-                      className="max-h-16 w-auto object-contain group-hover:scale-105 transition-transform"
-                    />
+                  <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
+                    <img src="/logo_fsaa.png" alt="FSAA" className="max-h-6 w-auto object-contain" />
                   </div>
-
-                  <div className="space-y-1 text-center">
-                    <h4 className="font-black text-white text-sm sm:text-base tracking-tight uppercase">
-                      FACULDADE SANTO ANTÔNIO
-                    </h4>
-                    <p className="text-[11px] text-cyan-300 font-bold">
-                      FSAA • Alagoinhas/BA
-                    </p>
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-white text-xs truncate group-hover:text-cyan-300">FSAA</h4>
+                    <p className="text-[10px] text-cyan-300/80 font-bold truncate">Santo Antônio</p>
                   </div>
+                </button>
 
-                  <Button
-                    size="sm"
-                    className="w-full bg-cyan-600/90 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl h-9 shadow-md"
-                  >
-                    Ver Cursos FSAA →
-                  </Button>
-                </div>
-
-                {/* CARTÃO FSSS */}
-                <div
+                {/* FSSS COMPACTO */}
+                <button
+                  type="button"
                   onClick={() => setActiveTab('modelos')}
-                  className="bg-gradient-to-b from-[#0b1b36]/90 to-[#060f1e]/90 hover:from-cyan-950/90 hover:to-[#091b36]/90 border border-cyan-500/30 hover:border-cyan-400 p-5 rounded-3xl transition-all cursor-pointer shadow-xl hover:scale-[1.03] flex flex-col justify-between space-y-4 group"
+                  className="bg-[#081326]/90 hover:bg-[#0d2242] border border-cyan-500/30 hover:border-cyan-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
                 >
-                  <div className="bg-white p-3 rounded-2xl border border-white/20 shadow-md flex items-center justify-center min-h-[90px]">
-                    <img
-                      src="/logo_fsss.png"
-                      alt="Logo FSSS"
-                      className="max-h-16 w-auto object-contain group-hover:scale-105 transition-transform"
-                    />
+                  <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
+                    <img src="/logo_fsss.png" alt="FSSS" className="max-h-6 w-auto object-contain" />
                   </div>
-
-                  <div className="space-y-1 text-center">
-                    <h4 className="font-black text-white text-sm sm:text-base tracking-tight uppercase">
-                      FACULDADE SANTÍSSIMO SACRAMENTO
-                    </h4>
-                    <p className="text-[11px] text-cyan-300 font-bold">
-                      FSSS • Alagoinhas/BA
-                    </p>
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-white text-xs truncate group-hover:text-cyan-300">FSSS</h4>
+                    <p className="text-[10px] text-cyan-300/80 font-bold truncate">Santíssimo Sacr.</p>
                   </div>
+                </button>
 
-                  <Button
-                    size="sm"
-                    className="w-full bg-cyan-600/90 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl h-9 shadow-md"
-                  >
-                    Ver Cursos FSSS →
-                  </Button>
-                </div>
-
-                {/* CARTÃO CETASS */}
-                <div
+                {/* CETASS COMPACTO */}
+                <button
+                  type="button"
                   onClick={() => setActiveTab('cetass')}
-                  className="bg-gradient-to-b from-[#0b1b36]/90 to-[#060f1e]/90 hover:from-emerald-950/90 hover:to-[#091b36]/90 border border-emerald-500/30 hover:border-emerald-400 p-5 rounded-3xl transition-all cursor-pointer shadow-xl hover:scale-[1.03] flex flex-col justify-between space-y-4 group"
+                  className="bg-[#081326]/90 hover:bg-[#0a2838] border border-emerald-500/30 hover:border-emerald-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
                 >
-                  <div className="bg-white p-3 rounded-2xl border border-white/20 shadow-md flex items-center justify-center min-h-[90px]">
-                    <img
-                      src="/logo_cetass.png"
-                      alt="Logo CETASS"
-                      className="max-h-16 w-auto object-contain group-hover:scale-105 transition-transform"
-                    />
+                  <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
+                    <img src="/logo_cetass.png" alt="CETASS" className="max-h-6 w-auto object-contain" />
                   </div>
-
-                  <div className="space-y-1 text-center">
-                    <h4 className="font-black text-white text-sm sm:text-base tracking-tight uppercase">
-                      CENTRO TECNOLÓGICO SRA. SANTANA
-                    </h4>
-                    <p className="text-[11px] text-emerald-300 font-bold">
-                      CETASS • Alagoinhas/BA
-                    </p>
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-white text-xs truncate group-hover:text-emerald-300">CETASS</h4>
+                    <p className="text-[10px] text-emerald-300/80 font-bold truncate">Sra. Santana</p>
                   </div>
+                </button>
 
-                  <Button
-                    size="sm"
-                    className="w-full bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl h-9 shadow-md"
-                  >
-                    Ver Cursos CETASS →
-                  </Button>
-                </div>
-
-                {/* CARTÃO FATEC */}
-                <div
+                {/* FATEC COMPACTO */}
+                <button
+                  type="button"
                   onClick={() => setActiveTab('fatec')}
-                  className="bg-gradient-to-b from-[#0b1b36]/90 to-[#060f1e]/90 hover:from-blue-950/90 hover:to-[#091b36]/90 border border-blue-500/30 hover:border-blue-400 p-5 rounded-3xl transition-all cursor-pointer shadow-xl hover:scale-[1.03] flex flex-col justify-between space-y-4 group"
+                  className="bg-[#081326]/90 hover:bg-[#0c1f48] border border-blue-500/30 hover:border-blue-400 p-2.5 rounded-2xl transition-all text-left shadow-lg hover:scale-[1.02] flex items-center space-x-2.5 group"
                 >
-                  <div className="bg-white p-3 rounded-2xl border border-white/20 shadow-md flex items-center justify-center min-h-[90px]">
-                    <img
-                      src="/logo_fatec.png"
-                      alt="Logo FATEC"
-                      className="max-h-16 w-auto object-contain group-hover:scale-105 transition-transform"
-                    />
+                  <div className="w-8 h-8 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm">
+                    <img src="/logo_fatec.png" alt="FATEC" className="max-h-6 w-auto object-contain" />
                   </div>
-
-                  <div className="space-y-1 text-center">
-                    <h4 className="font-black text-white text-sm sm:text-base tracking-tight uppercase">
-                      FACULDADE DE TECNOLOGIA DA BAHIA
-                    </h4>
-                    <p className="text-[11px] text-blue-300 font-bold">
-                      FATEC • Alagoinhas/BA
-                    </p>
+                  <div className="min-w-0">
+                    <h4 className="font-extrabold text-white text-xs truncate group-hover:text-blue-300">FATEC</h4>
+                    <p className="text-[10px] text-blue-300/80 font-bold truncate">Tecnologia BA</p>
                   </div>
-
-                  <Button
-                    size="sm"
-                    className="w-full bg-blue-600/90 hover:bg-blue-500 text-white font-bold text-xs rounded-xl h-9 shadow-md"
-                  >
-                    Ver Cursos FATEC →
-                  </Button>
-                </div>
+                </button>
 
               </div>
             </div>
@@ -757,9 +704,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </h2>
               </div>
 
-              <Button onClick={handleCreateNew} size="sm" className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs h-8 px-3 rounded-xl">
+              <Button onClick={() => setIsCreateModalOpen(true)} size="sm" className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs h-8 px-3 rounded-xl">
                 <Plus className="w-3.5 h-3.5 mr-1" />
-                Novo
+                CRIAR TRABALHO
               </Button>
             </div>
 
@@ -769,8 +716,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 <p className="text-slate-200 font-medium text-xs">
                   Nenhum trabalho salvo ainda.
                 </p>
-                <Button onClick={handleCreateNew} size="sm" className="bg-cyan-600 text-white text-xs font-bold h-8 px-3 rounded-xl">
-                  Criar Trabalho
+                <Button onClick={() => setIsCreateModalOpen(true)} size="sm" className="bg-cyan-600 text-white text-xs font-bold h-8 px-3 rounded-xl">
+                  CRIAR TRABALHO
                 </Button>
               </div>
             ) : (
@@ -1182,8 +1129,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </div>
                 </div>
                 <div className="text-xs text-slate-200 leading-relaxed space-y-2 pl-2">
-                  <p>• <strong>Opção A (Do Zero):</strong> Clique em <strong>"+ Novo Trabalho"</strong> no topo do app para começar um projeto em branco.</p>
-                  <p>• <strong>Opção B (Modelo Pronto):</strong> Acesse as abas <strong>"Modelos FSAA"</strong>, <strong>"Modelos FSSS"</strong>, <strong>"Modelos CETASS"</strong> ou <strong>"Modelos FATEC"</strong> e selecione o modelo do seu curso.</p>
+                  <p>• <strong>Opção A (Do Zero):</strong> Clique em <strong>"CRIAR TRABALHO"</strong> e selecione "Começar do Zero".</p>
+                  <p>• <strong>Opção B (Modelo Pronto):</strong> Acesse as caixas compactas das faculdades (FSAA, FSSS, CETASS, FATEC) para usar um modelo já formatado.</p>
                 </div>
               </div>
 
@@ -1230,11 +1177,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               {/* Action Start Button */}
               <div className="pt-3 text-center">
                 <Button
-                  onClick={handleCreateNew}
+                  onClick={() => setIsCreateModalOpen(true)}
                   size="lg"
                   className="bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-black px-6 py-4 rounded-2xl shadow-xl text-xs sm:text-sm"
                 >
-                  Entendi tudo! Criar Meu Trabalho Agora
+                  Entendi tudo! CRIAR TRABALHO
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </div>
@@ -1526,6 +1473,88 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         )}
 
       </main>
+
+      {/* MODAL / PERGUNTA DE CRIAR TRABALHO OU USAR MODELO */}
+      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+        <DialogContent className="max-w-md bg-[#081224] border-cyan-500/30 text-white rounded-3xl shadow-2xl p-6 space-y-4">
+          <DialogHeader className="text-left space-y-1.5">
+            <DialogTitle className="flex items-center gap-2 text-cyan-300 font-extrabold text-base sm:text-lg">
+              <FilePlus2 className="w-5 h-5 text-cyan-400" />
+              Como você deseja começar seu trabalho?
+            </DialogTitle>
+            <DialogDescription className="text-xs text-slate-300">
+              Escolha se quer um documento em branco ou se prefere selecionar um modelo pronto com os dados da sua faculdade.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 py-1">
+            {/* Opção 1: Começar em Branco */}
+            <button
+              type="button"
+              onClick={handleCreateDirectNew}
+              className="w-full p-4 rounded-2xl bg-gradient-to-r from-cyan-600/30 to-blue-600/30 hover:from-cyan-500/40 hover:to-blue-500/40 border border-cyan-400/40 text-left transition-all shadow-lg flex items-center space-x-3.5 group"
+            >
+              <div className="p-2.5 rounded-xl bg-cyan-500/20 text-cyan-300 group-hover:scale-110 transition-transform shrink-0 border border-cyan-400/40">
+                <Plus className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="font-extrabold text-white text-xs sm:text-sm uppercase tracking-wide">
+                  COMEÇAR EM BRANCO (DO ZERO)
+                </h4>
+                <p className="text-[11px] text-slate-300 font-normal mt-0.5">
+                  Preencha as informações do seu trabalho manualmente.
+                </p>
+              </div>
+            </button>
+
+            {/* Opção 2: Escolher Modelo por Faculdade */}
+            <div className="space-y-2 pt-1">
+              <span className="text-[11px] font-extrabold text-cyan-300 uppercase tracking-wide flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-cyan-400" />
+                OU ESCOLHA UM MODELO DA SUA FACULDADE:
+              </span>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => { setIsCreateModalOpen(false); setActiveTab('fsaa'); }}
+                  className="p-3 rounded-2xl bg-black/50 hover:bg-white/10 border border-white/15 hover:border-cyan-400 text-left transition-all flex items-center space-x-2"
+                >
+                  <img src="/logo_fsaa.png" alt="FSAA" className="h-5 w-auto object-contain bg-white p-0.5 rounded" />
+                  <span className="font-bold text-xs text-white truncate">FSAA</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { setIsCreateModalOpen(false); setActiveTab('modelos'); }}
+                  className="p-3 rounded-2xl bg-black/50 hover:bg-white/10 border border-white/15 hover:border-cyan-400 text-left transition-all flex items-center space-x-2"
+                >
+                  <img src="/logo_fsss.png" alt="FSSS" className="h-5 w-auto object-contain bg-white p-0.5 rounded" />
+                  <span className="font-bold text-xs text-white truncate">FSSS</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { setIsCreateModalOpen(false); setActiveTab('cetass'); }}
+                  className="p-3 rounded-2xl bg-black/50 hover:bg-white/10 border border-white/15 hover:border-emerald-400 text-left transition-all flex items-center space-x-2"
+                >
+                  <img src="/logo_cetass.png" alt="CETASS" className="h-5 w-auto object-contain bg-white p-0.5 rounded" />
+                  <span className="font-bold text-xs text-white truncate">CETASS</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { setIsCreateModalOpen(false); setActiveTab('fatec'); }}
+                  className="p-3 rounded-2xl bg-black/50 hover:bg-white/10 border border-white/15 hover:border-blue-400 text-left transition-all flex items-center space-x-2"
+                >
+                  <img src="/logo_fatec.png" alt="FATEC" className="h-5 w-auto object-contain bg-white p-0.5 rounded" />
+                  <span className="font-bold text-xs text-white truncate">FATEC</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Footer />
     </div>
