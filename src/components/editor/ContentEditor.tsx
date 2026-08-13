@@ -5,8 +5,8 @@ import {
   Maximize2,
   Check,
   Clipboard,
-  ArrowLeft,
-  ArrowRight
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
@@ -304,52 +304,60 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
         </div>
 
         {/* Right Panel: Section Content Editor */}
-        <div className="lg:col-span-3 bg-[#0b1528]/80 backdrop-blur-sm rounded-2xl border border-white/15 shadow-xl flex flex-col min-h-[480px]">
+        <div className="lg:col-span-3 bg-[#0b1528]/80 backdrop-blur-sm rounded-2xl border border-white/15 shadow-xl flex flex-col min-h-[480px] overflow-hidden">
           
-          <div className="p-3.5 sm:p-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center space-x-2">
-              <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 px-2 py-0.5 rounded-lg text-xs font-mono font-bold">
-                Capítulo {currentSectionIndex + 1} de {project.sections.length}
+          {/* Header do capítulo atual */}
+          <div className="p-3.5 sm:p-4 border-b border-white/10 bg-black/20 flex items-center justify-between gap-3">
+            <div className="flex items-center space-x-2.5 min-w-0">
+              <span className="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 px-2.5 py-1 rounded-xl text-xs font-mono font-bold shrink-0">
+                {currentSectionIndex + 1} / {project.sections.length}
               </span>
-              <h3 className="text-sm sm:text-md font-bold text-white truncate max-w-[200px] sm:max-w-md">
+              <h3 className="text-sm sm:text-base font-extrabold text-white truncate">
                 {currentSection.numbering ? `${currentSection.numbering} ` : ''}{currentSection.title}
               </h3>
             </div>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleOpenExpandedModal}
-              className="text-xs bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-400/40 h-8 px-3 rounded-xl font-bold flex items-center gap-1.5 shadow-md"
-              title="Abrir Pop-Up de escrita em tela cheia"
-            >
-              <Maximize2 className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Expandir</span>
-            </Button>
+            {/* Grupo de Navegação entre Capítulos Arrumado */}
+            <div className="flex items-center space-x-1 shrink-0 bg-black/40 p-1 rounded-xl border border-white/10">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleNavigateSection('prev')}
+                disabled={currentSectionIndex <= 0}
+                className="h-7 px-2 text-xs font-bold text-slate-200 hover:text-white disabled:opacity-30 rounded-lg"
+                title="Capítulo anterior"
+              >
+                <ChevronLeft className="w-4 h-4 mr-0.5" />
+                <span className="hidden sm:inline">Anterior</span>
+              </Button>
+
+              <div className="h-4 w-px bg-white/20" />
+
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleNavigateSection('next')}
+                disabled={currentSectionIndex >= project.sections.length - 1}
+                className="h-7 px-2 text-xs font-bold text-slate-200 hover:text-white disabled:opacity-30 rounded-lg"
+                title="Próximo capítulo"
+              >
+                <span className="hidden sm:inline">Próximo</span>
+                <ChevronRight className="w-4 h-4 ml-0.5" />
+              </Button>
+            </div>
           </div>
 
-          {/* Editor Formatting Toolbar */}
-          <div className="p-3 bg-black/40 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+          {/* Barra de Ferramentas Organizada Apenas com Ações Diretas */}
+          <div className="p-2.5 bg-black/50 border-b border-white/10 flex items-center justify-between gap-2">
             <div className="flex items-center space-x-2">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => handleNavigateSection('prev')}
-                disabled={currentSectionIndex <= 0}
-                className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 font-bold h-8 px-3 rounded-xl disabled:opacity-30"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-                Voltar
-              </Button>
-
-              <Button
-                variant="outline"
-                size="sm"
                 onClick={() => handlePasteFromClipboard('main')}
-                className="text-xs bg-gradient-to-r from-cyan-600/40 to-blue-600/40 text-cyan-200 border-cyan-400/50 hover:from-cyan-500/50 hover:to-blue-500/50 font-extrabold h-8 px-3.5 rounded-xl shadow-md"
+                className="text-xs bg-gradient-to-r from-cyan-600/40 to-blue-600/40 text-cyan-200 border-cyan-400/50 hover:from-cyan-500/50 font-extrabold h-8 px-3 rounded-xl shadow-md"
               >
                 <Clipboard className="w-3.5 h-3.5 mr-1.5 text-cyan-300" />
-                Colar Texto
+                Colar
               </Button>
 
               <Button
@@ -359,19 +367,19 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
                 className="text-xs bg-cyan-500/20 text-cyan-300 border-cyan-400/40 hover:bg-cyan-500/30 font-bold h-8 px-3 rounded-xl"
               >
                 <Quote className="w-3.5 h-3.5 mr-1 text-cyan-400" />
-                + Citação (4cm)
+                Citação (4cm)
               </Button>
             </div>
 
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
-              onClick={() => handleNavigateSection('next')}
-              disabled={currentSectionIndex >= project.sections.length - 1}
-              className="text-xs bg-cyan-600/30 border-cyan-400/50 text-cyan-200 hover:bg-cyan-500/40 font-bold h-8 px-3 rounded-xl disabled:opacity-30 ml-auto"
+              onClick={handleOpenExpandedModal}
+              className="text-xs bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-400/40 h-8 px-3 rounded-xl font-bold flex items-center gap-1.5 shadow-sm"
+              title="Abrir tela de escrita ampla"
             >
-              <span>Próximo Capítulo</span>
-              <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              <Maximize2 className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Expandir Editor</span>
             </Button>
           </div>
 
@@ -426,60 +434,62 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
                 </DialogDescription>
               </div>
 
-              {/* BOTOES DE NAVEGAÇÃO E SITUAÇÃO DO CAPÍTULO NO POP-UP */}
-              <div className="flex items-center space-x-2">
+              {/* BOTOES DE NAVEGAÇÃO ORGANIZADOS NO POP-UP */}
+              <div className="flex items-center space-x-1 bg-black/60 p-1 rounded-xl border border-white/10">
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
                   onClick={() => handleNavigateSection('prev', true)}
                   disabled={currentSectionIndex <= 0}
-                  className="text-xs bg-white/10 border-white/20 text-white hover:bg-white/20 font-bold h-8 px-3 rounded-xl disabled:opacity-30"
+                  className="h-7 px-2.5 text-xs font-bold text-slate-200 hover:text-white disabled:opacity-30 rounded-lg"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5 mr-1" />
+                  <ChevronLeft className="w-4 h-4 mr-0.5" />
                   Anterior
                 </Button>
 
-                <span className="text-[11px] text-cyan-300 font-mono font-bold bg-black/60 px-2.5 py-1 rounded-xl border border-white/10">
+                <span className="text-[11px] text-cyan-300 font-mono font-bold px-2">
                   {currentSectionIndex + 1} / {project.sections.length}
                 </span>
 
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
                   onClick={() => handleNavigateSection('next', true)}
                   disabled={currentSectionIndex >= project.sections.length - 1}
-                  className="text-xs bg-cyan-600/30 border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/40 font-bold h-8 px-3 rounded-xl disabled:opacity-30"
+                  className="h-7 px-2.5 text-xs font-bold text-slate-200 hover:text-white disabled:opacity-30 rounded-lg"
                 >
-                  <span>Próximo</span>
-                  <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  Próximo
+                  <ChevronRight className="w-4 h-4 ml-0.5" />
                 </Button>
               </div>
             </div>
           </DialogHeader>
 
-          {/* Pop-Up Toolbar */}
-          <div className="py-2.5 border-b border-white/10 flex flex-wrap items-center gap-2 shrink-0 bg-black/40 px-2.5 rounded-xl my-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handlePasteFromClipboard('popup')}
-              className="text-xs bg-gradient-to-r from-cyan-600/40 to-blue-600/40 text-cyan-200 border-cyan-400/50 hover:from-cyan-500/50 hover:to-blue-500/50 font-extrabold h-8 px-3.5 rounded-xl shadow-md"
-            >
-              <Clipboard className="w-3.5 h-3.5 mr-1.5 text-cyan-300" />
-              Colar Texto
-            </Button>
+          {/* Pop-Up Toolbar Organizada */}
+          <div className="py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-black/40 px-3 rounded-xl my-2">
+            <div className="flex items-center space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handlePasteFromClipboard('popup')}
+                className="text-xs bg-gradient-to-r from-cyan-600/40 to-blue-600/40 text-cyan-200 border-cyan-400/50 hover:from-cyan-500/50 font-extrabold h-8 px-3.5 rounded-xl shadow-md"
+              >
+                <Clipboard className="w-3.5 h-3.5 mr-1.5 text-cyan-300" />
+                Colar
+              </Button>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsQuoteModalOpen(true)}
-              className="text-xs bg-cyan-500/20 text-cyan-300 border-cyan-400/40 hover:bg-cyan-500/30 font-bold h-8 px-3 rounded-xl"
-            >
-              <Quote className="w-3.5 h-3.5 mr-1 text-cyan-400" />
-              + Citação (4cm)
-            </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsQuoteModalOpen(true)}
+                className="text-xs bg-cyan-500/20 text-cyan-300 border-cyan-400/40 hover:bg-cyan-500/30 font-bold h-8 px-3 rounded-xl"
+              >
+                <Quote className="w-3.5 h-3.5 mr-1 text-cyan-400" />
+                Citação (4cm)
+              </Button>
+            </div>
 
-            <div className="ml-auto text-[11px] text-cyan-300 font-mono">
+            <div className="text-[11px] text-cyan-300 font-mono">
               {wordCount} palavras
             </div>
           </div>
