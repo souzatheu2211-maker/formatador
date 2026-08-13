@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, UserPlus, Trash2, Upload, Image as ImageIcon, Calendar, FileText, GraduationCap, UserCheck, BookOpen } from 'lucide-react';
+import { Building2, UserPlus, Trash2, Upload, Image as ImageIcon, Calendar, FileText, UserCheck, BookOpen } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -19,9 +19,13 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
   onChange,
   onNext,
 }) => {
-  const isEnfermagemFsss =
-    project.institution.name.toUpperCase().includes('SANTÍSSIMO') ||
-    project.institution.course.toUpperCase().includes('ENFERMAGEM');
+  const instNameUpper = (project.institution.name || '').toUpperCase();
+  const courseUpper = (project.institution.course || '').toUpperCase();
+
+  // Garante que os seletores e sugestões apareçam EXCLUSIVAMENTE para o curso de Enfermagem da FSSS
+  const isFsss = instNameUpper.includes('SANTÍSSIMO') || instNameUpper.includes('SANTISSIMO') || instNameUpper.includes('FSSS');
+  const isEnfermagem = courseUpper.includes('ENFERMAGEM');
+  const isEnfermagemFsss = isFsss && isEnfermagem;
 
   const handleInstitutionChange = (field: string, value: string) => {
     onChange({
@@ -310,7 +314,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             </Select>
           </div>
 
-          {/* Seleção e Edição de Disciplina com Placeholder Explicativo */}
+          {/* Disciplina */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label htmlFor="work-discipline" className="text-xs text-slate-200 font-semibold flex items-center gap-1">
@@ -324,79 +328,84 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
 
             <Input
               id="work-discipline"
-              list="fsss-disciplines-list"
-              placeholder="Digite o nome da disciplina (ex: Anatomia Humana)..."
+              list={isEnfermagemFsss ? 'fsss-disciplines-list' : undefined}
+              placeholder="Digite o nome da disciplina..."
               value={project.academic.discipline}
               onChange={(e) => handleAcademicChange('discipline', e.target.value)}
               className="text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400 font-medium"
             />
 
-            {/* Datalist para autocomplete das disciplinas */}
-            <datalist id="fsss-disciplines-list">
-              {FSSS_ENFERMAGEM_DISCIPLINES.map((disc) => (
-                <option key={disc} value={disc} />
-              ))}
-            </datalist>
-
             {isEnfermagemFsss && (
-              <Select
-                onValueChange={(val) => handleAcademicChange('discipline', val)}
-              >
-                <SelectTrigger className="h-7 text-[11px] bg-cyan-950/60 border-cyan-500/30 text-cyan-200 font-semibold">
-                  <SelectValue placeholder="Ou selecione uma disciplina da FSSS Enfermagem..." />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-white/20 text-white max-h-60">
+              <>
+                <datalist id="fsss-disciplines-list">
                   {FSSS_ENFERMAGEM_DISCIPLINES.map((disc) => (
-                    <SelectItem key={disc} value={disc} className="text-xs">
-                      {disc}
-                    </SelectItem>
+                    <option key={disc} value={disc} />
                   ))}
-                </SelectContent>
-              </Select>
+                </datalist>
+
+                <Select
+                  onValueChange={(val) => handleAcademicChange('discipline', val)}
+                >
+                  <SelectTrigger className="h-7 text-[11px] bg-cyan-950/60 border-cyan-500/30 text-cyan-200 font-semibold">
+                    <SelectValue placeholder="Ou escolha da lista de disciplinas de Enfermagem (FSSS)..." />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-900 border-white/20 text-white max-h-60">
+                    {FSSS_ENFERMAGEM_DISCIPLINES.map((disc) => (
+                      <SelectItem key={disc} value={disc} className="text-xs">
+                        {disc}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </>
             )}
           </div>
 
-          {/* Seleção e Edição do Orientador com Placeholder Explicativo */}
+          {/* Professor / Orientador */}
           <div className="space-y-1.5 sm:col-span-2">
             <div className="flex items-center justify-between">
               <Label htmlFor="work-advisor" className="text-xs text-slate-200 font-semibold flex items-center gap-1">
                 <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
                 Professor / Orientador
               </Label>
-              <span className="text-[10px] text-slate-300">Caixa aberta para digitação livre</span>
+              {isEnfermagemFsss && (
+                <span className="text-[10px] text-cyan-300 font-bold">FSSS Enfermagem</span>
+              )}
             </div>
 
             <Input
               id="work-advisor"
-              list="fsss-advisors-list"
-              placeholder="Digite o nome do(a) professor(a) (ex: Ms. Edlam de Souza Santos)..."
+              list={isEnfermagemFsss ? 'fsss-advisors-list' : undefined}
+              placeholder="Digite o nome do(a) professor(a)..."
               value={project.academic.advisor}
               onChange={(e) => handleAcademicChange('advisor', e.target.value)}
               className="text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400 font-medium"
             />
 
-            {/* Datalist para autocomplete dos orientadores FSSS */}
-            <datalist id="fsss-advisors-list">
-              {FSSS_ENFERMAGEM_ADVISORS.map((adv) => (
-                <option key={adv} value={adv} />
-              ))}
-            </datalist>
+            {isEnfermagemFsss && (
+              <>
+                <datalist id="fsss-advisors-list">
+                  {FSSS_ENFERMAGEM_ADVISORS.map((adv) => (
+                    <option key={adv} value={adv} />
+                  ))}
+                </datalist>
 
-            {/* Seletor Rápido de Orientadores FSSS */}
-            <Select
-              onValueChange={(val) => handleAcademicChange('advisor', val)}
-            >
-              <SelectTrigger className="h-7 text-[11px] bg-cyan-950/60 border-cyan-500/30 text-cyan-200 font-semibold">
-                <SelectValue placeholder="Ou escolha um dos Professores/Orientadores da FSSS Enfermagem..." />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-white/20 text-white max-h-60">
-                {FSSS_ENFERMAGEM_ADVISORS.map((adv) => (
-                  <SelectItem key={adv} value={adv} className="text-xs">
-                    {adv}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                <Select
+                  onValueChange={(val) => handleAcademicChange('advisor', val)}
+                >
+                  <SelectTrigger className="h-7 text-[11px] bg-cyan-950/60 border-cyan-500/30 text-cyan-200 font-semibold">
+                    <SelectValue placeholder="Ou escolha da lista de professores de Enfermagem (FSSS)..." />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-900 border-white/20 text-white max-h-60">
+                    {FSSS_ENFERMAGEM_ADVISORS.map((adv) => (
+                      <SelectItem key={adv} value={adv} className="text-xs">
+                        {adv}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </>
+            )}
           </div>
 
           {/* Nature Text for Folha de Rosto */}
