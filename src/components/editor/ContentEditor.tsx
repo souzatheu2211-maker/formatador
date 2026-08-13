@@ -4,16 +4,12 @@ import {
   Quote,
   Maximize2,
   Check,
-  X,
   Clipboard,
-  ChevronLeft,
-  ChevronRight,
   ArrowLeft,
   ArrowRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AbntProject } from '@/types/abnt';
 import { showSuccess, showError } from '@/utils/toast';
@@ -180,9 +176,6 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
   // Citação Modal State
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const [quoteText, setQuoteText] = useState('');
-  const [quoteAuthor, setQuoteAuthor] = useState('');
-  const [quoteYear, setQuoteYear] = useState('');
-  const [quotePage, setQuotePage] = useState('');
 
   const insertTextAtCursor = (textToInsert: string, targetTextarea: 'main' | 'popup' = 'main') => {
     if (targetTextarea === 'popup') {
@@ -219,17 +212,27 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
     }, 50);
   };
 
+  const handlePasteQuoteModal = async () => {
+    try {
+      const textFromClipboard = await navigator.clipboard.readText();
+      if (textFromClipboard) {
+        setQuoteText((prev) => (prev ? `${prev}\n${textFromClipboard}` : textFromClipboard));
+        showSuccess('Citação colada com sucesso!');
+      } else {
+        showError('A área de transferência está vazia.');
+      }
+    } catch (err) {
+      showError('Use Ctrl+V para colar na caixa de texto.');
+    }
+  };
+
   const handleInsertLongQuoteFromModal = () => {
     if (!quoteText.trim()) {
-      showError('Digite o texto da citação.');
+      showError('Digite ou cole o texto da citação.');
       return;
     }
 
-    const citationRef = quoteAuthor.trim()
-      ? ` (${quoteAuthor.toUpperCase()}${quoteYear ? `, ${quoteYear}` : ''}${quotePage ? `, p. ${quotePage}` : ''})`
-      : '';
-
-    const quoteBlock = `\n\n[CITAÇÃO LONGA: "${quoteText.trim()}"${citationRef}]\n\n`;
+    const quoteBlock = `\n\n[CITAÇÃO LONGA: ${quoteText.trim()}]\n\n`;
     
     if (isExpandedModalOpen) {
       insertTextAtCursor(quoteBlock, 'popup');
@@ -239,9 +242,6 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
 
     setIsQuoteModalOpen(false);
     setQuoteText('');
-    setQuoteAuthor('');
-    setQuoteYear('');
-    setQuotePage('');
     showSuccess('Citação longa de 4cm inserida!');
   };
 
@@ -515,62 +515,42 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
         </DialogContent>
       </Dialog>
 
-      {/* MODAL: CITAÇÃO LONGA (4cm) */}
+      {/* MODAL SIMPLIFICADO: CITAÇÃO LONGA (4cm) */}
       <Dialog open={isQuoteModalOpen} onOpenChange={setIsQuoteModalOpen}>
         <DialogContent className="bg-[#0f1d36] border-white/20 text-white rounded-2xl max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-cyan-300">
-              <Quote className="w-5 h-5 text-cyan-400" />
-              Inserir Citação Longa (ABNT 4cm)
+            <DialogTitle className="flex items-center justify-between text-cyan-300 font-bold text-base">
+              <div className="flex items-center gap-2">
+                <Quote className="w-5 h-5 text-cyan-400" />
+                <span>Inserir Citação Longa (Recuo 4cm)</span>
+              </div>
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-300">
-              Citações diretas com mais de 3 linhas devem ter recuo de 4cm da margem esquerda e fonte 10pt.
+              Cole o texto completo com a citação e a referência já incluída. O sistema aplicará automaticamente o recuo de 4cm e tamanho de fonte 10pt no PDF.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3 py-2">
-            <div className="space-y-1">
-              <Label className="text-xs text-slate-200">Texto Citado</Label>
-              <textarea
-                value={quoteText}
-                onChange={(e) => setQuoteText(e.target.value)}
-                rows={4}
-                placeholder="Digite ou cole aqui o trecho exato..."
-                className="w-full p-2.5 text-xs bg-black/50 border border-white/20 text-white rounded-xl focus:ring-2 focus:ring-cyan-400 focus:outline-none"
-              />
+            <div className="flex items-center justify-between">
+              <Label className="text-xs text-slate-200 font-semibold">Texto da Citação + Referência</Label>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handlePasteQuoteModal}
+                className="text-xs bg-gradient-to-r from-cyan-600/40 to-blue-600/40 text-cyan-200 border-cyan-400/50 hover:from-cyan-500/50 font-extrabold h-7 px-2.5 rounded-lg shadow-md"
+              >
+                <Clipboard className="w-3 h-3 mr-1 text-cyan-300" />
+                Colar Texto
+              </Button>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              <div className="space-y-1">
-                <Label className="text-[11px] text-slate-200">Autor</Label>
-                <Input
-                  value={quoteAuthor}
-                  onChange={(e) => setQuoteAuthor(e.target.value)}
-                  placeholder="SILVA"
-                  className="text-xs h-8 bg-black/50 border-white/20 text-white uppercase"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-[11px] text-slate-200">Ano</Label>
-                <Input
-                  value={quoteYear}
-                  onChange={(e) => setQuoteYear(e.target.value)}
-                  placeholder="2024"
-                  className="text-xs h-8 bg-black/50 border-white/20 text-white"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-[11px] text-slate-200">Página</Label>
-                <Input
-                  value={quotePage}
-                  onChange={(e) => setQuotePage(e.target.value)}
-                  placeholder="45"
-                  className="text-xs h-8 bg-black/50 border-white/20 text-white"
-                />
-              </div>
-            </div>
+            <textarea
+              value={quoteText}
+              onChange={(e) => setQuoteText(e.target.value)}
+              rows={5}
+              placeholder='Cole aqui a citação completa...\n\nExemplo:\n"O cuidado de enfermagem fundamenta-se no conhecimento científico e na escuta qualificada do indivíduo." (SILVA, 2024, p. 45)'
+              className="w-full p-3 text-xs bg-black/60 border border-white/20 text-white rounded-xl focus:ring-2 focus:ring-cyan-400 focus:outline-none placeholder-slate-400 font-serif leading-relaxed"
+            />
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">
@@ -578,7 +558,7 @@ export const ContentEditor: React.FC<ContentEditorProps> = ({
               Cancelar
             </Button>
             <Button onClick={handleInsertLongQuoteFromModal} size="sm" className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl">
-              Inserir Citação
+              Inserir Citação Longa
             </Button>
           </DialogFooter>
         </DialogContent>
