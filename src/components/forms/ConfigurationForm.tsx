@@ -296,7 +296,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
               onValueChange={(val) => handleAcademicChange('workType', val)}
             >
               <SelectTrigger id="work-type" className="text-xs h-9 bg-black/40 border-white/20 text-white">
-                <SelectValue placeholder="Selecione" />
+                <SelectValue placeholder="Selecione o tipo de trabalho" />
               </SelectTrigger>
               <SelectContent className="bg-slate-900 border-white/20 text-white">
                 <SelectItem value="Trabalho acadêmico">Trabalho acadêmico</SelectItem>
@@ -310,7 +310,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             </Select>
           </div>
 
-          {/* Seleção e Edição de Disciplina */}
+          {/* Seleção e Edição de Disciplina com Placeholder Explicativo */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label htmlFor="work-discipline" className="text-xs text-slate-200 font-semibold flex items-center gap-1">
@@ -325,7 +325,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             <Input
               id="work-discipline"
               list="fsss-disciplines-list"
-              placeholder="Ex: Anatomia Humana"
+              placeholder="Digite o nome da disciplina (ex: Anatomia Humana)..."
               value={project.academic.discipline}
               onChange={(e) => handleAcademicChange('discipline', e.target.value)}
               className="text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400 font-medium"
@@ -343,7 +343,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
                 onValueChange={(val) => handleAcademicChange('discipline', val)}
               >
                 <SelectTrigger className="h-7 text-[11px] bg-cyan-950/60 border-cyan-500/30 text-cyan-200 font-semibold">
-                  <SelectValue placeholder="Ou escolha da lista de Disciplinas FSSS Enfermagem..." />
+                  <SelectValue placeholder="Ou selecione uma disciplina da FSSS Enfermagem..." />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-900 border-white/20 text-white max-h-60">
                   {FSSS_ENFERMAGEM_DISCIPLINES.map((disc) => (
@@ -356,7 +356,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             )}
           </div>
 
-          {/* Seleção e Edição do Orientador */}
+          {/* Seleção e Edição do Orientador com Placeholder Explicativo */}
           <div className="space-y-1.5 sm:col-span-2">
             <div className="flex items-center justify-between">
               <Label htmlFor="work-advisor" className="text-xs text-slate-200 font-semibold flex items-center gap-1">
@@ -369,7 +369,7 @@ export const ConfigurationForm: React.FC<ConfigurationFormProps> = ({
             <Input
               id="work-advisor"
               list="fsss-advisors-list"
-              placeholder="Ex: Ms. Edlam de Souza Santos ou digite qualquer outro nome..."
+              placeholder="Digite o nome do(a) professor(a) (ex: Ms. Edlam de Souza Santos)..."
               value={project.academic.advisor}
               onChange={(e) => handleAcademicChange('advisor', e.target.value)}
               className="text-xs h-9 bg-black/40 border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-cyan-400 font-medium"
