@@ -101,11 +101,9 @@ export function buildFsssEnfermagemNatureText(disciplineName: string): string {
 
 const createFsssProject = (courseName: string, idSuffix: string): AbntProject => {
   const isEnfermagem = courseName.toLowerCase().includes('enfermagem');
-  const defaultDiscipline = isEnfermagem ? 'Anatomia Humana' : 'Metodologia do Trabalho Científico';
-  const defaultAdvisor = isEnfermagem ? 'Ms. Edlam de Souza Santos' : '';
 
   const natureText = isEnfermagem
-    ? buildFsssEnfermagemNatureText(defaultDiscipline)
+    ? buildFsssEnfermagemNatureText('')
     : DEFAULT_ABNT_SETTINGS.natureText;
 
   return {
@@ -122,8 +120,8 @@ const createFsssProject = (courseName: string, idSuffix: string): AbntProject =>
     },
     students: [{ id: 'st-fsss-1', name: '' }],
     academic: {
-      discipline: defaultDiscipline,
-      advisor: defaultAdvisor,
+      discipline: '',
+      advisor: '',
       title: '',
       subtitle: '',
       workType: 'Trabalho acadêmico',

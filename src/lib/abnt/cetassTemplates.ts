@@ -25,7 +25,7 @@ const createCetassProject = (courseName: string, idSuffix: string): AbntProject 
     },
     students: [{ id: 'st-cetass-1', name: '' }],
     academic: {
-      discipline: 'Formação Técnica e Profissional',
+      discipline: '',
       advisor: '',
       title: '',
       subtitle: '',

@@ -25,8 +25,8 @@ const createFatecProject = (courseName: string, idSuffix: string): AbntProject =
     },
     students: [{ id: 'st-fatec-1', name: '' }],
     academic: {
-      discipline: 'Metodologia Científica e Pesquisa',
-      advisor: 'Prof. Dr. Orientador FATEC',
+      discipline: '',
+      advisor: '',
       title: '',
       subtitle: '',
       workType: 'Trabalho acadêmico',
@@ -41,7 +41,7 @@ const createFatecProject = (courseName: string, idSuffix: string): AbntProject =
         level: 1,
         type: 'introducao',
         order: 1,
-        content: `<p>Este trabalho acadêmico insere-se no âmbito do ${fullCourseName} da Faculdade de Tecnologia e Ciências da Bahia (FATEC).</p><p>Apresentam-se a contextualização do tema, a justificativa e os objetivos principais da investigação científica.</p>`,
+        content: '',
       },
       {
         id: `sec-fatec-obj-${idSuffix}`,
@@ -49,7 +49,7 @@ const createFatecProject = (courseName: string, idSuffix: string): AbntProject =
         level: 1,
         type: 'secao',
         order: 2,
-        content: '<p>Apresentam-se a seguir o objetivo geral e os objetivos específicos deste estudo.</p>',
+        content: '',
       },
       {
         id: `sec-fatec-objg-${idSuffix}`,
@@ -57,7 +57,7 @@ const createFatecProject = (courseName: string, idSuffix: string): AbntProject =
         level: 2,
         type: 'subsecao',
         order: 3,
-        content: `<p>Analisar as principais fundamentações teóricas e práticas relativas ao ${fullCourseName}.</p>`,
+        content: '',
       },
       {
         id: `sec-fatec-met-${idSuffix}`,
@@ -65,7 +65,7 @@ const createFatecProject = (courseName: string, idSuffix: string): AbntProject =
         level: 1,
         type: 'secao',
         order: 4,
-        content: '<p>A pesquisa classifica-se como um estudo bibliográfico e descritivo, baseado na revisão sistemática da literatura contemporânea.</p>',
+        content: '',
       },
       {
         id: `sec-fatec-des-${idSuffix}`,
@@ -73,7 +73,7 @@ const createFatecProject = (courseName: string, idSuffix: string): AbntProject =
         level: 1,
         type: 'secao',
         order: 5,
-        content: '<p>Exposição dos referenciais teóricos e articulação crítica entre os conceitos investigados.</p>',
+        content: '',
       },
       {
         id: `sec-fatec-con-${idSuffix}`,
@@ -81,7 +81,7 @@ const createFatecProject = (courseName: string, idSuffix: string): AbntProject =
         level: 1,
         type: 'conclusao',
         order: 6,
-        content: '<p>Síntese dos principais achados da pesquisa, apontando as conclusões e sugestões para trabalhos futuros.</p>',
+        content: '',
       },
     ],
     references: [],

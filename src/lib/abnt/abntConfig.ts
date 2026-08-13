@@ -29,7 +29,7 @@ export const INITIAL_EMPTY_PROJECT: AbntProject = {
   },
   students: [{ id: 'st-1', name: '' }],
   academic: {
-    discipline: 'Metodologia Científica',
+    discipline: '',
     advisor: '',
     title: '',
     subtitle: '',

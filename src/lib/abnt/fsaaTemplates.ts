@@ -40,7 +40,7 @@ const createFsaaProject = (courseObj: { name: string; prefix: string }, idSuffix
     },
     students: [{ id: 'st-fsaa-1', name: '' }],
     academic: {
-      discipline: 'Metodologia Científica e Pesquisa',
+      discipline: '',
       advisor: '',
       title: '',
       subtitle: '',
