@@ -19,9 +19,6 @@ import {
   Camera,
   Building2,
   ShieldAlert,
-  Upload,
-  Check,
-  MessageSquarePlus,
   Send,
   MessageCircle,
   UserCheck,
@@ -30,7 +27,9 @@ import {
   HelpCircle,
   Award,
   BookMarked,
-  ArrowRight
+  ArrowRight,
+  MessageSquarePlus,
+  Check
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,26 +46,51 @@ import { supabase } from '@/lib/supabase/client';
 import { showSuccess, showError } from '@/utils/toast';
 
 const DAILY_QUOTES = [
-  "Respira. O trabalho não vai se fazer sozinho… ou vai?",
-  "Menos sofrimento, mais trabalho pronto.",
-  "Seu professor pediu ABNT. Você pediu socorro.",
-  "Calma, ainda dá tempo de entregar.",
-  "Mais um trabalho salvo da formatação.",
-  "O conteúdo é seu. A formatação é comigo.",
-  "Seu trabalho merece mais que 2h da manhã.",
-  "Café na mão, trabalho na tela.",
-  "Hoje você entrega. Amanhã você dorme.",
-  "A missão: tirar esse trabalho da sua cabeça.",
-  "Seu TCC agradece. Seu sono também.",
-  "Porque formatar trabalho não deveria ser matéria da faculdade.",
-  "Professor: ‘Está nas normas?’ Você: ‘Claro.’",
-  "Mais organização, menos desespero.",
-  "Um trabalho por vez. Um surto por semestre.",
-  "Aquele trabalho que você deixou pra última hora?",
-  "Não prometemos nota 10. Mas a formatação vai.",
-  "Seu trabalho, agora com cara de trabalho sério.",
-  "Chega de brigar com margem, recuo e sumário.",
-  "Você escreve. A gente deixa bonito.",
+  "Trabalho acadêmico? Tranquilo. A ABNT é problema nosso.",
+  "Você tem o conteúdo. A gente tem coragem de encarar a ABNT.",
+  "Faça o trabalho. Deixe a ABNT surtar com a gente.",
+  "Seu trabalho merece mais do que um “Ctrl+C, Ctrl+V e seja o que Deus quiser”.",
+  "Menos briga com o Word. Mais tempo pra fazer qualquer outra coisa.",
+  "Aquele trabalho que você deixou pra última hora? A gente entende.",
+  "Você escreve. A gente arruma a bagunça.",
+  "Porque ninguém merece perder 2 horas tentando alinhar um sumário.",
+  "Seu trabalho em ABNT sem precisar virar especialista em Word.",
+  "A gente resolve a ABNT. Você finge que fez tudo sozinho.",
+  "Margem errada? Fonte errada? Sumário possuído? Relaxa.",
+  "Transforme seu “professor, posso entregar amanhã?” em “professor, segue o trabalho”.",
+  "ABNT sem sofrimento. Porque faculdade já dá trabalho demais.",
+  "Você cuida da nota. A gente cuida das margens.",
+  "O trabalho é seu. A dor de cabeça com a ABNT é nossa.",
+  "ABNT? Meu querido, eu tenho mais o que fazer.",
+  "Eu vim pra faculdade estudar, não pra aprender a configurar margem.",
+  "“É rapidinho, só formatar em ABNT.” — a maior mentira da graduação.",
+  "Se fosse só escrever, tava fácil. O problema é o bendito espaçamento 1,5.",
+  "O conteúdo eu faço. A briga com o Word vocês resolvem.",
+  "Meu trabalho está pronto. Só falta ele parecer pronto.",
+  "Professor: “É só colocar nas normas da ABNT.” Eu: “Só?”",
+  "15 páginas de trabalho. 3 horas tentando fazer o sumário.",
+  "Eu sei fazer o trabalho. Só não sei por que a margem está em 2,87 cm.",
+  "ABNT: porque aparentemente escrever 20 páginas não era sofrimento suficiente.",
+  "“Vou fazer rapidinho no Word.” 3 horas depois: por que o título foi parar na outra página?",
+  "Se o seu sumário tem pontinhos em lugares suspeitos, temos um problema.",
+  "Não é preguiça. É terceirização estratégica da ABNT.",
+  "Faculdade já tem prova. Trabalho. Seminário. Pra quê sofrer com recuo de parágrafo também?",
+  "Você entrega o conteúdo. A gente entrega o Word sob controle.",
+  "A única coisa que deveria estar desalinhada na sua vida é o sono. O trabalho, não.",
+  "“Vou aprender ABNT porque vou usar isso uma vez.” — disse todo universitário antes do primeiro trabalho.",
+  "Seu trabalho não precisa ter cara de “feito às 02:47 da manhã”.",
+  "A gente não julga seu prazo. Só julga sua margem de 2 cm.",
+  "ABNT não é matéria. Então por que parece que tem prova?",
+  "Se você acha que “Ctrl+C, Ctrl+V” é metodologia científica, precisamos conversar.",
+  "O professor quer ABNT. Você quer dormir. A gente encontrou a solução.",
+  "Formatação acadêmica sem precisar entrar em um relacionamento tóxico com o Word.",
+  "Seu trabalho pode estar atrasado. Pelo menos a formatação não precisa estar.",
+  "Você: “É só um trabalhinho.” A ABNT: “Vamos ver isso aí.”",
+  "Word aberto. Prazo acabando. Desespero chegando. A gente já conhece esse roteiro.",
+  "Não deixe o Word decidir seu destino acadêmico.",
+  "A gente faz a ABNT enquanto você finge que entende o que é “recuo especial”.",
+  "Menos “por que essa página ficou assim?” e mais “pronto, professor.”",
+  "Porque ninguém entrou na faculdade sonhando em aprender a fazer sumário automático.",
 ];
 
 function getQuoteIndexForToday(): number {
@@ -405,7 +429,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       className="min-h-screen text-slate-100 flex flex-col font-sans relative bg-cover bg-center bg-fixed"
       style={{ backgroundImage: "url('/bg_hero.png')" }}
     >
-      <div className="absolute inset-0 bg-[#050b14]/75 backdrop-blur-[2px] pointer-events-none" />
+      <div className="absolute inset-0 bg-[#050b14]/80 backdrop-blur-[2px] pointer-events-none" />
 
       {/* Drawer do Menu Lateral */}
       <Sidebar
@@ -419,7 +443,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       />
 
       {/* Bar Superior Header */}
-      <header className="bg-[#081224]/85 backdrop-blur-2xl border-b border-white/10 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+      <header className="bg-[#070f1e]/90 backdrop-blur-2xl border-b border-cyan-500/20 px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-xl">
         <div className="flex items-center space-x-3">
           <Button
             variant="ghost"
@@ -439,7 +463,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <Button
           onClick={handleCreateNew}
           size="sm"
-          className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs h-8 px-3 rounded-xl shrink-0"
+          className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black text-xs h-8 px-3.5 rounded-xl shrink-0 shadow-lg shadow-cyan-500/20 border border-cyan-300/30"
         >
           <Plus className="w-3.5 h-3.5 mr-1" />
           + Trabalho
@@ -447,107 +471,210 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       </header>
 
       {/* Conteúdo das Abas */}
-      <main className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-6 space-y-5 z-10">
+      <main className="flex-1 max-w-7xl mx-auto w-full p-3 sm:p-6 space-y-6 z-10">
         
         {/* TAB 1: DASHBOARD */}
         {activeTab === 'dashboard' && (
-          <div className="space-y-4 animate-fadeIn">
+          <div className="space-y-6 animate-fadeIn">
             
             {/* Dashboard Boas-Vindas */}
-            <div className="bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-gradient-to-br from-[#0a1529]/90 via-[#071122]/95 to-[#040914]/90 backdrop-blur-xl border border-cyan-500/30 p-5 sm:p-7 rounded-3xl shadow-2xl space-y-5 relative overflow-hidden">
+              <div className="absolute -top-16 -right-16 w-48 h-48 bg-cyan-500/10 blur-3xl rounded-full pointer-events-none" />
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative">
                 
                 {/* Usuário Foto & Saudação */}
-                <div className="flex items-center space-x-3.5">
+                <div className="flex items-center space-x-4">
                   <div className="relative">
                     {avatarUrl ? (
-                      <img src={avatarUrl} alt="Foto de Perfil" className="w-14 h-14 rounded-2xl object-cover border-2 border-cyan-400 shadow-xl shrink-0" />
+                      <img src={avatarUrl} alt="Foto de Perfil" className="w-16 h-16 rounded-2xl object-cover border-2 border-cyan-400 shadow-xl shrink-0" />
                     ) : (
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-600 to-blue-600 text-white font-black text-xl flex items-center justify-center shadow-xl border border-white/20 shrink-0">
+                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-600 via-blue-600 to-indigo-600 text-white font-black text-2xl flex items-center justify-center shadow-xl border border-white/20 shrink-0">
                         {userInitial}
                       </div>
                     )}
                   </div>
 
                   <div>
-                    <div className="inline-flex items-center space-x-1.5 bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
-                      <Sparkles className="w-3 h-3" />
-                      <span>Painel do Estudante</span>
+                    <div className="inline-flex items-center space-x-1.5 bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 px-3 py-0.5 rounded-full text-[11px] font-extrabold shadow-sm">
+                      <Sparkles className="w-3 h-3 text-cyan-400" />
+                      <span>Painel do Estudante 2026</span>
                     </div>
 
-                    <h2 className="text-lg sm:text-2xl font-black text-white capitalize mt-0.5">
+                    <h2 className="text-xl sm:text-3xl font-black text-white capitalize mt-1">
                       Eae, {nickname}!
                     </h2>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    onClick={handleCreateNew}
-                    size="sm"
-                    className="bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs h-8 px-3.5 rounded-xl"
-                  >
-                    <Plus className="w-3.5 h-3.5 mr-1" />
-                    Novo Trabalho
-                  </Button>
-
-                  <Button
-                    onClick={() => setActiveTab('fsaa')}
-                    variant="outline"
-                    size="sm"
-                    className="bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 text-xs h-8 px-3.5 rounded-xl"
-                  >
-                    <BookMarked className="w-3.5 h-3.5 mr-1 text-cyan-400" />
-                    Modelos FSAA
-                  </Button>
-
-                  <Button
-                    onClick={() => setActiveTab('modelos')}
-                    variant="outline"
-                    size="sm"
-                    className="bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 text-xs h-8 px-3.5 rounded-xl"
-                  >
-                    <GraduationCap className="w-3.5 h-3.5 mr-1 text-cyan-300" />
-                    Modelos FSSS
-                  </Button>
-
-                  <Button
-                    onClick={() => setActiveTab('cetass')}
-                    variant="outline"
-                    size="sm"
-                    className="bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 text-xs h-8 px-3.5 rounded-xl"
-                  >
-                    <Building2 className="w-3.5 h-3.5 mr-1 text-emerald-400" />
-                    Modelos CETASS
-                  </Button>
-
-                  <Button
-                    onClick={() => setActiveTab('fatec')}
-                    variant="outline"
-                    size="sm"
-                    className="bg-white/10 border-white/20 text-slate-200 hover:bg-white/20 text-xs h-8 px-3.5 rounded-xl"
-                  >
-                    <Award className="w-3.5 h-3.5 mr-1 text-blue-400" />
-                    Modelos FATEC
-                  </Button>
-                </div>
+                <Button
+                  onClick={handleCreateNew}
+                  size="sm"
+                  className="bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-black text-xs sm:text-sm h-10 px-5 rounded-2xl shadow-xl shadow-cyan-500/25 border border-cyan-300/30"
+                >
+                  <Plus className="w-4 h-4 mr-1.5" />
+                  Criar Trabalho do Zero
+                </Button>
               </div>
 
-              {/* Frase Fatos */}
-              <div className="p-3.5 bg-black/40 border border-white/15 rounded-2xl">
-                <p className="text-cyan-300 text-xs sm:text-sm font-black tracking-wide uppercase leading-relaxed">
-                  "ESSE APP É PRA VC CLT QUE ESTUDA E NAO TEM TEMPO PRA ESSAS CHATICES DE ABNT."
+              {/* Frase Principal Destacada no topo */}
+              <div className="p-4 bg-black/60 border border-cyan-500/30 rounded-2xl shadow-inner space-y-1">
+                <p className="text-cyan-300 text-xs sm:text-sm font-black tracking-wide leading-relaxed uppercase">
+                  "Seu trabalho merece mais do que um “Ctrl+C, Ctrl+V e seja o que Deus quiser”."
+                </p>
+                <p className="text-slate-300 text-xs font-semibold">
+                  Menos briga com o Word. Mais tempo pra fazer qualquer outra coisa.
                 </p>
               </div>
             </div>
 
-            {/* CARD DESTACADO DA FRASE DO DIA DINÂMICA */}
-            <div className="bg-gradient-to-r from-cyan-950/90 via-[#07152b]/95 to-indigo-950/90 backdrop-blur-xl border border-cyan-400/40 p-5 sm:p-6 rounded-3xl shadow-2xl relative overflow-hidden space-y-3">
-              <div className="flex items-center justify-between border-b border-cyan-500/30 pb-2">
+            {/* SEÇÃO PRINCIPAL DE MODELOS COM AS LOGOS DAS FACULDADES */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base sm:text-lg font-black text-white uppercase tracking-tight flex items-center gap-2">
+                    <Building2 className="w-5 h-5 text-cyan-400" />
+                    Modelos Prontos por Faculdade (Clique para Acessar)
+                  </h3>
+                  <p className="text-xs text-slate-300">
+                    Selecione a sua faculdade abaixo para ver a lista completa de cursos com formatação 100% ABNT
+                  </p>
+                </div>
+              </div>
+
+              {/* GRID COM AS LOGOS OFICIAIS DO TAMANHO DAS CAIXINHAS */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                {/* CARTÃO FSAA */}
+                <div
+                  onClick={() => setActiveTab('fsaa')}
+                  className="bg-gradient-to-b from-[#0b1b36]/90 to-[#060f1e]/90 hover:from-cyan-950/90 hover:to-[#091b36]/90 border border-cyan-500/30 hover:border-cyan-400 p-5 rounded-3xl transition-all cursor-pointer shadow-xl hover:scale-[1.03] flex flex-col justify-between space-y-4 group"
+                >
+                  <div className="bg-white p-3 rounded-2xl border border-white/20 shadow-md flex items-center justify-center min-h-[90px]">
+                    <img
+                      src="/logo_fsaa.png"
+                      alt="Logo FSAA"
+                      className="max-h-16 w-auto object-contain group-hover:scale-105 transition-transform"
+                    />
+                  </div>
+
+                  <div className="space-y-1 text-center">
+                    <h4 className="font-black text-white text-sm sm:text-base tracking-tight uppercase">
+                      FACULDADE SANTO ANTÔNIO
+                    </h4>
+                    <p className="text-[11px] text-cyan-300 font-bold">
+                      FSAA • Alagoinhas/BA
+                    </p>
+                  </div>
+
+                  <Button
+                    size="sm"
+                    className="w-full bg-cyan-600/90 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl h-9 shadow-md"
+                  >
+                    Ver Cursos FSAA →
+                  </Button>
+                </div>
+
+                {/* CARTÃO FSSS */}
+                <div
+                  onClick={() => setActiveTab('modelos')}
+                  className="bg-gradient-to-b from-[#0b1b36]/90 to-[#060f1e]/90 hover:from-cyan-950/90 hover:to-[#091b36]/90 border border-cyan-500/30 hover:border-cyan-400 p-5 rounded-3xl transition-all cursor-pointer shadow-xl hover:scale-[1.03] flex flex-col justify-between space-y-4 group"
+                >
+                  <div className="bg-white p-3 rounded-2xl border border-white/20 shadow-md flex items-center justify-center min-h-[90px]">
+                    <img
+                      src="/logo_fsss.png"
+                      alt="Logo FSSS"
+                      className="max-h-16 w-auto object-contain group-hover:scale-105 transition-transform"
+                    />
+                  </div>
+
+                  <div className="space-y-1 text-center">
+                    <h4 className="font-black text-white text-sm sm:text-base tracking-tight uppercase">
+                      FACULDADE SANTÍSSIMO SACRAMENTO
+                    </h4>
+                    <p className="text-[11px] text-cyan-300 font-bold">
+                      FSSS • Alagoinhas/BA
+                    </p>
+                  </div>
+
+                  <Button
+                    size="sm"
+                    className="w-full bg-cyan-600/90 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl h-9 shadow-md"
+                  >
+                    Ver Cursos FSSS →
+                  </Button>
+                </div>
+
+                {/* CARTÃO CETASS */}
+                <div
+                  onClick={() => setActiveTab('cetass')}
+                  className="bg-gradient-to-b from-[#0b1b36]/90 to-[#060f1e]/90 hover:from-emerald-950/90 hover:to-[#091b36]/90 border border-emerald-500/30 hover:border-emerald-400 p-5 rounded-3xl transition-all cursor-pointer shadow-xl hover:scale-[1.03] flex flex-col justify-between space-y-4 group"
+                >
+                  <div className="bg-white p-3 rounded-2xl border border-white/20 shadow-md flex items-center justify-center min-h-[90px]">
+                    <img
+                      src="/logo_cetass.png"
+                      alt="Logo CETASS"
+                      className="max-h-16 w-auto object-contain group-hover:scale-105 transition-transform"
+                    />
+                  </div>
+
+                  <div className="space-y-1 text-center">
+                    <h4 className="font-black text-white text-sm sm:text-base tracking-tight uppercase">
+                      CENTRO TECNOLÓGICO SRA. SANTANA
+                    </h4>
+                    <p className="text-[11px] text-emerald-300 font-bold">
+                      CETASS • Alagoinhas/BA
+                    </p>
+                  </div>
+
+                  <Button
+                    size="sm"
+                    className="w-full bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl h-9 shadow-md"
+                  >
+                    Ver Cursos CETASS →
+                  </Button>
+                </div>
+
+                {/* CARTÃO FATEC */}
+                <div
+                  onClick={() => setActiveTab('fatec')}
+                  className="bg-gradient-to-b from-[#0b1b36]/90 to-[#060f1e]/90 hover:from-blue-950/90 hover:to-[#091b36]/90 border border-blue-500/30 hover:border-blue-400 p-5 rounded-3xl transition-all cursor-pointer shadow-xl hover:scale-[1.03] flex flex-col justify-between space-y-4 group"
+                >
+                  <div className="bg-white p-3 rounded-2xl border border-white/20 shadow-md flex items-center justify-center min-h-[90px]">
+                    <img
+                      src="/logo_fatec.png"
+                      alt="Logo FATEC"
+                      className="max-h-16 w-auto object-contain group-hover:scale-105 transition-transform"
+                    />
+                  </div>
+
+                  <div className="space-y-1 text-center">
+                    <h4 className="font-black text-white text-sm sm:text-base tracking-tight uppercase">
+                      FACULDADE DE TECNOLOGIA DA BAHIA
+                    </h4>
+                    <p className="text-[11px] text-blue-300 font-bold">
+                      FATEC • Alagoinhas/BA
+                    </p>
+                  </div>
+
+                  <Button
+                    size="sm"
+                    className="w-full bg-blue-600/90 hover:bg-blue-500 text-white font-bold text-xs rounded-xl h-9 shadow-md"
+                  >
+                    Ver Cursos FATEC →
+                  </Button>
+                </div>
+
+              </div>
+            </div>
+
+            {/* CARD DESTACADO DA FRASE DO DIA DINÂMICA (ATUALIZADA COM AS NOVAS 45 FRASES) */}
+            <div className="bg-gradient-to-r from-cyan-950/90 via-[#081830]/95 to-indigo-950/90 backdrop-blur-xl border border-cyan-400/40 p-5 sm:p-7 rounded-3xl shadow-2xl relative overflow-hidden space-y-4">
+              <div className="flex items-center justify-between border-b border-cyan-500/30 pb-3">
                 <div className="flex items-center space-x-2">
                   <Quote className="w-5 h-5 text-cyan-400" />
                   <span className="text-xs font-black uppercase text-cyan-300 tracking-wider">
-                    FRASE DO DIA (#{quoteIndex + 1} DE 20)
+                    FRASE DO DIA (#{quoteIndex + 1} DE {DAILY_QUOTES.length})
                   </span>
                 </div>
 
@@ -555,7 +682,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   variant="ghost"
                   size="sm"
                   onClick={handleNextQuote}
-                  className="text-xs bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-400/30 h-7 px-3 rounded-xl font-bold flex items-center gap-1.5"
+                  className="text-xs bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-400/30 h-8 px-3 rounded-xl font-bold flex items-center gap-1.5"
                   title="Ver outra frase do dia"
                 >
                   <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
@@ -564,19 +691,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </div>
 
               <div className="py-2 px-1">
-                <p className="text-base sm:text-xl font-black text-white italic leading-relaxed tracking-tight drop-shadow-md">
+                <p className="text-lg sm:text-2xl font-black text-white italic leading-relaxed tracking-tight drop-shadow-md">
                   "{DAILY_QUOTES[quoteIndex]}"
                 </p>
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-cyan-300/80 pt-1 font-semibold">
-                <span>Modo de Rotação Automática Ativado</span>
-                <span>Uma frase motivacional nova a cada dia!</span>
+                <span>Modo Motivacional Estudantil Ativado</span>
+                <span>45 frases que entendem a sua rotina!</span>
               </div>
             </div>
 
             {/* CAIXINHA DE SUGESTÃO PARA O CRIADOR DO APP */}
-            <div className="bg-[#0b162b]/85 backdrop-blur-md border border-cyan-500/30 p-5 rounded-3xl shadow-2xl space-y-3">
+            <div className="bg-[#09152b]/90 backdrop-blur-md border border-cyan-500/30 p-5 sm:p-6 rounded-3xl shadow-2xl space-y-3">
               <div className="flex items-center space-x-2">
                 <MessageSquarePlus className="w-5 h-5 text-cyan-400" />
                 <h3 className="font-extrabold text-white text-sm sm:text-base">
@@ -766,13 +893,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </p>
                 </div>
               </div>
-
-              {/* Quote FSSS */}
-              <div className="p-3 bg-black/40 border border-white/15 rounded-xl">
-                <p className="text-cyan-300 text-xs sm:text-sm font-black tracking-wide uppercase">
-                  "SE VC ESTUDA NA SANTISSIMO IGUAL EU, MELHOR AINDA, POIS JA TEM MODELOS PRONTOS KKKKKKK"
-                </p>
-              </div>
             </div>
 
             {/* Model Cards Grid */}
@@ -836,12 +956,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     ALAGOINHAS - BA • MODELOS 2026
                   </p>
                 </div>
-              </div>
-
-              <div className="p-3 bg-black/40 border border-emerald-500/30 rounded-xl">
-                <p className="text-emerald-300 text-xs sm:text-sm font-black tracking-wide uppercase">
-                  "MODELOS TÉCNICOS E DE ESPECIALIZAÇÃO DO CETASS PRONTOS COM FORMATO OFICIAL ABNT."
-                </p>
               </div>
             </div>
 
@@ -912,12 +1026,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </p>
                 </div>
               </div>
-
-              <div className="p-3 bg-black/40 border border-blue-500/30 rounded-xl">
-                <p className="text-blue-300 text-xs sm:text-sm font-black tracking-wide uppercase">
-                  "MODELOS DE GRADUAÇÃO E BACHARELADO DA FATEC PRONTOS COM NORMATIVA ABNT VIGENTE."
-                </p>
-              </div>
             </div>
 
             {/* List of Official FATEC Courses */}
@@ -986,12 +1094,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     ALAGOINHAS - BA • MODELOS 2026
                   </p>
                 </div>
-              </div>
-
-              <div className="p-3 bg-black/40 border border-cyan-500/30 rounded-xl">
-                <p className="text-cyan-300 text-xs sm:text-sm font-black tracking-wide uppercase">
-                  "MODELOS DA FACULDADE SANTO ANTÔNIO COM PREFIXOS OFICIAIS DE BACHARELADO, LICENCIATURA E CST PRONTOS PARA USO."
-                </p>
               </div>
             </div>
 
