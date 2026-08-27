@@ -40,9 +40,47 @@ function cleanHtmlTags(html: string): string {
 }
 
 /**
- * Renderiza uma linha de texto com justificação exata em PDF.
- * Distribui o espaçamento uniforme entre as palavras preenchendo toda a largura especificada,
- * preservando o alinhamento à esquerda na última linha do parágrafo (padrão tipográfico ABNT).
+ * Divide um texto em linhas respeitando larguras diferentes para a primeira linha (recuo de 1,25cm)
+ * e linhas subsequentes.
+ */
+function splitParagraphIntoLines(
+  doc: jsPDF,
+  text: string,
+  firstLineWidth: number,
+  standardWidth: number
+): string[] {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+
+  const lines: string[] = [];
+  let currentWords: string[] = [];
+  let isFirstLine = true;
+
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
+    const testWords = [...currentWords, word];
+    const testLine = testWords.join(' ');
+    const maxAllowedWidth = isFirstLine ? firstLineWidth : standardWidth;
+
+    if (doc.getTextWidth(testLine) <= maxAllowedWidth || currentWords.length === 0) {
+      currentWords.push(word);
+    } else {
+      lines.push(currentWords.join(' '));
+      currentWords = [word];
+      isFirstLine = false;
+    }
+  }
+
+  if (currentWords.length > 0) {
+    lines.push(currentWords.join(' '));
+  }
+
+  return lines;
+}
+
+/**
+ * Renderiza uma linha de texto com justificação rigorosa.
+ * A última linha do parágrafo NUNCA é justificada (permanece alinhada à esquerda com espaçamento natural).
  */
 function renderJustifiedTextLine(
   doc: jsPDF,
@@ -55,6 +93,7 @@ function renderJustifiedTextLine(
   const trimmed = lineText.trim();
   if (!trimmed) return;
 
+  // Se for a última linha do parágrafo, alinha à esquerda normalmente sem forçar espaço
   if (isLastLine) {
     doc.text(trimmed, x, y);
     return;
@@ -69,17 +108,20 @@ function renderJustifiedTextLine(
   const wordsWidth = words.reduce((acc, word) => acc + doc.getTextWidth(word), 0);
   const remainingSpace = targetWidth - wordsWidth;
 
-  if (remainingSpace <= 0 || remainingSpace > targetWidth * 0.75) {
+  const normalSpaceWidth = doc.getTextWidth(' ');
+  const spaceSlots = words.length - 1;
+  const spacePerSlot = remainingSpace / spaceSlots;
+
+  // Se o espaçamento for negativo ou excessivamente largo (mais que 3.5x o espaço normal), não força expansão
+  if (remainingSpace <= 0 || spacePerSlot > normalSpaceWidth * 3.5) {
     doc.text(trimmed, x, y);
     return;
   }
 
-  const spaceBetween = remainingSpace / (words.length - 1);
   let currentX = x;
-
   words.forEach((word) => {
     doc.text(word, currentX, y);
-    currentX += doc.getTextWidth(word) + spaceBetween;
+    currentX += doc.getTextWidth(word) + spacePerSlot;
   });
 }
 
@@ -118,15 +160,56 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       return a.name.trim().localeCompare(b.name.trim(), 'pt-BR', { sensitivity: 'base' });
     });
 
-    // --- PRIMEIRO PASSO: CÁLCULO EXATO DAS PÁGINAS DE CADA TÓPICO DO SUMÁRIO ---
+    // --- PRIMEIRO PASSO: CÁLCULO DAS PÁGINAS DO SUMÁRIO ---
     const sectionPageMap = new Map<string, number>();
-    let simulatedPage = 4; // Páginas 1, 2 e 3 reservadas para Capa, Folha de Rosto e Sumário
+    let simulatedPage = 4;
     let currentY = topMargin;
 
     const bodySections = project.sections.filter((s) => s.type !== 'conclusao' && s.type !== 'referencias');
     const conclusionSections = project.sections.filter((s) => s.type === 'conclusao');
 
-    // Simula as seções do corpo
+    const simulateParagraphsHeight = (plainContent: string) => {
+      const paragraphs = plainContent.split(/\n{2,}/);
+
+      paragraphs.forEach((pText) => {
+        if (!pText.trim()) return;
+
+        if (pText.startsWith('[CITAÇÃO_LONGA:')) {
+          let quoteStr = pText.replace(/^\[CITAÇÃO_LONGA:\s*/i, '').replace(/\]$/, '').trim();
+          doc.setFont(fontName, 'normal');
+          doc.setFontSize(10);
+          const quoteWidth = printableWidth - 40;
+          const quoteLines = splitParagraphIntoLines(doc, quoteStr, quoteWidth, quoteWidth);
+          const quoteLineHeight = 10 * 0.3527 * 1.15;
+
+          quoteLines.forEach(() => {
+            if (currentY + quoteLineHeight > maxY) {
+              simulatedPage++;
+              currentY = topMargin;
+            }
+            currentY += quoteLineHeight;
+          });
+          currentY += 4;
+        } else {
+          doc.setFont(fontName, 'normal');
+          doc.setFontSize(12);
+
+          const firstLineWidth = printableWidth - firstLineIndentMm;
+          const lines = splitParagraphIntoLines(doc, pText.trim(), firstLineWidth, printableWidth);
+
+          lines.forEach(() => {
+            if (currentY + standardLineHeight > maxY) {
+              simulatedPage++;
+              currentY = topMargin;
+            }
+            currentY += standardLineHeight;
+          });
+          currentY += 3;
+        }
+      });
+    };
+
+    // Simula seções do corpo
     bodySections.forEach((sec) => {
       sectionPageMap.set(sec.id, simulatedPage);
 
@@ -144,99 +227,17 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       currentY += titleHeight;
 
       const plainContent = cleanHtmlTags(sec.content || '');
-      const paragraphs = plainContent.split(/\n{2,}/);
-
-      paragraphs.forEach((pText) => {
-        if (!pText.trim()) return;
-
-        if (pText.startsWith('[CITAÇÃO_LONGA:')) {
-          let quoteStr = pText.replace(/^\[CITAÇÃO_LONGA:\s*/i, '').replace(/\]$/, '').trim();
-          doc.setFont(fontName, 'normal');
-          doc.setFontSize(10);
-          const quoteWidth = printableWidth - 40;
-          const quoteLines = doc.splitTextToSize(quoteStr, quoteWidth);
-          const quoteLineHeight = 10 * 0.3527 * 1.15;
-
-          quoteLines.forEach(() => {
-            if (currentY + quoteLineHeight > maxY) {
-              simulatedPage++;
-              currentY = topMargin;
-            }
-            currentY += quoteLineHeight;
-          });
-          currentY += 4;
-        } else {
-          doc.setFont(fontName, 'normal');
-          doc.setFontSize(12);
-
-          const firstLineWidth = printableWidth - firstLineIndentMm;
-          const firstLineCandidates = doc.splitTextToSize(pText.trim(), firstLineWidth);
-          const firstLineText = firstLineCandidates[0] || '';
-          const remainingText = pText.trim().slice(firstLineText.length).trim();
-          const restLines = remainingText ? doc.splitTextToSize(remainingText, printableWidth) : [];
-          const allLines = [firstLineText, ...restLines];
-
-          allLines.forEach(() => {
-            if (currentY + standardLineHeight > maxY) {
-              simulatedPage++;
-              currentY = topMargin;
-            }
-            currentY += standardLineHeight;
-          });
-          currentY += 3;
-        }
-      });
+      simulateParagraphsHeight(plainContent);
     });
 
-    // Simula as seções de conclusão
+    // Simula conclusão
     conclusionSections.forEach((sec) => {
       simulatedPage++;
       currentY = topMargin;
       sectionPageMap.set(sec.id, simulatedPage);
 
       const plainContent = cleanHtmlTags(sec.content || '');
-      const paragraphs = plainContent.split(/\n{2,}/);
-
-      paragraphs.forEach((pText) => {
-        if (!pText.trim()) return;
-
-        if (pText.startsWith('[CITAÇÃO_LONGA:')) {
-          let quoteStr = pText.replace(/^\[CITAÇÃO_LONGA:\s*/i, '').replace(/\]$/, '').trim();
-          doc.setFont(fontName, 'normal');
-          doc.setFontSize(10);
-          const quoteWidth = printableWidth - 40;
-          const quoteLines = doc.splitTextToSize(quoteStr, quoteWidth);
-          const quoteLineHeight = 10 * 0.3527 * 1.15;
-
-          quoteLines.forEach(() => {
-            if (currentY + quoteLineHeight > maxY) {
-              simulatedPage++;
-              currentY = topMargin;
-            }
-            currentY += quoteLineHeight;
-          });
-          currentY += 4;
-        } else {
-          doc.setFont(fontName, 'normal');
-          doc.setFontSize(12);
-
-          const firstLineWidth = printableWidth - firstLineIndentMm;
-          const firstLineCandidates = doc.splitTextToSize(pText.trim(), firstLineWidth);
-          const firstLineText = firstLineCandidates[0] || '';
-          const remainingText = pText.trim().slice(firstLineText.length).trim();
-          const restLines = remainingText ? doc.splitTextToSize(remainingText, printableWidth) : [];
-          const allLines = [firstLineText, ...restLines];
-
-          allLines.forEach(() => {
-            if (currentY + standardLineHeight > maxY) {
-              simulatedPage++;
-              currentY = topMargin;
-            }
-            currentY += standardLineHeight;
-          });
-          currentY += 3;
-        }
-      });
+      simulateParagraphsHeight(plainContent);
     });
 
     // Simula referências
@@ -246,11 +247,10 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       refPageNum = simulatedPage;
     }
 
-    // Calcula numeração das Referências
     const level1Count = project.sections.filter((s) => s.level === 1).length;
     const refNumStr = `${level1Count + 1} `;
 
-    // --- SEGUNDO PASSO: CONSTRUÇÃO REAL DO PDF VETORIAL ---
+    // --- SEGUNDO PASSO: CONSTRUÇÃO REAL DO PDF ---
 
     // === PÁGINA 1: CAPA ===
     doc.setFont(fontName, 'bold');
@@ -476,7 +476,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
 
         const quoteX = leftMargin + 40;
         const quoteWidth = printableWidth - 40;
-        const quoteLines = doc.splitTextToSize(quoteStr, quoteWidth);
+        const quoteLines = splitParagraphIntoLines(doc, quoteStr, quoteWidth, quoteWidth);
         const quoteLineHeight = 10 * 0.3527 * 1.15;
 
         quoteLines.forEach((qLine: string, qIdx: number) => {
@@ -499,13 +499,9 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
         doc.setFontSize(12);
 
         const firstLineWidth = printableWidth - firstLineIndentMm;
-        const firstLineCandidates = doc.splitTextToSize(pText.trim(), firstLineWidth);
-        const firstLineText = firstLineCandidates[0] || '';
-        const remainingText = pText.trim().slice(firstLineText.length).trim();
-        const restLines = remainingText ? doc.splitTextToSize(remainingText, printableWidth) : [];
-        const allLines = [firstLineText, ...restLines];
+        const lines = splitParagraphIntoLines(doc, pText.trim(), firstLineWidth, printableWidth);
 
-        allLines.forEach((line: string, index: number) => {
+        lines.forEach((line: string, index: number) => {
           if (y + standardLineHeight > maxY) {
             doc.addPage();
             currentPageNum++;
@@ -516,7 +512,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
           }
 
           const isFirstLine = index === 0;
-          const isLastLine = index === allLines.length - 1;
+          const isLastLine = index === lines.length - 1;
           const xOffset = isFirstLine ? leftMargin + firstLineIndentMm : leftMargin;
           const lineWidth = isFirstLine ? firstLineWidth : printableWidth;
 
@@ -582,7 +578,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
       });
     });
 
-    // Referências (com o número sequencial no lado esquerdo)
+    // Referências
     if (project.references.length > 0) {
       doc.addPage();
       currentPageNum++;

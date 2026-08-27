@@ -27,13 +27,14 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-16">
-      {/* CSS embutido para forçar justificação estrita em parágrafos e corpo do texto */}
+      {/* CSS embutido para forçar justificação estrita em parágrafos com última linha alinhada à esquerda */}
       <style>{`
         .abnt-body,
         .abnt-body p,
         .abnt-body div:not(.abnt-long-quote):not(.text-center):not(.text-left):not(.text-right) {
           text-align: justify !important;
           text-justify: inter-word !important;
+          text-align-last: left !important;
         }
         .abnt-body p {
           text-indent: ${project.settings.firstLineIndentCm || 1.25}cm;
@@ -41,6 +42,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
         }
         .abnt-long-quote p {
           text-indent: 0 !important;
+          text-align-last: left !important;
         }
       `}</style>
 
