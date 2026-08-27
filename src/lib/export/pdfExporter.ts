@@ -39,6 +39,50 @@ function cleanHtmlTags(html: string): string {
     .trim();
 }
 
+/**
+ * Renderiza uma linha de texto com justificação exata em PDF.
+ * Distribui o espaçamento uniforme entre as palavras preenchendo toda a largura especificada,
+ * preservando o alinhamento à esquerda na última linha do parágrafo (padrão tipográfico ABNT).
+ */
+function renderJustifiedTextLine(
+  doc: jsPDF,
+  lineText: string,
+  x: number,
+  y: number,
+  targetWidth: number,
+  isLastLine: boolean
+) {
+  const trimmed = lineText.trim();
+  if (!trimmed) return;
+
+  if (isLastLine) {
+    doc.text(trimmed, x, y);
+    return;
+  }
+
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  if (words.length <= 1) {
+    doc.text(trimmed, x, y);
+    return;
+  }
+
+  const wordsWidth = words.reduce((acc, word) => acc + doc.getTextWidth(word), 0);
+  const remainingSpace = targetWidth - wordsWidth;
+
+  if (remainingSpace <= 0 || remainingSpace > targetWidth * 0.75) {
+    doc.text(trimmed, x, y);
+    return;
+  }
+
+  const spaceBetween = remainingSpace / (words.length - 1);
+  let currentX = x;
+
+  words.forEach((word) => {
+    doc.text(word, currentX, y);
+    currentX += doc.getTextWidth(word) + spaceBetween;
+  });
+}
+
 export async function exportDocumentToPdf(containerId: string, filename: string, project?: AbntProject): Promise<void> {
   if (!project) {
     showError('Dados do projeto não fornecidos para geração do PDF.');
@@ -226,7 +270,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
           logoW = maxLogoW;
         }
         if (logoH > maxLogoH) {
-          logoW = (maxLogoH / logoH) * logoW;
+          logoH = (maxLogoH / logoH) * logoW;
           logoH = maxLogoH;
         }
 
@@ -446,11 +490,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
           }
 
           const isLastQuoteLine = qIdx === quoteLines.length - 1;
-          if (isLastQuoteLine || quoteLines.length === 1) {
-            doc.text(qLine, quoteX, y, { align: 'left' });
-          } else {
-            doc.text(qLine, quoteX, y, { align: 'justify', maxWidth: quoteWidth });
-          }
+          renderJustifiedTextLine(doc, qLine, quoteX, y, quoteWidth, isLastQuoteLine);
           y += quoteLineHeight;
         });
         y += 4;
@@ -480,11 +520,7 @@ export async function exportDocumentToPdf(containerId: string, filename: string,
           const xOffset = isFirstLine ? leftMargin + firstLineIndentMm : leftMargin;
           const lineWidth = isFirstLine ? firstLineWidth : printableWidth;
 
-          if (isLastLine || allLines.length === 1) {
-            doc.text(line, xOffset, y, { align: 'left' });
-          } else {
-            doc.text(line, xOffset, y, { align: 'justify', maxWidth: lineWidth });
-          }
+          renderJustifiedTextLine(doc, line, xOffset, y, lineWidth, isLastLine);
 
           y += standardLineHeight;
         });
