@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { ZoomIn, ZoomOut, ArrowLeft, FileDown, Loader2 } from 'lucide-react';
+import React, { useState } from 'react<dyad-write path="src/components/preview/DocumentPreview.tsx" description="Garantindo alinhamento justificado no corpo do texto e parágrafos para visualização e exportação PDF">
+import React, { useState } from 'react';
+import { Download, ZoomIn, ZoomOut, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AbntProject } from '@/types/abnt';
 import { formatAbntReference } from '@/lib/abnt/formatter';
@@ -14,26 +15,10 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   project,
   onBack,
 }) => {
-  const [zoom, setZoom] = useState<number>(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 640) {
-      return 0.4;
-    }
-    return 0.9;
-  });
+  const [zoom, setZoom] = useState<number>(0.85);
 
-  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 640) {
-      setZoom(0.4);
-    }
-  }, []);
-
-  const handleOpenPdfPage = async () => {
-    setIsGeneratingPdf(true);
-    const title = project.academic.title || project.title || 'Trabalho_ABNT';
-    await exportDocumentToPdf('document-a4-container', title, project);
-    setIsGeneratingPdf(false);
+  const handleDownloadPdf = () => {
+    exportDocumentToPdf('document-a4-container', project.academic.title || 'Trabalho_ABNT');
   };
 
   const formattedYear = project.academic.year || new Date().getFullYear().toString();
@@ -41,368 +26,295 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     (a.author || '').localeCompare(b.author || '')
   );
 
-  const sortedStudents = [...project.students].sort((a, b) => {
-    if (!a.name.trim()) return 1;
-    if (!b.name.trim()) return -1;
-    return a.name.trim().localeCompare(b.name.trim(), 'pt-BR', { sensitivity: 'base' });
-  });
-
-  const bodySections = project.sections.filter((s) => s.type !== 'conclusao' && s.type !== 'referencias');
-  const conclusionSections = project.sections.filter((s) => s.type === 'conclusao');
-
-  const selectedFont = project.settings.fontFamily || 'Times New Roman';
-  const refSectionNumber = project.sections.filter((s) => s.level === 1).length + 1;
-
   return (
-    <div className="max-w-7xl mx-auto space-y-4 pb-16">
+    <div className="max-w-6xl mx-auto space-y-6 pb-16">
+      {/* CSS embutido para forçar justificação estrita em parágrafos e corpo do texto no PDF */}
+      <style>{`
+        .abnt-body,
+        .abnt-body p,
+        .abnt-body div:not(.abnt-long-quote):not(.text-center):not(.text-left):not(.text-right) {
+          text-align: justify !important;
+          text-justify: inter-word !important;
+        }
+        .abnt-body p {
+          text-indent: ${project.settings.firstLineIndentCm || 1.25}cm;
+          margin-bottom: 0.5rem;
+        }
+        .abnt-long-quote p {
+          text-indent: 0 !important;
+        }
+      `}</style>
+
       {/* Top action bar */}
-      <div className="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 shadow-xl flex flex-wrap items-center justify-between gap-2 sticky top-14 z-30 no-print text-white">
+      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4 sticky top-20 z-30">
         <div className="flex items-center space-x-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onBack}
-            className="text-xs h-8 px-2.5 rounded-xl bg-white/10 border-white/20 text-white hover:bg-white/20"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-            Voltar
+          <Button variant="outline" size="sm" onClick={onBack}>
+            <ArrowLeft className="w-4 h-4 mr-1" />
+            Voltar para Edição
           </Button>
-          <span className="text-xs text-slate-200 hidden sm:inline-block">
-            Folha A4 | Margens {project.settings.marginTopCm}cm / {project.settings.marginLeftCm}cm | Fonte: {selectedFont}
+          <span className="text-xs text-slate-500 hidden sm:inline-block">
+            Folha A4 | Margens {project.settings.marginTopCm}cm/{project.settings.marginLeftCm}cm
           </span>
         </div>
 
-        {/* Zoom Controls & PDF Button */}
+        {/* Zoom Controls & Export PDF */}
         <div className="flex items-center space-x-2">
-          <div className="flex items-center space-x-1 bg-black/40 p-1 rounded-xl border border-white/10">
+          <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg">
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 text-slate-200 hover:text-white"
-              onClick={() => setZoom(Math.max(0.3, zoom - 0.1))}
+              className="h-7 w-7 text-slate-600"
+              onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </Button>
-            <span className="text-[11px] font-mono w-9 text-center text-white font-bold">
+            <span className="text-xs font-mono w-12 text-center text-slate-700">
               {Math.round(zoom * 100)}%
             </span>
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 text-slate-200 hover:text-white"
-              onClick={() => setZoom(Math.min(1.2, zoom + 0.1))}
+              className="h-7 w-7 text-slate-600"
+              onClick={() => setZoom(Math.min(1.3, zoom + 0.1))}
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </Button>
           </div>
 
           <Button
-            onClick={handleOpenPdfPage}
-            disabled={isGeneratingPdf}
-            size="sm"
-            className="bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg font-bold text-xs h-8 px-4 rounded-xl transition-all"
-            title="Baixar arquivo PDF com Texto Vetorial"
+            onClick={handleDownloadPdf}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold text-xs px-4"
           >
-            {isGeneratingPdf ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                Gerando PDF...
-              </>
-            ) : (
-              <>
-                <FileDown className="w-4 h-4 mr-1.5" />
-                Gerar e Baixar PDF
-              </>
-            )}
+            <Download className="w-4 h-4 mr-1.5" />
+            Exportar PDF
           </Button>
         </div>
       </div>
 
-      {/* Visualização de Prévia das Folhas */}
-      <div className="flex justify-center overflow-x-auto py-4 bg-black/40 rounded-2xl print:bg-white print:p-0 border border-white/10">
+      {/* Realistic Document Container */}
+      <div className="flex justify-center overflow-x-auto py-6 bg-slate-200 rounded-xl">
         <div
           id="document-a4-container"
-          className="space-y-6 flex flex-col items-center transition-all duration-200 print:space-y-0"
+          className="space-y-8 flex flex-col items-center transition-all duration-200"
           style={{ transform: `scale(${zoom})`, transformOrigin: 'top center' }}
         >
-          {/* Capa */}
+          {/* ================= PÁGINA 1: CAPA ================= */}
           <div
-            className="a4-sheet page-break-after bg-white text-slate-900 shadow-2xl flex flex-col justify-between box-border"
+            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between"
             style={{
               width: '210mm',
-              minHeight: '297mm',
+              height: '297mm',
               paddingTop: `${project.settings.marginTopCm}cm`,
               paddingBottom: `${project.settings.marginBottomCm}cm`,
               paddingLeft: `${project.settings.marginLeftCm}cm`,
               paddingRight: `${project.settings.marginRightCm}cm`,
-              fontFamily: selectedFont,
+              fontFamily: project.settings.fontFamily,
               fontSize: '12pt',
-              boxSizing: 'border-box',
             }}
           >
-            <div className="text-center space-y-2 uppercase font-bold text-[12pt] leading-tight">
+            {/* Header / Logo / Institution */}
+            <div className="text-center space-y-2 uppercase font-bold text-xs">
               {project.institution.logoUrl && (
                 <img
                   src={project.institution.logoUrl}
                   alt="Logo Instituição"
-                  className="max-h-44 max-w-[340px] sm:max-h-52 sm:max-w-[380px] mx-auto object-contain mb-4"
+                  className="h-16 mx-auto object-contain mb-2"
                 />
               )}
-              <p className="tracking-wide text-[13pt]">{project.institution.name}</p>
-              {project.institution.course && <p className="text-[12pt]">{project.institution.course}</p>}
+              <p>{project.institution.name}</p>
+              <p>{project.institution.course}</p>
             </div>
 
-            <div className="text-center font-bold text-[12pt] space-y-1.5 uppercase my-auto py-4">
-              {sortedStudents.map((st) => (
-                <p key={st.id}>{st.name || 'NOME DO ESTUDANTE'}</p>
+            {/* Students */}
+            <div className="text-center font-bold text-sm space-y-1 my-8 uppercase">
+              {project.students.map((st) => (
+                <p key={st.id}>{st.name || 'Nome do Aluno'}</p>
               ))}
             </div>
 
-            <div className="text-center my-auto py-4">
-              <h1 className="font-bold text-[13pt] uppercase tracking-wide leading-relaxed">
+            {/* Title & Subtitle */}
+            <div className="text-center my-auto py-8">
+              <h1 className="font-bold text-base uppercase tracking-wide">
                 {project.academic.title || 'TÍTULO DO TRABALHO'}
               </h1>
               {project.academic.subtitle && (
-                <p className="font-normal text-[12pt] mt-2 leading-normal">
+                <p className="font-normal text-sm mt-2">
                   {project.academic.subtitle}
                 </p>
               )}
             </div>
 
-            <div className="text-center uppercase text-[12pt] font-bold space-y-1">
-              <p>{project.institution.city || 'CIDADE'}{project.institution.state ? ` - ${project.institution.state}` : ''}</p>
+            {/* Footer: City & Year */}
+            <div className="text-center uppercase text-xs font-bold space-y-1">
+              <p>{project.institution.city || 'Cidade'} - {project.institution.state || 'UF'}</p>
               <p>{formattedYear}</p>
             </div>
           </div>
 
-          {/* Folha de Rosto */}
+          {/* ================= PÁGINA 2: FOLHA DE ROSTO ================= */}
           <div
-            className="a4-sheet page-break-after bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative"
             style={{
               width: '210mm',
-              minHeight: '297mm',
+              height: '297mm',
               paddingTop: `${project.settings.marginTopCm}cm`,
               paddingBottom: `${project.settings.marginBottomCm}cm`,
               paddingLeft: `${project.settings.marginLeftCm}cm`,
               paddingRight: `${project.settings.marginRightCm}cm`,
-              fontFamily: selectedFont,
+              fontFamily: project.settings.fontFamily,
               fontSize: '12pt',
-              boxSizing: 'border-box',
             }}
           >
-            <div className="text-center font-bold text-[12pt] uppercase space-y-1">
-              {sortedStudents.map((st) => (
+            {/* Students */}
+            <div className="text-center font-bold text-sm uppercase space-y-1">
+              {project.students.map((st) => (
                 <p key={st.id}>{st.name}</p>
               ))}
             </div>
 
-            <div className="text-center my-6">
-              <h2 className="font-bold text-[12pt] uppercase leading-normal">
+            {/* Title */}
+            <div className="text-center my-8">
+              <h2 className="font-bold text-base uppercase">
                 {project.academic.title}
               </h2>
               {project.academic.subtitle && (
-                <p className="font-normal text-[12pt] mt-1 leading-normal">{project.academic.subtitle}</p>
+                <p className="font-normal text-sm mt-1">{project.academic.subtitle}</p>
               )}
             </div>
 
+            {/* Nature text block (Aligned right) */}
             <div className="flex justify-end my-auto">
               <div
-                className="w-1/2 text-justify space-y-2"
-                style={{ fontSize: '10pt', lineHeight: '1.2', fontFamily: selectedFont }}
+                className="w-1/2 text-justify text-xs leading-snug"
+                style={{ fontSize: '10pt', lineHeight: '1.2', textAlign: 'justify' }}
               >
                 <p>{project.settings.natureText}</p>
-                <p className="font-semibold pt-2">
+                <p className="mt-3 font-semibold">
                   Orientador(a): {project.academic.advisor}
                 </p>
               </div>
             </div>
 
-            <div className="text-center uppercase text-[12pt] font-bold space-y-1">
-              <p>{project.institution.city}{project.institution.state ? ` - ${project.institution.state}` : ''}</p>
+            {/* Footer */}
+            <div className="text-center uppercase text-xs font-bold space-y-1">
+              <p>{project.institution.city} - {project.institution.state}</p>
               <p>{formattedYear}</p>
             </div>
           </div>
 
-          {/* Sumário */}
+          {/* ================= PÁGINA 3: SUMÁRIO AUTOMÁTICO ================= */}
           <div
-            className="a4-sheet page-break-after bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+            className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative"
             style={{
               width: '210mm',
-              minHeight: '297mm',
+              height: '297mm',
               paddingTop: `${project.settings.marginTopCm}cm`,
               paddingBottom: `${project.settings.marginBottomCm}cm`,
               paddingLeft: `${project.settings.marginLeftCm}cm`,
               paddingRight: `${project.settings.marginRightCm}cm`,
-              fontFamily: selectedFont,
+              fontFamily: project.settings.fontFamily,
               fontSize: '12pt',
-              boxSizing: 'border-box',
             }}
           >
             <div>
-              <h2 className="text-center font-bold text-[12pt] mb-8 uppercase tracking-wide">SUMÁRIO</h2>
-              
-              <div className="space-y-3.5 text-[12pt]">
-                {project.sections.map((sec, idx) => (
-                  <div key={sec.id} className="flex items-end justify-between w-full my-1">
-                    <span
-                      className={`shrink-0 max-w-[70%] leading-snug pr-1 ${
-                        sec.level === 1
-                          ? 'font-bold uppercase'
-                          : sec.level === 2
-                          ? 'pl-4 font-semibold'
-                          : 'pl-8 font-normal'
-                      }`}
-                      style={{ fontFamily: selectedFont }}
-                    >
+              <h2 className="text-center font-bold text-base mb-8 uppercase">SUMÁRIO</h2>
+              <div className="space-y-3 text-sm">
+                {project.sections.map((sec, i) => (
+                  <div key={sec.id} className="flex items-baseline justify-between">
+                    <span className={sec.level === 1 ? 'font-bold uppercase' : 'ml-4 font-normal'}>
                       {sec.numbering ? `${sec.numbering} ` : ''}
                       {sec.title}
                     </span>
-                    
-                    <span className="flex-1 border-b-2 border-dotted border-slate-800 mb-[4px] mx-1" />
-
-                    <span className="shrink-0 font-bold pl-1 text-[11pt]">
-                      {idx + 4}
-                    </span>
+                    <span className="flex-1 border-b border-dotted border-slate-400 mx-2" />
+                    <span className="font-mono text-xs">{i + 4}</span>
                   </div>
                 ))}
 
                 {project.references.length > 0 && (
-                  <div className="flex items-end justify-between w-full pt-2 my-1">
-                    <span className="shrink-0 font-bold uppercase text-[12pt] pr-1" style={{ fontFamily: selectedFont }}>
-                      {refSectionNumber} REFERÊNCIAS
-                    </span>
-                    
-                    <span className="flex-1 border-b-2 border-dotted border-slate-800 mb-[4px] mx-1" />
-
-                    <span className="shrink-0 font-bold pl-1 text-[11pt]">
-                      {project.sections.length + 4}
-                    </span>
+                  <div className="flex items-baseline justify-between font-bold uppercase pt-2">
+                    <span>REFERÊNCIAS</span>
+                    <span className="flex-1 border-b border-dotted border-slate-400 mx-2" />
+                    <span className="font-mono text-xs">{project.sections.length + 4}</span>
                   </div>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Corpo Textual Contínuo */}
-          <div
-            className="a4-sheet bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
-            style={{
-              width: '210mm',
-              minHeight: '297mm',
-              paddingTop: `${project.settings.marginTopCm}cm`,
-              paddingBottom: `${project.settings.marginBottomCm}cm`,
-              paddingLeft: `${project.settings.marginLeftCm}cm`,
-              paddingRight: `${project.settings.marginRightCm}cm`,
-              fontFamily: selectedFont,
-              fontSize: '12pt',
-              lineHeight: project.settings.lineSpacing,
-              boxSizing: 'border-box',
-            }}
-          >
-            <div
-              className="absolute top-6 right-8 text-[11pt] font-bold text-slate-800"
-              style={{ fontFamily: "'Courier New', Courier, monospace" }}
-            >
-              4
-            </div>
+          {/* ================= PÁGINAS DE CONTEÚDO ================= */}
+          {project.sections.map((sec, idx) => {
+            const pageNum = idx + 4;
+            return (
+              <div
+                key={sec.id}
+                className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative"
+                style={{
+                  width: '210mm',
+                  height: '297mm',
+                  paddingTop: `${project.settings.marginTopCm}cm`,
+                  paddingBottom: `${project.settings.marginBottomCm}cm`,
+                  paddingLeft: `${project.settings.marginLeftCm}cm`,
+                  paddingRight: `${project.settings.marginRightCm}cm`,
+                  fontFamily: project.settings.fontFamily,
+                  fontSize: '12pt',
+                  lineHeight: project.settings.lineSpacing,
+                }}
+              >
+                {/* Page Number (top right according to ABNT) */}
+                <div className="absolute top-6 right-8 text-xs font-mono text-slate-600">
+                  {pageNum}
+                </div>
 
-            <div className="space-y-6">
-              {bodySections.map((sec) => (
-                <div key={sec.id} className="space-y-3">
-                  <h2
-                    className={`font-bold uppercase tracking-wide text-[12pt] ${
-                      sec.level === 1 ? 'font-bold mt-6' : 'mt-4'
-                    }`}
-                    style={{ fontFamily: selectedFont }}
-                  >
+                <div className="space-y-4">
+                  {/* Section Title */}
+                  <h2 className={`font-bold uppercase tracking-wide text-sm mb-4 ${sec.level === 1 ? 'text-base font-bold' : ''}`}>
                     {sec.numbering ? `${sec.numbering} ` : ''}
                     {sec.title}
                   </h2>
 
+                  {/* Body Content with strict ABNT text-align justify */}
                   <div
-                    className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
-                    style={{ textIndent: `${project.settings.firstLineIndentCm}cm`, fontFamily: selectedFont }}
+                    className="abnt-body space-y-3"
+                    style={{
+                      textAlign: 'justify',
+                      textJustify: 'inter-word',
+                    }}
                     dangerouslySetInnerHTML={{ __html: sec.content }}
                   />
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Considerações Finais */}
-          {conclusionSections.map((sec, idx) => (
-            <div
-              key={sec.id}
-              className="a4-sheet page-break-before bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
-              style={{
-                width: '210mm',
-                minHeight: '297mm',
-                paddingTop: `${project.settings.marginTopCm}cm`,
-                paddingBottom: `${project.settings.marginBottomCm}cm`,
-                paddingLeft: `${project.settings.marginLeftCm}cm`,
-                paddingRight: `${project.settings.marginRightCm}cm`,
-                fontFamily: selectedFont,
-                fontSize: '12pt',
-                lineHeight: project.settings.lineSpacing,
-                boxSizing: 'border-box',
-              }}
-            >
-              <div
-                className="absolute top-6 right-8 text-[11pt] font-bold text-slate-800"
-                style={{ fontFamily: "'Courier New', Courier, monospace" }}
-              >
-                {bodySections.length + 4 + idx}
               </div>
+            );
+          })}
 
-              <div className="space-y-4">
-                <h2 className="font-bold uppercase tracking-wide text-[12pt] mb-4" style={{ fontFamily: selectedFont }}>
-                  {sec.numbering ? `${sec.numbering} ` : ''}
-                  {sec.title}
-                </h2>
-
-                <div
-                  className="abnt-body text-justify space-y-3 text-[12pt] leading-relaxed [&_.abnt-long-quote]:text-[10pt] [&_.abnt-long-quote]:leading-tight [&_.abnt-long-quote]:ml-[4cm]"
-                  style={{ textIndent: `${project.settings.firstLineIndentCm}cm`, fontFamily: selectedFont }}
-                  dangerouslySetInnerHTML={{ __html: sec.content }}
-                />
-              </div>
-            </div>
-          ))}
-
-          {/* Referências */}
+          {/* ================= PÁGINA DE REFERÊNCIAS ================= */}
           {project.references.length > 0 && (
             <div
-              className="a4-sheet page-break-before bg-white text-slate-900 shadow-2xl flex flex-col justify-between relative box-border"
+              className="a4-sheet bg-white text-slate-900 shadow-xl flex flex-col justify-between relative"
               style={{
                 width: '210mm',
-                minHeight: '297mm',
+                height: '297mm',
                 paddingTop: `${project.settings.marginTopCm}cm`,
                 paddingBottom: `${project.settings.marginBottomCm}cm`,
                 paddingLeft: `${project.settings.marginLeftCm}cm`,
                 paddingRight: `${project.settings.marginRightCm}cm`,
-                fontFamily: selectedFont,
+                fontFamily: project.settings.fontFamily,
                 fontSize: '12pt',
-                boxSizing: 'border-box',
               }}
             >
-              <div
-                className="absolute top-6 right-8 text-[11pt] font-bold text-slate-800"
-                style={{ fontFamily: "'Courier New', Courier, monospace" }}
-              >
+              <div className="absolute top-6 right-8 text-xs font-mono text-slate-600">
                 {project.sections.length + 4}
               </div>
 
               <div>
-                <h2 className="font-bold uppercase tracking-wide text-[12pt] mb-6" style={{ fontFamily: selectedFont }}>
-                  {refSectionNumber} REFERÊNCIAS
+                <h2 className="text-center font-bold text-base uppercase mb-8">
+                  REFERÊNCIAS
                 </h2>
 
-                <div className="space-y-4 text-justify text-[12pt] leading-normal" style={{ fontFamily: selectedFont }}>
+                <div className="space-y-4 text-sm" style={{ textAlign: 'justify', textJustify: 'inter-word' }}>
                   {sortedReferences.map((ref) => (
                     <p
                       key={ref.id}
                       className="leading-snug"
-                      style={{ fontFamily: selectedFont }}
                       dangerouslySetInnerHTML={{
                         __html: formatAbntReference(ref).replace(/\*\*(.*?)\*\*/g, '<b>$1</b>'),
                       }}
