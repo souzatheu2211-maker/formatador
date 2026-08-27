@@ -1,4 +1,3 @@
-import React, { useState } from 'react<dyad-write path="src/components/preview/DocumentPreview.tsx" description="Garantindo alinhamento justificado no corpo do texto e parágrafos para visualização e exportação PDF">
 import React, { useState } from 'react';
 import { Download, ZoomIn, ZoomOut, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,7 +17,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   const [zoom, setZoom] = useState<number>(0.85);
 
   const handleDownloadPdf = () => {
-    exportDocumentToPdf('document-a4-container', project.academic.title || 'Trabalho_ABNT');
+    exportDocumentToPdf('document-a4-container', project.academic.title || 'Trabalho_ABNT', project);
   };
 
   const formattedYear = project.academic.year || new Date().getFullYear().toString();
@@ -28,7 +27,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-16">
-      {/* CSS embutido para forçar justificação estrita em parágrafos e corpo do texto no PDF */}
+      {/* CSS embutido para forçar justificação estrita em parágrafos e corpo do texto */}
       <style>{`
         .abnt-body,
         .abnt-body p,
